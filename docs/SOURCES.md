@@ -1,0 +1,43 @@
+# Sources
+
+This first public release covers two states, **Washington** and **Oregon**, each operating under a
+**federal court order that requires admission for competency restoration within 7 days**. Each state's
+series is rebuilt from that state's own public reports. **Per-file provenance** — exact filename, source
+URL where a stable one is known, and SHA-256 — is in `SOURCES.csv` at the archive root (91 Washington +
+18 Oregon = 109 documents). The bundled source documents live under `data/raw/<state>/`; the terms of
+their redistribution are in `data/raw/NOTICE`.
+
+Direct PDF links to these reports are unstable and rot over time — Washington's own monthly reports moved
+hosts partway through the series (`www.dshs.wa.gov` → `manuals.dshs.wa.gov`). Provenance is therefore
+anchored on a **stable landing / docket page per state plus a SHA-256 for every file** (in `SOURCES.csv`),
+not on direct download URLs.
+
+## Landing pages
+
+| State | Governing matter | Stable source (landing / docket) |
+|---|---|---|
+| Washington | *Trueblood v. DSHS*, No. C14-1178 (W.D. Wash.) — federal settlement/injunction, 7-day admission standard | https://www.dshs.wa.gov/bha/court-monitor-reports |
+| Oregon | *Oregon Advocacy Center v. Mink* / *Bowman*, No. 3:02-cv-00339 (D. Or.) — federal injunction, 7-day admission standard | https://www.oregon.gov/oha/osh/pages/mink-bowman.aspx |
+
+## Washington — *Trueblood v. DSHS* (No. C14-1178, W.D. Wash.)
+Federal settlement/injunction with a 7-day (and, for evaluations, 14-day) admission standard, monitored
+monthly. This is the dense, load-bearing series.
+- **Publisher:** WA DSHS, Office of Forensic Mental Health Services.
+- **Documents:** monthly *Trueblood* court-monitor compliance reports (`data/raw/wa/`).
+- **Landing page:** https://www.dshs.wa.gov/bha/court-monitor-reports
+
+## Oregon — *Oregon Advocacy Center v. Mink* / *Bowman* (No. 3:02-cv-00339, D. Or.)
+Federal injunction requiring admission of aid-and-assist defendants to the Oregon State Hospital within
+7 days; a court-appointed neutral expert / monitor reports periodically, and contempt fines accrue under
+the order. A sparser, decree-vs-decree comparison series.
+- **Publisher:** Oregon Health Authority / Oregon State Hospital; the court's neutral expert / monitor.
+- **Documents:** neutral-expert (Pinals) & court-monitor reports and status filings (`data/raw/or/`).
+- **Landing page:** https://www.oregon.gov/oha/osh/pages/mink-bowman.aspx
+
+---
+
+The two states share the same 7-day admission decree but still measure and publish somewhat different
+things (a wait *time* vs. a waitlist *stock*; admission time vs. completion time; monthly vs. periodic
+cadence). Every measure in the harmonized panel carries an explicit basis flag so non-comparable measures
+are never silently mixed — see `docs/PIPELINE.md` and `src/harmonize.py`. For the exact file-by-file list,
+source URLs, and checksums, see `SOURCES.csv`.

@@ -1,0 +1,33 @@
+{
+  "title": "Competency Restoration Observatory: An Open, Reproducible Two-State Panel of Federal Competency-Restoration Decree Compliance (Washington & Oregon)",
+  "upload_type": "dataset",
+  "description": "<p>A harmonized, source-linked dataset of competency-restoration timeliness and waitlist measures for U.S. states operating under federal court orders enforcing competency-restoration admission deadlines (Washington &mdash; <em>Trueblood v. DSHS</em>, No. C14-1178, W.D. Wash.; Oregon &mdash; <em>Oregon Advocacy Center v. Mink / Bowman</em>, No. 3:02-cv-00339, D. Or. &mdash; both a 7-day admission standard), together with the code that builds and verifies it from public court-monitor, neutral-expert, and state-hospital documents.</p><p>This is a <strong>data and methods resource</strong>: it provides the harmonized panel, per-state extractors, a re-execution gate (<code>verify.py</code>) that rebuilds the panel from the raw source documents and asserts value anchors against the source PDFs, and the redistributed source documents with per-file provenance (stable landing page + SHA-256). It does not report study findings; analyses are reported separately in peer-reviewed venues.</p><p>Code (<code>src/</code>) is licensed MIT; the dataset (<code>data/derived/</code>, <code>data/manual/</code>) is licensed CC-BY-4.0; source documents (<code>data/raw/</code>) are third-party public records redistributed for verification and not covered by those licenses (see <code>data/raw/NOTICE</code>). A pre-publication PII/sealing review is recorded in <code>SAFETY_REVIEW.md</code>.</p>",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Rai, Sudhanshu",
+      "orcid": "0009-0001-2447-0336"
+    }
+  ],
+  "keywords": [
+    "competency to stand trial",
+    "incompetent to stand trial",
+    "competency restoration",
+    "Trueblood",
+    "Mink Bowman",
+    "court monitoring",
+    "forensic mental health",
+    "open data",
+    "reproducibility"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://competencyrestoration.org",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Add the SSRN/journal paper as a related_identifier (relation: isSupplementTo) once its identifier exists. Zenodo assigns the DOI on publish; write it back into CITATION.cff (doi + date-released) and the SSRN manuscript's [DOI] placeholder."
+}

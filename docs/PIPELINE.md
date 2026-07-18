@@ -1,0 +1,71 @@
+# Competency Restoration Observatory data pipeline
+
+*How raw court-monitor PDFs become the reproducible compliance panel. This first public release covers two states under federal 7-day competency-restoration admission decrees: Washington (*Trueblood*) and Oregon (*Mink/Bowman*). Current as of 2026-07-17.*
+
+## Flow
+
+```
+  data/raw/<state>/*.pdf            immutable source (WA Trueblood monitor PDFs, etc.)
+        │
+        ▼   per-state extractors (one adapter per state — each parses its OWN format)
+  wa_trueblood.py · or_osh.py
+        │
+        ▼   each writes a panel
+  data/derived/*.parquet
+        │
+        ▼   harmonize.py  (union onto ONE comparable schema, with disambiguators)
+  data/derived/panel_cross_state.parquet
+        │
+        ▼   verify.py  (gate: provenance + re-execution + invariants + checks.py anchors)
+  results/canonical.json   (committed manifest everything is checked against)
+```
+
+Design in one line: **a common standard + shared plumbing + one adapter per state.** WA is the dense, load-bearing pillar (89 distinct monthly periods, 2018-01 … 2025-05 on the frozen panel); OR is a sparser decree-vs-decree comparison series. Adding a state = write one adapter that emits the common schema — the core never changes.
+
+## Files (`src/`)
+
+| File | Role |
+|---|---|
+| `config.py` | The contract: `HARMONIZED_SCHEMA`, WA report URL patterns, paths, and the reproducibility-discipline statement. |
+| `wa_trueblood.py` | **The main WA extractor.** Download → parse "Class Member Status" tables → anchor on the compliance-`%` column (columns drift, so we don't hardcode indices) → dedup 13-month rolling windows (latest report wins). |
+| `harmonize.py` | Unions states onto the common schema with disambiguators (`wait_basis`, `wait_stat`, `is_aggregate`, `deadline_days`, `has_decree`) so different measures can't be silently mixed. Reindexes to `COMMON` — so WA's extra columns do **not** leak into the cross-state panel. |
+| `verify.py` | Reproducibility gate: (1) raw SHA provenance (symmetric — fails on untracked files too), (2) rebuild-from-raw == committed, (3) schema invariants, (4) calls `checks.py`. |
+| `checks.py` | Hand-read ground-truth value anchors for **both states (WA + OR)** (independent of the parser — catches "runs fine but reads the wrong cell"). |
+| `or_osh.py` | The OR adapter — parses the Oregon *Mink/Bowman* neutral-expert and court-monitor reports (aid-and-assist admission waits under the federal 7-day decree). |
+| `_util.py` | The **only** genuinely-shared primitive: `sha12(path)` (provenance fingerprint). |
+
+## Two WA panels — on purpose
+
+- **`wa_trueblood_panel.parquet`** — the **FROZEN** paper panel, periods **2018-01 … 2025-05** (902 rows). Locked and gated by `verify.py`; the paper's numbers come from here.
+- **`wa_trueblood_panel_current.parquet`** — the **LIVING** tool panel, periods **2018-01 … 2026-05** (1,033 rows), refreshed to the latest published reports; the dashboard/observatory uses this. It is a **moving snapshot and is NOT part of the `verify.py` gate** (it tracks the newest reports and changes over time); reproduce the paper against the frozen panel above.
+
+Build them through the **same code path**: `python wa_trueblood.py` (frozen) or `python wa_trueblood.py --current` (living). The paper is a dated snapshot; the tool is always current — which is why refreshing the tool never disturbs the paper.
+
+## WA panel — data dictionary
+
+| Column | Meaning |
+|---|---|
+| `state`,`period`,`facility`,`stage`,`setting` | keys (period = `YYYY-MM`; facility ∈ WSH/ESH/RTF/OCRP/TOTAL; stage ∈ evaluation/restoration; setting ∈ inpatient/jail/outpatient) |
+| `orders_signed` | **Court Orders Signed = demand** (people entering the queue that month) |
+| `orders_completed` | cases completed that month |
+| `avg_days_to_completion`, `median_days_to_completion` | wait, order → completion |
+| `pct_within_deadline` | **PRIMARY compliance** = % within 7 days from order **signature** (the *strictest* of the three the report prints) |
+| `pct_within_alt2`, `pct_within_alt3` | the report's other two compliance columns. ⚠️ **Meaning is table-specific.** For restoration totals: alt2 = within-7d-from-**receipt**, alt3 = within-7d-receipt-or-14d-from-signature. For evaluation tables the 2nd/3rd columns mean different things — **do NOT pool alt2/alt3 across `stage`.** |
+| `report`, `source_url`, `source_sha` | provenance (which report each row came from + its SHA-12) |
+
+## How to run
+
+```bash
+cd src
+python wa_trueblood.py            # rebuild the FROZEN paper panel (2018-01..2025-05)
+python wa_trueblood.py --current  # rebuild the LIVING tool panel (through latest report)
+python verify.py                  # the gate — must print "PASSED — 0 failure(s)"
+python verify.py --commit         # re-pin the manifest (required after ANY schema change)
+```
+
+## Design rules (do not violate)
+
+1. **Additive schema changes still require `verify.py --commit`.** Adding a column changes the derived hash; the gate will go red until the manifest is re-pinned. A benign red gate trains you to ignore it — re-commit immediately.
+2. **The per-state `MON`/`_num`/`_period` helpers are NOT redundancy.** They look similar but each parses a different date/number format (WA `JAN-24`, OR `january 2024`). Merging them would couple independent adapters and break parsing. Only `sha12` is truly shared (`_util.py`). **Do not "de-duplicate" the date/number helpers.**
+3. **Provenance ≠ correctness.** SHA + re-execution prove the code is deterministic, not that it reads the PDF right. Correctness is guarded by the hand-read anchors in `checks.py` — add a new anchor (verified by eye against the source PDF) whenever you touch parsing.
+4. **Downloads fail loudly.** `download_report` uses a certifi TLS context (primary) + curl (guarded last resort) and prints every failure reason, distinguishing "not published yet" (all hosts 4xx) from a real break. The original silent `except: continue` froze the data a year unnoticed — never reintroduce a silent skip.

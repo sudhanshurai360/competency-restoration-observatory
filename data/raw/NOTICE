@@ -1,0 +1,19 @@
+NOTICE — third-party source documents
+=====================================
+
+The PDFs under this `data/raw/` directory are PUBLIC RECORDS produced by their respective courts,
+court-appointed monitors and neutral experts, and state agencies (Washington DSHS; Oregon Health
+Authority / Oregon State Hospital, and the Mink/Bowman court monitor / neutral expert).
+They are redistributed here UNCHANGED, solely to make this project's pipeline independently reproducible
+from its exact inputs (run `python src/verify.py` from the archive root).
+
+- These documents are NOT the work of this project and are NOT covered by its licenses (LICENSE, LICENSE-DATA
+  at the archive root). Rights remain with their authors and the courts; official figures remain those of the
+  respective court monitors and agencies.
+- Per-file provenance (state, source URL where known, SHA-256) is in SOURCES.csv at the archive root. Where a
+  stable URL could not be confirmed, a source hub is given instead.
+- A pre-publication PII / sealing review of these documents is recorded in SAFETY_REVIEW.md at the archive root;
+  all were found to be aggregate public reports safe to redistribute.
+
+Rights holders: to request removal of a document, contact me@sudhanshurai.org. SOURCES.csv still lets others
+retrieve it from its original source.

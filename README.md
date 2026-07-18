@@ -1,0 +1,103 @@
+# Competency Restoration Observatory — An Open, Reproducible Two-State Panel of Federal Competency-Restoration Decree Compliance
+
+> **This repository is a DATA AND METHODS resource.** It provides a harmonized, source-linked dataset of
+> competency-restoration timeliness and waitlist measures for two U.S. states — **Washington** and
+> **Oregon** — each operating under a **federal court order that requires admission for competency
+> restoration within 7 days**, together with the code that builds and verifies it from public documents.
+> **It is not a research paper and does not report study findings.** Analyses based on this dataset are
+> reported separately in peer-reviewed venues; please cite those works for any results.
+
+> *This project was formerly developed under the working name “RestoreWatch” and was renamed to **Competency Restoration Observatory** for public release; the two names refer to the same project.*
+
+## What this is
+
+When a defendant is found incompetent to stand trial, the state must provide timely restoration treatment; in
+practice, defendants often wait in jail for scarce hospital capacity. Washington (*Trueblood v. DSHS*) and
+Oregon (*Mink/Bowman*) both operate under **federal injunctions/settlements that set a 7-day admission
+deadline** and provide for ongoing court monitoring. The compliance data exist — but are scattered across
+court-monitor filings, neutral-expert reports, and state-hospital documents, in inconsistent formats, and
+have not been assembled into an open longitudinal series. **Competency Restoration Observatory assembles
+them into one harmonized, reproducible panel.**
+
+## What is included
+
+- **`data/derived/` — the harmonized panel** (`panel_cross_state.parquet`) and per-state extracts, in a common long
+  schema with explicit, documented measure definitions.
+- **`src/` — the extraction and harmonization pipeline** (per-state extractors + `harmonize.py`).
+- **`src/verify.py` — a re-execution gate** that rebuilds the panel from the raw source documents and asserts the
+  output is content-identical to the committed version, plus value-anchor checks against the source PDFs.
+- **`data/raw/` — the source documents** (public court-monitor, neutral-expert, and state-hospital
+  reports), redistributed unchanged so the pipeline is reproducible from its exact inputs. Per-file provenance
+  (stable landing page + SHA-256) is in **`SOURCES.csv`**; **`data/raw/NOTICE`** states the third-party terms and
+  **`SAFETY_REVIEW.md`** records the pre-publication PII/sealing review. `results/canonical.json` holds the committed
+  content hashes the verify gate checks against.
+
+## Coverage (heterogeneous by design)
+
+Both states share the same 7-day admission decree but differ in what they publish and how often; the
+harmonization across those differences is part of the contribution. Washington provides a dense monthly
+series (the load-bearing pillar); Oregon is a sparser, periodic series that serves as a decree-vs-decree
+comparison. Each measure carries an explicit basis flag (e.g., wait-time vs. waitlist stock; admission-time
+vs. completion-time) so non-comparable measures are never silently mixed. See `docs/SOURCES.md`
+for per-state sources and `src/harmonize.py` for the schema.
+
+## Setup
+
+Reproduce the release on the environment that produced it (Python 3.13):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python src/verify.py
+```
+
+## Reproducibility
+
+Every value traces to a specific source document and a content hash. To regenerate and verify the panel from
+source:
+
+```
+python src/verify.py
+```
+
+This re-executes the extractors, rebuilds the panel, and asserts it matches the committed data and the source-value
+anchors. The dataset is therefore independently checkable and extensible to additional states or time periods.
+
+## Intended uses
+
+A reproducible compliance series that advocates, court monitors, oversight bodies, journalists, and researchers can
+verify, track, and extend. Contributions of additional states or corrected/expanded source documents are welcome via
+the repository.
+
+## Data dictionary
+
+See **`docs/PIPELINE.md`** for the data dictionary — field definitions, units, measure bases, and per-state
+coverage — and `src/harmonize.py` for the harmonized schema. Key fields include the jurisdiction, period
+(YYYY-MM), measure type and basis flag, value, the deadline/threshold where applicable, and the source-document
+provenance.
+
+## Sources & Provenance
+
+| State | Governing matter | Stable source (landing / docket) |
+|---|---|---|
+| Washington | *Trueblood v. DSHS*, No. C14-1178 (W.D. Wash.) — federal settlement/injunction, 7-day admission standard | https://www.dshs.wa.gov/bha/court-monitor-reports |
+| Oregon | *Oregon Advocacy Center v. Mink* / *Bowman*, No. 3:02-cv-00339 (D. Or.) — federal injunction, 7-day admission standard | https://www.oregon.gov/oha/osh/pages/mink-bowman.aspx |
+
+Direct PDF URLs to these reports rot over time — Washington's own monthly reports moved hosts partway
+through the series. Provenance is therefore anchored on the **stable landing / docket pages above plus a
+SHA-256 for every bundled file**, recorded per document in **`SOURCES.csv`** (91 Washington + 18 Oregon =
+109 documents). See `docs/SOURCES.md` for the per-state detail and `data/raw/NOTICE` for redistribution terms.
+
+## License and citation
+
+- **Code** (`src/`) is licensed **MIT** (see `LICENSE`); the **dataset** (`data/derived/`, `data/manual/`) is
+  licensed **CC-BY-4.0** (see `LICENSE-DATA`).
+- **Source documents** (`data/raw/`) are third-party public records, redistributed for transparency and
+  verification and NOT covered by the above licenses (see `data/raw/NOTICE`).
+- **Cite this resource** using `CITATION.cff`. (The Zenodo DOI is filled in on release.)
+
+## Disclaimer
+
+This is neutral measurement of publicly reported government compliance data, intended for transparency and research.
+It is not legal advice and is not affiliated with, or endorsed by, any party, court monitor, or agency.

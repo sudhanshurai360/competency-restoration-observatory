@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this dataset or code, please cite it as below."
+title: "Competency Restoration Observatory: An Open, Reproducible Two-State Panel of Federal Competency-Restoration Decree Compliance (Washington & Oregon)"
+abstract: >-
+  A harmonized, source-linked dataset of competency-restoration timeliness and waitlist
+  measures for U.S. states operating under federal court orders enforcing competency-restoration
+  admission deadlines (Washington — Trueblood v. DSHS, No. C14-1178, W.D. Wash.; Oregon —
+  Oregon Advocacy Center v. Mink / Bowman, No. 3:02-cv-00339, D. Or. — both a 7-day admission
+  standard), together with the code that builds and verifies it from public documents.
+  A data-and-methods resource; it does not report study findings.
+type: dataset
+authors:
+  - family-names: Rai
+    given-names: Sudhanshu
+    orcid: "https://orcid.org/0009-0001-2447-0336"
+license: CC-BY-4.0
+keywords:
+  - competency to stand trial
+  - incompetent to stand trial
+  - competency restoration
+  - Trueblood
+  - Mink Bowman
+  - court monitoring
+  - forensic mental health
+  - open data
+  - reproducibility
+url: "https://competencyrestoration.org"
+repository-code: "https://github.com/sudhanshurai360/competency-restoration-observatory"
+version: "1.0.0"
+# date-released: "2026-XX-XX"   # TODO: set to the Zenodo publication date
+# doi: "10.5281/zenodo.XXXXXXX" # TODO: reserved Zenodo DOI (fill after reserving)
