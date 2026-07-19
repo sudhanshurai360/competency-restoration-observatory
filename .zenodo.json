@@ -29,5 +29,5 @@
       "scheme": "url"
     }
   ],
-  "notes": "Add the SSRN/journal paper as a related_identifier (relation: isSupplementTo) once its identifier exists. Zenodo assigns the DOI on publish; write it back into CITATION.cff (doi + date-released) and the SSRN manuscript's [DOI] placeholder."
+  "notes": "This deposit is a data-and-methods resource: the harmonized two-state panel (Washington and Oregon), the extraction and harmonization code, and a re-execution gate that rebuilds and verifies it from the public source documents. It does not report study findings; analyses based on it are reported separately."
 }
