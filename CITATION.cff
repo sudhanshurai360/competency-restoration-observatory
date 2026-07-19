@@ -27,5 +27,9 @@ keywords:
 url: "https://competencyrestoration.org"
 repository-code: "https://github.com/sudhanshurai360/competency-restoration-observatory"
 version: "1.0.0"
-# date-released: "2026-XX-XX"   # TODO: set to the Zenodo publication date
-# doi: "10.5281/zenodo.XXXXXXX" # TODO: reserved Zenodo DOI (fill after reserving)
+date-released: "2026-07-19"
+doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.21436451"
+    description: "Version DOI for v1.0.0"
