@@ -26,10 +26,10 @@ keywords:
   - reproducibility
 url: "https://competencyrestoration.org"
 repository-code: "https://github.com/sudhanshurai360/competency-restoration-observatory"
-version: "1.0.0"
-date-released: "2026-07-19"
+version: "1.0.1"
+date-released: "2026-07-26"
 doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
-identifiers:
-  - type: doi
-    value: "10.5281/zenodo.21436451"
-    description: "Version DOI for v1.0.0"
+# Each release also carries an immutable version DOI, minted by Zenodo when the GitHub
+# release is cut (v1.0.0 = 10.5281/zenodo.21436451). The version DOI for this release is
+# added to `identifiers:` once minted; until then only the concept DOI is asserted here,
+# so a machine reader cannot pair this version with the wrong version DOI.

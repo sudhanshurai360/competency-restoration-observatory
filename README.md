@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21436450.svg)](https://doi.org/10.5281/zenodo.21436450)
 
-**Cite this dataset** (concept DOI, always the latest version): [10.5281/zenodo.21436450](https://doi.org/10.5281/zenodo.21436450) · this version (v1.0.0): [10.5281/zenodo.21436451](https://doi.org/10.5281/zenodo.21436451). Full citation in `CITATION.cff`.
+**Cite this dataset** (concept DOI, always the latest version): [10.5281/zenodo.21436450](https://doi.org/10.5281/zenodo.21436450). Each release also carries its own immutable version DOI — v1.0.0: [10.5281/zenodo.21436451](https://doi.org/10.5281/zenodo.21436451) — so an exact version can be pinned. Use the version DOI when citing for reproducibility. Full citation in `CITATION.cff`; per-version changes in `CHANGELOG.md`.
 
 > **This repository is a DATA AND METHODS resource.** It provides a harmonized, source-linked dataset of
 > competency-restoration timeliness and waitlist measures for two U.S. states — **Washington** and

@@ -1,4 +1,7 @@
 # Reproduces the verify gate on the environment that produced this release.
+# verify.py asserts a byte-identical rebuild of the panel, so these exact
+# versions are required: PDF-table parsing can differ on other pandas/pyarrow
+# versions, which verify.py flags with an environment NOTE at run time.
 pandas==2.3.3
 pdfplumber==0.11.10
 pyarrow==24.0.0

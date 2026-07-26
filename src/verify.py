@@ -19,6 +19,28 @@ import config as C
 
 MANIFEST = C.RESULTS / "canonical.json"
 
+# The gate asserts *byte-identical* re-execution; that guarantee holds on the
+# dependency versions this release was built with (requirements.txt). On other
+# versions, PDF-table parsing can differ for a few early reports, so a hash
+# mismatch there may reflect library drift, not a data error. Surface the running
+# versions rather than silently pass or fail.
+PINNED_ENV = {"pandas": "2.3.3", "pyarrow": "24.0.0", "pdfplumber": "0.11.10"}
+
+def _env_note() -> None:
+    import importlib
+    cur = {}
+    for m in PINNED_ENV:
+        try:
+            cur[m] = importlib.import_module(m).__version__
+        except Exception:
+            cur[m] = "absent"
+    if any(cur[m] != v for m, v in PINNED_ENV.items()):
+        print("NOTE: byte-identical re-execution is validated on the pinned versions in")
+        print("      requirements.txt (" + ", ".join(f"{m}=={v}" for m, v in PINNED_ENV.items()) + ").")
+        print("      Running: " + ", ".join(f"{m}=={cur[m]}" for m in PINNED_ENV) + ".")
+        print("      A hash mismatch below on a different version may reflect PDF-parsing")
+        print("      drift in the library, not a data error — re-run in the pinned env.\n")
+
 # derived parquet -> how to rebuild it from raw (re-execution)
 def _builders():
     import wa_trueblood, or_osh
@@ -28,9 +50,14 @@ def _builders():
     }
 
 def _dfhash(df: pd.DataFrame) -> str:
+    # Deterministic, library-version-robust content hash. Order rows by their
+    # identifier (non-float) columns so that a difference in one measured value
+    # cannot reorder the whole frame and manufacture phantom row-diffs; pin the
+    # float text format so the digest is stable across pandas/pyarrow versions.
     d = df.reindex(sorted(df.columns), axis=1)
-    d = d.sort_values(list(d.columns)).reset_index(drop=True)
-    return hashlib.sha256(d.to_csv(index=False).encode("utf-8")).hexdigest()[:16]
+    id_cols = [c for c in d.columns if d[c].dtype.kind != "f"] or list(d.columns)
+    d = d.sort_values(id_cols, kind="mergesort").reset_index(drop=True)
+    return hashlib.sha256(d.to_csv(index=False, float_format="%.10g").encode("utf-8")).hexdigest()[:16]
 
 def _raw_shas() -> dict:
     out = {}
@@ -58,6 +85,7 @@ def verify() -> int:
     def chk(ok, msg):
         print(("  OK  " if ok else "  FAIL ") + msg); (fails.append(msg) if not ok else None)
 
+    _env_note()
     print("=== 1. RAW PROVENANCE (SHA-256 vs manifest) ===")
     now = _raw_shas()
     for k, v in man["raw_sha"].items():
