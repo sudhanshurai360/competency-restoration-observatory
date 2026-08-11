@@ -31,7 +31,7 @@ date-released: "2026-08-11"
 doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
 identifiers:
   - type: doi
-    value: "PENDING — filled in once Zenodo mints the v1.1.0 version DOI from the GitHub release"
+    value: "10.5281/zenodo.21894935"   # version DOI for v1.1.0 specifically, minted 2026-08-11
     description: "Version DOI for this specific release (v1.1.0)."
 # v1.0.1's own version DOI (10.5281/zenodo.21609734) and v1.0.0's (10.5281/zenodo.21436451) are
 # not repeated here per CITATION.cff convention -- this file always describes the CURRENT version
