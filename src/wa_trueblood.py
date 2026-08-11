@@ -203,10 +203,23 @@ def parse_report(path: Path) -> list[dict]:
                 rows += _parse_grid(data, fac, stage, setting, path.name, sha, url)
     return rows
 
-def build_panel(periods: list[tuple[int, int]]) -> pd.DataFrame:
+def build_panel(periods: list[tuple[int, int]], offline: bool = False) -> pd.DataFrame:
+    """Build the panel from monthly reports.
+
+    offline=True uses ONLY the PDFs already in data/raw/ and never touches the network.
+    The verify gate must always pass offline=True: its job is to re-execute against the
+    SHA-pinned raw inputs recorded in canonical.json, and a gate that fetches is neither
+    deterministic nor reproducible — a few months (e.g. 2022-12, 2023-03) were never
+    published, so every online build retried them and, worse, a later backfill by the
+    publisher would silently change a panel we claim is content-addressed.
+    """
     allrows = []
     for (y, m) in periods:
-        p = download_report(y, m)
+        if offline:
+            p = C.RAW / "wa" / f"Trueblood-Report-{y:04d}-{m:02d}.pdf"
+            p = p if p.exists() else None
+        else:
+            p = download_report(y, m)
         if not p:
             print(f"  [miss] {y}-{m:02d}"); continue
         rr = parse_report(p)
@@ -226,14 +239,32 @@ def _months(start, end):
     return [(y, m) for y in range(start[0], end[0] + 1) for m in range(1, 13) if start <= (y, m) <= end]
 
 def canonical_months():
-    """FROZEN paper build axis (2018-11 .. 2025-06) — reproduces the committed 902-row panel."""
-    return _months((2018, 11), (2025, 6))
+    """FROZEN paper build axis — report vintages 2018-11 .. 2026-06, yielding DATA periods
+    2018-01 .. 2026-05 (a report carries the prior ~13 months, so the vintage range and the
+    data range differ by design; do not confuse them).
+
+    v1.1 (2026-07-26): extended one year from (2025, 6). The paper now analyses the same
+    window the public dashboard displays, so the two cannot drift apart. Verified: this range
+    reproduces the previously-separate `_current` panel byte-identically and entirely OFFLINE
+    (1033 rows, _dfhash ea4008101920a3cb).
+
+    CLOSED range on purpose, and it does a different job from build_panel's offline flag.
+    offline=True pins HOW inputs are resolved (pinned files only, never the network); the
+    closed range pins WHICH months are in the panel. With an open-ended axis the panel would
+    silently grow the moment a new PDF landed in data/raw/, even offline. Both are needed for
+    the gate to mean anything — which is why the living panel could not previously be gated.
+    """
+    return _months((2018, 11), (2026, 6))
 
 def current_months():
-    """LIVING tool build axis — the SAME code path, extended to the latest available report.
-    Future/missing months are skipped by build_panel; keeps the _current panel regenerable
-    (no scratch script / orphan artifact)."""
-    return _months((2018, 11), (2026, 8))
+    """LIVING staging axis — the SAME code path, open-ended past the last published report.
+
+    NOT gated, and not what the paper or the dashboard read: both now consume the frozen,
+    gated panel above. This exists to stage the NEXT refresh — when a new monitor report
+    lands, build with `--current` to inspect it, then advance `canonical_months()` to a new
+    closed range and re-gate. Open-ended, so it will attempt network fetches for months that
+    do not exist yet."""
+    return _months((2018, 11), (2027, 6))
 
 if __name__ == "__main__":
     import sys
@@ -242,7 +273,11 @@ if __name__ == "__main__":
     out = C.DERIVED / ("wa_trueblood_panel_current.parquet" if current else "wa_trueblood_panel.parquet")
     print(f"Building WA {'CURRENT (living)' if current else 'CANONICAL (frozen)'} panel "
           f"from up to {len(months)} monthly reports -> {out.name}...")
-    df = build_panel(months)
+    # The CANONICAL (frozen) panel rebuilds OFFLINE by default, exactly as the verify gate does.
+    # Ported from src/wa_trueblood.py (M-8): this file previously defaulted to offline=False, so
+    # the documented manual rebuild in THIS tree could fetch a report the gate never sees — the
+    # dev-tree fix (2026-07-27) was never ported here. `--current` legitimately needs the network.
+    df = build_panel(months, offline=not current)
     if df.empty:
         print("NO ROWS — parser needs adjustment"); sys.exit(1)
     df.to_parquet(out, index=False)

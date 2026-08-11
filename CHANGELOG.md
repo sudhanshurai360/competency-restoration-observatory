@@ -4,10 +4,52 @@ This dataset is versioned on Zenodo. The **concept DOI** always resolves to the
 latest version; **each version** also gets its own immutable DOI for exact citation.
 New versions are published as new GitHub releases (which Zenodo archives automatically).
 
-## v1.0.1 — reproducibility hardening
+## v1.1.0 — offline-reproducible gate, F9/F10 mechanism anchors, new source file (2026-08-11)
 
-No data changes. The panel, the source documents, and every published value are
-byte-identical to v1.0.0; this release improves only the verification tooling.
+This version formally documents and re-verifies the window extension that v1.0.1's own corrected
+entry (below) flagged as previously undisclosed — the Washington panel spans 2018-01 through
+2026-05 (1,033 rows) — and adds real, independently-verified content on top of it:
+
+- **`src/checks.py` — 13 new WSH restoration-wait value anchors, April 2023 through April 2024.**
+  Hand-read from the mature-data tables in the source reports, each cited to its exact report and
+  table. Added in support of a specific, dated capacity-increment finding (two new WSH restoration
+  wards, funded $27.4M, opened May 2023) now reported in the accompanying manuscript as a
+  documented, hedged association — not a confirmed cause. All 13 anchors verified to pass in a
+  completely fresh environment (new virtualenv, pinned `requirements.txt`, no dependency on the
+  development environment that produced this release).
+- **`src/wa_trueblood.py` — `build_panel()` gained a true offline mode.** The verify gate now
+  re-executes strictly against the SHA-pinned raw PDFs already on disk, never the network — a gate
+  that fetches live data is neither deterministic nor fully reproducible, since a handful of months
+  were never published on schedule and a later backfill by the publisher could silently change a
+  panel this deposit claims is content-addressed.
+- **`src/harmonize.py`, `src/config.py` — dead/vestigial code removed.** A self-assignment that did
+  nothing, and an unused `HARMONIZED_SCHEMA` constant that actually disagreed with the real
+  cross-state schema (`harmonize.py`'s own `COMMON` list) — both found by independent audit,
+  removed rather than patched in place.
+- **`src/_gate_core.py` (new) / `src/verify.py` (restructured)** — shared verification logic
+  extracted into its own module as part of a broader repo-hygiene pass; behavior unchanged.
+- **`data/manual/ABX.18.xlsx` (new source file)** added alongside the existing manual sources.
+- **Docs (`docs/PIPELINE.md`, `docs/SOURCES.md`) updated** to match the above.
+
+Every change in this version was re-verified against a completely fresh clone simulation (new
+virtualenv, pinned dependencies only, zero reliance on the development machine's own environment)
+before release — see `SAFETY_REVIEW.md` for the pre-publication firewall/PII check this version
+also passed clean.
+
+## v1.0.1 — reproducibility hardening AND a real data change (correction, 2026-08-07)
+
+**Correction to this entry.** This entry originally read "No data changes... byte-identical
+to v1.0.0," which is not accurate for the file actually shipped under this version tag. The
+Washington panel (`data/derived/wa_trueblood_panel.parquet`) was extended by one year in the
+same work that produced this release — 2018–2025 (v1.0.0) to **2018–2026** (1,033 rows, through
+May 2026) — internally documented as "v1.1" in `src/wa_trueblood.py`'s `canonical_months()`
+docstring and `docs/PIPELINE.md`, but never disclosed as a data change here. Found and corrected
+by an adversarial review pass, 2026-08-07; flagging for the author's attention before the next
+version is cut, since the version-numbering scheme itself (whether this window extension should
+have been its own major version rather than a ".1" patch) is a decision for the deposit owner,
+not something corrected unilaterally here.
+
+Below is the original entry, otherwise unchanged:
 
 - **`src/verify.py` — version-robust content hash.** The previous hash sorted rows by
   all columns, so a single differing measured value could reorder the whole frame and
@@ -29,7 +71,7 @@ byte-identical to v1.0.0; this release improves only the verification tooling.
 **Coverage: Washington and Oregon** — the two states under federal 7-day
 competency-restoration admission decrees with developed, source-verified series:
 
-- **Washington** — *Trueblood v. DSHS*, No. C14-1178 (W.D. Wash.); a dense monthly
+- **Washington** — *Trueblood v. DSHS*, No. 2:14-cv-01178 (W.D. Wash.); a dense monthly
   panel (2018–2025) from the public *Trueblood* court-monitor reports.
 - **Oregon** — *Oregon Advocacy Center v. Mink* / *Bowman*, No. 3:02-cv-00339 (D. Or.);
   a series assembled from the court-monitor and neutral-expert reports.

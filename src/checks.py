@@ -3,7 +3,11 @@
 Ground-truth anchors read by eye from the raw 2024-06 report, Table 2
 (WSH jail-based evaluations), row May-23:  Court Orders Completed = 491,
 avg days-to-completion = 12.7, median = 13.0, first compliance % = 85.
-And restoration values are an order of magnitude faster (median ~5-7 days, ~80-97%).
+
+Independent-audit fix (2026-07-27, ported from src/checks.py): removed a false generalization
+that used to follow ("restoration values are an order of magnitude faster, median ~5-7 days,
+~80-97%") — true only for the post-2024 era, contradicted by this file's own pre-break
+RESTO_ANCHORS below.
 """
 import sys
 import pandas as pd
@@ -31,6 +35,8 @@ def main():
     if len(ev) == 1:
         r = ev.iloc[0]
         check(abs((r.orders_completed or 0) - 491) <= 1, f"WSH jail-eval 2023-05 completed≈491 (got {r.orders_completed})")
+        # Independent-audit fix (ported): avg=12.7 was in the module docstring but never checked.
+        check(abs((r.avg_days_to_completion or 0) - 12.7) <= 0.5, f"WSH jail-eval 2023-05 avg≈12.7 (got {r.avg_days_to_completion})")
         check(abs((r.median_days_to_completion or 0) - 13) <= 1, f"WSH jail-eval 2023-05 median≈13 (got {r.median_days_to_completion})")
         check(abs((r.pct_within_deadline or 0) - 85) <= 3, f"WSH jail-eval 2023-05 pct≈85 (got {r.pct_within_deadline})")
     else:
@@ -40,10 +46,40 @@ def main():
     # 2025-06 report Table 11 (WSH+ESH+BHTCs totals) and cross-checked 2026-07-11.
     # (completed, avg-days, median-days, %-within-7-from-signature)
     print("--- value anchors (TOTAL inpatient restoration, from 2025-06 report Table 11) ---")
+    # v1.1 (2026-07-26): three anchors added for the extended window, read BY EYE off
+    # Trueblood-Report-2026-06.pdf, Table 11, page 37 — not derived from the panel, which would
+    # make the check circular. That page also re-prints May-25 as "177 ... 4.9 5.0 93 %",
+    # independently reconfirming the pre-existing 2025-05 anchor from a different report vintage.
+    # v1.1 (2026-07-26) PRE-BREAK anchors. Every anchor above is 2024-10 or later, i.e. all six sat
+    # on the POST-break side: the 74 pre-break months carrying the entire counterfactual — the
+    # ~11% pre-compliance level and the pre-trend the effect size is measured against — had no
+    # hand-read value at all, and they are parsed by the OLDER table layout, the code path most
+    # likely to be wrong. These five are read BY EYE, one per year across the pre-period.
+    #
+    # READ FROM THE VINTAGE THE PANEL ACTUALLY USED (named in its `report` column), not from the
+    # first report to print the month. These figures MATURE: report 2022-08 prints Jun-22 as
+    # "113 65.1 69.0 12 %" while the authoritative 2023-07 vintage prints "131 65.1 69.0 11 %".
+    # Anchoring on an early vintage would fail the gate for a correct reason and invite "fixing"
+    # working code to match a stale number.
+    #   2019-06  Trueblood-Report-2020-07.pdf p20: Jun-19 ... 159 43.8 49.0 18 % 19 % 20 %
+    #   2020-06  Trueblood-Report-2021-07.pdf p21: Jun-20 ...  75 70.4 69.0  4 %  4 %  4 %
+    #   2021-06  Trueblood-Report-2022-07.pdf p23: Jun-21 ... 124 34.0 33.5  2 %  5 %  6 %
+    #   2022-06  Trueblood-Report-2023-07.pdf p24: Jun-22 ... 131 65.1 69.0 11 % 11 % 11 %
+    #   2023-06  Trueblood-Report-2024-05.pdf p24: Jun-23 ... 174 77.5 69.5  6 %  6 %  7 %
+    # The trailing trio is the three published compliance definitions; we score the STRICTEST
+    # (first). 2021-06's 2/5/6 split is the clearest demonstration that they are not interchangeable.
     RESTO_ANCHORS = [
+        ("2019-06", 159, 43.8, 49.0, 18),  # pre-break
+        ("2020-06",  75, 70.4, 69.0,  4),  # pre-break
+        ("2021-06", 124, 34.0, 33.5,  2),  # pre-break (strictest of 2/5/6)
+        ("2022-06", 131, 65.1, 69.0, 11),  # pre-break, crisis
+        ("2023-06", 174, 77.5, 69.5,  6),  # pre-break, crisis peak
         ("2024-10", 173, 6.0, 6.0, 91),
         ("2025-03", 192, 5.4, 5.0, 95),
         ("2025-05", 177, 4.9, 5.0, 93),
+        ("2025-11", 158, 5.2, 5.5, 98),   # the post-break peak
+        ("2026-01", 160, 5.5, 5.0, 90),
+        ("2026-05", 144, 4.7, 5.0, 95),   # last period in the panel
     ]
     for per, comp, avg, med, pct in RESTO_ANCHORS:
         row = df[(df.facility == "TOTAL") & (df.stage == "restoration")
@@ -56,10 +92,48 @@ def main():
         check(abs((r.median_days_to_completion or 0) - med) <= 0.05, f"TOTAL restoration {per} median≈{med} (got {r.median_days_to_completion})")
         check(abs((r.pct_within_deadline or 0) - pct) <= 0.5, f"TOTAL restoration {per} pct≈{pct} (got {r.pct_within_deadline})")
 
+    # F9/F10 mechanism anchors (2026-08-09, ported from src/checks.py): the manuscript's
+    # "The enforcement context" section names two new 29-bed WSH restoration wards (F9/F10,
+    # opened May 2023) as a documented, dated capacity increment, using facility-level WSH
+    # restoration wait times for Apr-2023 through Apr-2024. Read BY EYE from the MATURE-data
+    # table (Table 4a), not an earlier report vintage's monthly bullet — those vintages disagree
+    # (the same report-maturation phenomenon RESTO_ANCHORS above is already careful about).
+    #   WSH Apr-23  Trueblood-Report-2024-05.pdf, Table 4a: avg 158.8
+    #   WSH May-23  Trueblood-Report-2024-06.pdf, Table 4a: avg 153.4
+    #   WSH Jun-23  Trueblood-Report-2024-06.pdf, Table 4a: avg  88.4
+    #   WSH Jul-23  Trueblood-Report-2024-08.pdf, Table 4a: avg  79.8
+    #   WSH Aug-23  Trueblood-Report-2024-09.pdf, Table 4a: avg  64.2
+    #   WSH Sep-23  Trueblood-Report-2024-10.pdf, Table 4a: avg  48.2
+    #   WSH Oct-23  Trueblood-Report-2024-11.pdf, Table 4a: avg  33.0
+    #   WSH Nov-23  Trueblood-Report-2024-12.pdf, Table 4a: avg  30.3
+    #   WSH Dec-23  Trueblood-Report-2025-01.pdf, Table 4a: avg  26.5
+    #   WSH Jan-24  Trueblood-Report-2025-02.pdf, Table 4a: avg  19.2
+    #   WSH Feb-24  Trueblood-Report-2025-03.pdf, Table 4a: avg  12.6
+    #   WSH Mar-24  Trueblood-Report-2025-04.pdf, Table 4a: avg  10.0
+    #   WSH Apr-24  Trueblood-Report-2025-05.pdf, Table 4a: avg   5.3
+    print("--- WSH restoration wait, Apr-2023 through Apr-2024 (F9/F10 mechanism anchors) ---")
+    F9F10_ANCHORS = [
+        ("WSH", "2023-04", 158.8), ("WSH", "2023-05", 153.4), ("WSH", "2023-06", 88.4),
+        ("WSH", "2023-07", 79.8), ("WSH", "2023-08", 64.2), ("WSH", "2023-09", 48.2),
+        ("WSH", "2023-10", 33.0), ("WSH", "2023-11", 30.3), ("WSH", "2023-12", 26.5),
+        ("WSH", "2024-01", 19.2), ("WSH", "2024-02", 12.6), ("WSH", "2024-03", 10.0),
+        ("WSH", "2024-04", 5.3),
+    ]
+    for fac, per, avg in F9F10_ANCHORS:
+        row = df[(df.facility == fac) & (df.stage == "restoration")
+                 & (df.setting == "inpatient") & (df.period == per)]
+        if len(row) == 1:
+            check(abs((row.iloc[0].avg_days_to_completion or 0) - avg) <= 0.05,
+                  f"{fac} restoration {per} avg≈{avg} (got {row.iloc[0].avg_days_to_completion})")
+        else:
+            check(False, f"exactly one {fac} restoration {per} row (got {len(row)})")
+
     print("--- sanity ranges ---")
     res = df[(df.facility == "WSH") & (df.stage == "restoration")]
     # restoration legitimately ran 60-189 days during the 2020-23 crisis (then ~5 days by 2025) -> wide sane bound
-    check(res["median_days_to_completion"].dropna().between(0, 400).mean() > 0.98,
+    # .all(), not .mean() > 0.98: the tolerance allowed ~2 of 101 rows to be arbitrarily wrong and
+    # still pass. Verified 0 rows fall outside [0,400], so the loose form was buying nothing.
+    check(res["median_days_to_completion"].dropna().between(0, 400).all(),
           f"WSH restoration median days in [0,400] (max {res['median_days_to_completion'].max():.0f})")
     check(df["pct_within_deadline"].dropna().between(0, 100).all(), "all compliance % in [0,100]")
 
@@ -70,10 +144,16 @@ def main():
     check(rho < -0.3, f"median-days vs compliance% correlation is negative (rho={rho:.2f}) -> columns aligned")
 
     print("--- crisis->recovery arc captured (face validity) ---")
-    arc = res.set_index("period")["pct_within_deadline"]
-    if "2023-05" in arc.index and "2025-05" in arc.index:
-        check(arc["2023-05"] < 25 and arc["2025-05"] > 80,
-              f"WSH restoration compliance rose from crisis to recovery ({arc['2023-05']:.0f}% -> {arc['2025-05']:.0f}%)")
+    # Anchor the recovery end on the LAST period in the panel, not a hardcoded date. The old
+    # form pinned "2025-05"; when the window extended, that check kept PASSING while silently
+    # testing a mid-series month instead of the end of the series — passing for the wrong
+    # reason is worse than failing. This form states what it means at any window.
+    arc = res.set_index("period")["pct_within_deadline"].dropna()
+    if "2023-05" in arc.index and len(arc):
+        last = arc.index.max()
+        check(arc["2023-05"] < 25 and arc[last] > 80,
+              f"WSH restoration compliance rose from crisis ({arc['2023-05']:.0f}% @2023-05) "
+              f"to recovery ({arc[last]:.0f}% @{last}, last period in panel)")
 
     # --- OR: anchors promoted out of the extractor's __main__ INTO the gate ---
     # (previously these only ran if a human ran the module by hand; now verify.py guards both states)
@@ -87,6 +167,20 @@ def main():
     check(abs((_org("2022-01", "waitlist_stock") or 0) - 93) < 1, f"OR 2022-01 stock=93 collision-fix (got {_org('2022-01','waitlist_stock')})")
     check(abs((_org("2025-11", "beds_licensed") or 0) - 738) < 1, f"OR 2025-11 beds_licensed=738 (got {_org('2025-11','beds_licensed')})")
     check(abs((_org("2026-03", "contempt_fines_accrued_musd") or 0) - 3.19) < 0.01, f"OR 2026-03 contempt=$3.19M (got {_org('2026-03','contempt_fines_accrued_musd')})")
+    # Coherence-review port (ported from src/checks.py, same fix): these 11 anchors previously
+    # lived ONLY in or_osh.py's own __main__, duplicating the same source-verification work
+    # checks.py already does for the 5 anchors above, with no single gated source of truth.
+    check(abs((_org("2025-08", "avg_wait_days") or 0) - 10.2) < 0.1, f"OR Aug-2025 avg_wait=10.2d (flow) (got {_org('2025-08','avg_wait_days')})")
+    check(abs((_org("2025-08", "waitlist_count") or 0) - 34) < 1, f"OR Aug-2025 waitlist_count=34 (got {_org('2025-08','waitlist_count')})")
+    check(abs((_org("2025-08", "pct_within_7day") or 0) - 7.5) < 0.2, f"OR Aug-2025 pct_within_7day=7.5 (got {_org('2025-08','pct_within_7day')})")
+    check(abs((_org("2025-11", "avg_wait_days") or 0) - 19.1) < 0.1, f"OR Nov-2025 avg_wait=19.1d (flow) (got {_org('2025-11','avg_wait_days')})")
+    check(abs((_org("2022-05", "waitlist_stock") or 0) - 67) < 1, f"OR baseline May-2022 stock~67 (got {_org('2022-05','waitlist_stock')})")
+    check(abs((_org("2022-05", "waitlist_stock_avg_days") or 0) - 16.2) < 0.1, f"OR baseline May-2022 avg~16.2d (got {_org('2022-05','waitlist_stock_avg_days')})")
+    check(abs((_org("2025-04", "admits") or 0) - 128) < 1, f"OR Apr-2025 admits=128 (got {_org('2025-04','admits')})")
+    check(abs((_org("2025-10", "orders_received") or 0) - 100) < 1, f"OR 2025-10 orders=100 dedup-fix (got {_org('2025-10','orders_received')})")
+    check(abs((_org("2023-11", "admits") or 0) - 108) < 1, f"OR Nov-2023 admits=108 recovered (got {_org('2023-11','admits')})")
+    check(abs((_org("2023-11", "pct_within_7day") or 0) - 93.5) < 0.2, f"OR Nov-2023 within7=93.5 recovered (got {_org('2023-11','pct_within_7day')})")
+    check(abs((_org("2026-03", "census_civil") or 0) - 35) < 1, f"OR 2026-03 census_civil=35 (got {_org('2026-03','census_civil')})")
 
     print(f"\n{'PASSED' if not fails else 'FAILED'} — {len(fails)} failure(s)")
     return 0 if not fails else 1

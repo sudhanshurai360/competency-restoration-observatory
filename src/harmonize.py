@@ -40,7 +40,8 @@ def load_or():
     w = df.pivot_table(index="period", columns="metric", values="value", aggfunc="first").reset_index()
     w["state"] = "OR"; w["unit"] = "OSH/aid_assist"; w["stage"] = "ist"
     w["wait_basis"] = "days_to_admission"
-    w["waitlist_count"] = w.get("waitlist_count")
+    # Independent-audit fix (2026-07-27, ported from src/harmonize.py): self-assignment that did
+    # nothing — `_shape()`'s reindex already supplies this column (as NaN) if the pivot lacked it.
     w["wait_days"] = w.get("avg_wait_days")
     w["wait_stat"] = "mean"
     w["compliance_pct"] = w.get("pct_within_7day")

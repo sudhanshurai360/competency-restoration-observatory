@@ -29,33 +29,44 @@ is also present as TEXT in Tables 1/3/4 + the narrative, so nothing is lost to O
 
 Files: data/raw/or/*.pdf (oregon.gov/oha/OSH/reports/). Decree threshold = 7 days.
 
-============================ BUILD STATUS NOTE (2026-06) ============================
-SOURCES: 7 reports parsed (2 Court-Monitor 2025.09/2025.12 + Pinals 9th/10th/11th; 7th = 0
-data, narrative only). 9th Pinals (Oregon_Mink-Bowman_9th_...pdf) was fetched fresh via the
-oregon.gov URL pattern (8th/5th 404'd). PLD-*.pdf skipped = benchmark ACTION PLANS, no data.
-OUTPUT: 99 rows, 9 metrics, all 9 anchors PASS.
-  waitlist_stock / _avg_days  12 pts  2022-01..2025-11  (Table-1 1st-of-month snapshots) <- SPINE
-  orders_received             43 pts  2022-04..2025-10  (monthly demand, Table 4)
-  census_aa / census_total    10 pts  2022-09..2025-11  (Table 3)
-  avg_wait_days (FLOW)          5 pts  2025-03..2025-11  (decree-relevant; only 2025)
-  admits                        4 pts  2024-04..2025-11
-  pct_within_7day               2 pts  2024-04, 2025-08
-  waitlist_count                1 pt   2025-08 (prose end-of-month anchor; kept intact)
-TRAJECTORY = CONTRAST / BACKSLIDING. Crisis(2022)->near-compliance(2023-24, stock avg 3.5d,
-90.6% within-7 in Apr-2024)->relapse under order surge + June-2025 contempt: FLOW avg_wait
-25.4(Mar)->20.7(Apr)->9.7(Jul)->10.2(Aug)->RISING 19.1(Nov), 22.7 by 12/3/25. Stock waitlist
-33(8/1)->54(11/1). So: decree+contempt yet waits RISING again = sparse contrast case.
-VERDICT: NOT a clean 2nd ITS on the decree-relevant FLOW metric (avg_wait only 2025, 5 pts).
-But the STOCK waitlist + avg-days-waiting is a genuine ~4yr/12-pt series -> usable as (b) a
-sparse CONTRAST case and as a stock-based ITS around the 7/2023 compliance achievement.
-LOCKED/UNAVAILABLE: long-trend "Figure 1/3/4" dashboards are chart IMAGES (but every number
-used here also appears as TEXT, so nothing lost). State Library weekly-census nodes
-(digitalcollections.library.oregon.gov/nodes/view/{ID}) are browsable & reference weekly A&A
-census PDFs, but /nodes/download/{ID} returns an HTML viewer wrapper to scripts -> a true
-weekly stock series needs a browser-driven fetch (deferred, feasible). 7th-report compliance
-window (265/273 within-7, 7/20-10/15/23 = 97%) spans 3 months -> not coded to a single month.
+============================ BUILD STATUS NOTE ============================
+Independent-audit fix (2026-07-27): this note used to hardcode exact row counts and date
+ranges for every metric ("99 rows, 9 metrics... 12 pts 2022-01..2025-11..."), and every single
+one had gone stale as more reports were added — this is the "comment cites a computed number
+nothing re-checks" failure mode this project has now hit repeatedly. DO NOT re-add specific
+counts/date-ranges/point-values here. For the CURRENT extraction coverage, run
+`python or_osh.py` and read its own printed "SERIES COVERAGE" section, or query
+`or_osh.parquet` directly — that is the canonical, always-current source, never this docstring.
+
+SOURCES: parsed from whatever `data/raw/or/*.pdf` currently holds — a mix of dated
+Court-Monitor reports and ordinal Neutral-Expert (Pinals) reports; `PLD-*.pdf` files are
+skipped (benchmark ACTION PLANS, no measured wait data, not court-monitor/neutral-expert
+reports).
+
+QUALITATIVE TRAJECTORY (directionally stable, re-derive exact figures from the parquet before
+quoting any number): an early crisis period gave way to a period of much better compliance,
+which was then followed by a renewed backslide under demand pressure and a subsequent contempt
+sanction — i.e. this is a genuine CONTRAST/BACKSLIDING case, not a one-way improvement story
+the way Washington is. See `fig_or.py`'s own annotations for the specific anchor points it
+plots, which ARE checked (via `checks.py`'s OR anchors) against source.
+
+VERDICT (still holds as a design characterization, independent of any specific count): the
+decree-relevant FLOW metric (avg_wait_days for admitted cases) has too few populated months to
+support a clean second interrupted-time-series the way Washington's does. The STOCK series
+(waitlist_stock / waitlist_stock_avg_days) is denser and longer-running, and is used instead as
+(a) a sparse descriptive CONTRAST case and (b) a stock-based look around Oregon's own
+mid-2023-ish compliance improvement — see `fig_or.py`, which is explicit in its own docstring
+that this is NOT a formal ITS and NOT the same metric as Washington's flow series.
+
+LOCKED/UNAVAILABLE: long-trend "Figure 1/3/4" dashboards in the source reports are chart IMAGES,
+but every number used here also appears as TEXT in Tables 1/3/4 + narrative, so nothing is lost
+to OCR. Oregon's State Library hosts weekly A&A census PDFs
+(digitalcollections.library.oregon.gov/nodes/view/{ID}), but the download endpoint returns an
+HTML viewer wrapper to scripts rather than the PDF itself — a true weekly stock series would
+need a browser-driven fetch (not implemented; feasible if ever needed).
+
 Re-run:  python src/or_osh.py   (cwd = src/, or set PYTHONPATH to src)
-====================================================================================
+=============================================================================
 """
 from __future__ import annotations
 import re
@@ -291,42 +302,15 @@ def build() -> pd.DataFrame:
               .sort_values(["metric", "period"]).reset_index(drop=True))
 
 if __name__ == "__main__":
+    # Anchor-checked in checks.py (both trees — single gated source of truth for all 16
+    # anchors), not duplicated here. Coherence-review fix: this block used to hold its own
+    # copy of the same 16 checks, so the values could drift from checks.py's copy unnoticed.
     df = build()
     out = C.DERIVED / "or_osh.parquet"
     df.to_parquet(out, index=False)
     print(f"\nsaved {out} ({len(df)} rows)\n")
     with pd.option_context("display.max_rows", None):
         print(df.to_string(index=False))
-
-    def g(period):
-        return df[df.period == period].set_index("metric")["value"].to_dict()
-
-    print("\n=== ANCHOR CHECKS ===")
-    aug = g("2025-08")
-    checks = [
-        ("Aug-2025 admits=107",            abs(aug.get("admits", 0) - 107) < 1,            aug.get("admits")),
-        ("Aug-2025 avg_wait=10.2d (flow)", abs(aug.get("avg_wait_days", 0) - 10.2) < 0.1,  aug.get("avg_wait_days")),
-        ("Aug-2025 waitlist_count=34",     abs(aug.get("waitlist_count", 0) - 34) < 1,     aug.get("waitlist_count")),
-        ("Aug-2025 pct_within_7day=7.5",   abs(aug.get("pct_within_7day", 0) - 7.5) < 0.2, aug.get("pct_within_7day")),
-        ("Nov-2025 avg_wait=19.1d (flow)", abs(g("2025-11").get("avg_wait_days", 0) - 19.1) < 0.1, g("2025-11").get("avg_wait_days")),
-        ("baseline May-2022 stock~67",     abs(g("2022-05").get("waitlist_stock", 0) - 67) < 1, g("2022-05").get("waitlist_stock")),
-        ("baseline May-2022 avg~16.2d",    abs(g("2022-05").get("waitlist_stock_avg_days", 0) - 16.2) < 0.1, g("2022-05").get("waitlist_stock_avg_days")),
-        ("Apr-2025 admits=128",            abs(g("2025-04").get("admits", 0) - 128) < 1,   g("2025-04").get("admits")),
-        ("Apr-2024 within7=90.6%",         abs(g("2024-04").get("pct_within_7day", 0) - 90.6) < 0.2, g("2024-04").get("pct_within_7day")),
-        # --- enrichment 2026-07-11 (all verified against the source PDFs) ---
-        ("2022-01 stock=93 (collision fix)",  abs(g("2022-01").get("waitlist_stock", 0) - 93) < 1, g("2022-01").get("waitlist_stock")),
-        ("2025-10 orders=100 (dedup fix)",    abs(g("2025-10").get("orders_received", 0) - 100) < 1, g("2025-10").get("orders_received")),
-        ("Nov-2023 admits=108 (recovered)",   abs(g("2023-11").get("admits", 0) - 108) < 1, g("2023-11").get("admits")),
-        ("Nov-2023 within7=93.5 (recovered)", abs(g("2023-11").get("pct_within_7day", 0) - 93.5) < 0.2, g("2023-11").get("pct_within_7day")),
-        ("2025-11 beds_licensed=738",         abs(g("2025-11").get("beds_licensed", 0) - 738) < 1, g("2025-11").get("beds_licensed")),
-        ("2026-03 census_civil=35",           abs(g("2026-03").get("census_civil", 0) - 35) < 1, g("2026-03").get("census_civil")),
-        ("2026-03 contempt=$3.19M",           abs(g("2026-03").get("contempt_fines_accrued_musd", 0) - 3.19) < 0.01, g("2026-03").get("contempt_fines_accrued_musd")),
-    ]
-    ok = True
-    for name, cond, got in checks:
-        ok = ok and cond
-        print(f"  {'PASS' if cond else 'FAIL'}  {name:32s} (got {got})")
-    print(f"  OVERALL: {'PASS' if ok else 'NEEDS REVIEW'}")
 
     print("\n=== SERIES COVERAGE ===")
     for met in sorted(df.metric.unique()):

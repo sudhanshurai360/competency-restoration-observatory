@@ -20,13 +20,13 @@
   results/canonical.json   (committed manifest everything is checked against)
 ```
 
-Design in one line: **a common standard + shared plumbing + one adapter per state.** WA is the dense, load-bearing pillar (89 distinct monthly periods, 2018-01 … 2025-05 on the frozen panel); OR is a sparser decree-vs-decree comparison series. Adding a state = write one adapter that emits the common schema — the core never changes.
+Design in one line: **a common standard + shared plumbing + one adapter per state.** WA is the dense, load-bearing pillar (101 distinct monthly periods, 2018-01 … 2026-05 on the frozen panel); OR is a sparser decree-vs-decree comparison series. Adding a state = write one adapter that emits the common schema — the core never changes.
 
 ## Files (`src/`)
 
 | File | Role |
 |---|---|
-| `config.py` | The contract: `HARMONIZED_SCHEMA`, WA report URL patterns, paths, and the reproducibility-discipline statement. |
+| `config.py` | WA report URL patterns, paths, and the reproducibility-discipline statement. The actual cross-state schema contract is `harmonize.py`'s `COMMON` list. |
 | `wa_trueblood.py` | **The main WA extractor.** Download → parse "Class Member Status" tables → anchor on the compliance-`%` column (columns drift, so we don't hardcode indices) → dedup 13-month rolling windows (latest report wins). |
 | `harmonize.py` | Unions states onto the common schema with disambiguators (`wait_basis`, `wait_stat`, `is_aggregate`, `deadline_days`, `has_decree`) so different measures can't be silently mixed. Reindexes to `COMMON` — so WA's extra columns do **not** leak into the cross-state panel. |
 | `verify.py` | Reproducibility gate: (1) raw SHA provenance (symmetric — fails on untracked files too), (2) rebuild-from-raw == committed, (3) schema invariants, (4) calls `checks.py`. |
@@ -34,12 +34,27 @@ Design in one line: **a common standard + shared plumbing + one adapter per stat
 | `or_osh.py` | The OR adapter — parses the Oregon *Mink/Bowman* neutral-expert and court-monitor reports (aid-and-assist admission waits under the federal 7-day decree). |
 | `_util.py` | The **only** genuinely-shared primitive: `sha12(path)` (provenance fingerprint). |
 
-## Two WA panels — on purpose
+## One WA panel (v1.1) — previously two
 
-- **`wa_trueblood_panel.parquet`** — the **FROZEN** paper panel, periods **2018-01 … 2025-05** (902 rows). Locked and gated by `verify.py`; the paper's numbers come from here.
-- **`wa_trueblood_panel_current.parquet`** — the **LIVING** tool panel, periods **2018-01 … 2026-05** (1,033 rows), refreshed to the latest published reports; the dashboard/observatory uses this. It is a **moving snapshot and is NOT part of the `verify.py` gate** (it tracks the newest reports and changes over time); reproduce the paper against the frozen panel above.
+- **`wa_trueblood_panel.parquet`** — the frozen, gated paper panel, periods **2018-01 … 2026-05**
+  (**1,033 rows**). Locked and gated by `verify.py`; the paper, the dashboard and this deposit all
+  read from this file.
 
-Build them through the **same code path**: `python wa_trueblood.py` (frozen) or `python wa_trueblood.py --current` (living). The paper is a dated snapshot; the tool is always current — which is why refreshing the tool never disturbs the paper.
+**Changed in v1.1.** Through v1.0.x the deposit shipped a second file,
+`wa_trueblood_panel_current.parquet` — a "living" panel that ran ahead of the frozen one because
+the paper's window stopped at 2025-05 while the dashboard displayed data through 2026-05. That gap
+is what allowed the published site and the published paper to describe different periods with
+nothing to detect it. The frozen axis now extends to 2026-05, so the two files became
+content-identical, and shipping two identical panels under different names invites exactly the
+"which one did the paper use?" confusion this release exists to end. **The `_current` panel is
+therefore no longer part of the public bundle**; it remains a dev-tree staging artifact for
+preparing the next refresh, regenerable with `python wa_trueblood.py --current`.
+
+Anyone who cited the v1.0.x deposit still has it: version DOIs are immutable, and v1.0.1 keeps the
+file. See `CHANGELOG.md`.
+
+Build the panel with `python wa_trueblood.py`, which rebuilds **offline** from the SHA-pinned raw
+PDFs, exactly as the gate does.
 
 ## WA panel — data dictionary
 
@@ -57,7 +72,7 @@ Build them through the **same code path**: `python wa_trueblood.py` (frozen) or 
 
 ```bash
 cd src
-python wa_trueblood.py            # rebuild the FROZEN paper panel (2018-01..2025-05)
+python wa_trueblood.py            # rebuild the FROZEN paper panel (2018-01..2026-05)
 python wa_trueblood.py --current  # rebuild the LIVING tool panel (through latest report)
 python verify.py                  # the gate — must print "PASSED — 0 failure(s)"
 python verify.py --commit         # re-pin the manifest (required after ANY schema change)

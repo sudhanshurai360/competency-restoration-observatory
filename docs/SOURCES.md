@@ -16,11 +16,12 @@ not on direct download URLs.
 
 | State | Governing matter | Stable source (landing / docket) |
 |---|---|---|
-| Washington | *Trueblood v. DSHS*, No. C14-1178 (W.D. Wash.) — federal settlement/injunction, 7-day admission standard | https://www.dshs.wa.gov/bha/court-monitor-reports |
+| Washington | *Trueblood v. DSHS*, No. 2:14-cv-01178 (W.D. Wash.) — federal settlement/injunction, 7-day admission standard | https://www.dshs.wa.gov/bha/court-monitor-reports |
 | Oregon | *Oregon Advocacy Center v. Mink* / *Bowman*, No. 3:02-cv-00339 (D. Or.) — federal injunction, 7-day admission standard | https://www.oregon.gov/oha/osh/pages/mink-bowman.aspx |
 
-## Washington — *Trueblood v. DSHS* (No. C14-1178, W.D. Wash.)
-Federal settlement/injunction with a 7-day (and, for evaluations, 14-day) admission standard, monitored
+## Washington — *Trueblood v. DSHS* (No. 2:14-cv-01178, W.D. Wash.)
+Federal settlement/injunction with a 7-day admission standard for restoration and inpatient
+evaluation, and a looser 14-day standard for jail-based evaluation only, monitored
 monthly. This is the dense, load-bearing series.
 - **Publisher:** WA DSHS, Office of Forensic Mental Health Services.
 - **Documents:** monthly *Trueblood* court-monitor compliance reports (`data/raw/wa/`).
