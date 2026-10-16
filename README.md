@@ -26,7 +26,9 @@ them into one harmonized, reproducible panel.**
 ## What is included
 
 - **`data/derived/` — the harmonized panel** (`panel_cross_state.parquet`) and per-state extracts, in a common long
-  schema with explicit, documented measure definitions.
+  schema with explicit, documented measure definitions, plus two Washington-specific mechanism series
+  (`wa_outliers.parquet`, a threshold-censored backlog count; `wa_delay_reasons.parquet`, DSHS's own coded
+  delay reasons), both aggregate-only and re-derivable from the WA source PDFs.
 - **`src/` — the extraction and harmonization pipeline** (per-state extractors + `harmonize.py`).
 - **`src/verify.py` — a re-execution gate** that rebuilds the panel from the raw source documents and asserts the
   output is content-identical to the committed version, plus value-anchor checks against the source PDFs.

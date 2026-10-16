@@ -32,6 +32,7 @@ Design in one line: **a common standard + shared plumbing + one adapter per stat
 | `verify.py` | Reproducibility gate: (1) raw SHA provenance (symmetric — fails on untracked files too), (2) rebuild-from-raw == committed, (3) schema invariants, (4) calls `checks.py`. |
 | `checks.py` | Hand-read ground-truth value anchors for **both states (WA + OR)** (independent of the parser — catches "runs fine but reads the wrong cell"). |
 | `or_osh.py` | The OR adapter — parses the Oregon *Mink/Bowman* neutral-expert and court-monitor reports (aid-and-assist admission waits under the federal 7-day decree). |
+| `wa_outliers.py` | WA mechanism-series extractor — builds `wa_outliers.parquet` (threshold-censored backlog count) and `wa_delay_reasons.parquet` (DSHS's own coded delay reasons) offline from the same WA court-monitor PDFs in `data/raw/wa/`. Aggregate-only; independently re-derivable. The release-scoped `verify.py` ships it but does not run its reconcile step (that belongs to the full dev gate). |
 | `_util.py` | The **only** genuinely-shared primitive: `sha12(path)` (provenance fingerprint). |
 
 ## One WA panel (v1.1) — previously two

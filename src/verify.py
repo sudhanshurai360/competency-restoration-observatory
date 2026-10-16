@@ -14,8 +14,9 @@ self-contained and deposit-able, with no dependency on the dev tree's directory 
 below is what's genuinely specific to THIS (public, WA+OR-only) tree: `_builders()` and the
 correctness-anchor step. The dev tree additionally runs a CO-only invariant and 4 more gate steps
 (WA outlier reconcile, its_analysis/phase4_analysis re-execution, dashboard reproduction) that have
-no counterpart here — release ships no dashboard, `wa_outliers.py`, `its_analysis.py`, or
-`phase4_analysis.py`.
+no counterpart here. This gate ships no dashboard, `its_analysis.py`, or `phase4_analysis.py`; it
+does ship `wa_outliers.py` and the two WA series it builds, but does not run the outlier-reconcile
+step over them (that step belongs to the full dev gate).
 
 Usage:
   python verify.py            -> verify against results/canonical.json (fails on drift)

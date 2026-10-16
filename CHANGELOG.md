@@ -4,6 +4,26 @@ This dataset is versioned on Zenodo. The **concept DOI** always resolves to the
 latest version; **each version** also gets its own immutable DOI for exact citation.
 New versions are published as new GitHub releases (which Zenodo archives automatically).
 
+## v1.2.0 — two WA mechanism series added to the deposit (2026-10-16)
+
+This release **adds** two Washington-specific series and their builder; no existing data, numbers,
+or interfaces change, so it is cut as a minor version.
+
+- **`data/derived/wa_outliers.parquet` (new)** — a threshold-censored count of restoration and
+  evaluation cases still open past the 40-/20-day marks, per mature service-month. Aggregate counts
+  and day-span statistics only (no individual-level content).
+- **`data/derived/wa_delay_reasons.parquet` (new)** — DSHS's own coded reason for each delayed
+  admission, per service-month, over a fixed reason taxonomy. Aggregate counts only.
+- **`src/wa_outliers.py` (new)** — the extractor that builds both series offline from the WA
+  court-monitor PDFs already in `data/raw/wa/`, so both are independently re-derivable from the
+  deposit, like every other derived table. It is pipeline code, the same category as
+  `wa_trueblood.py`.
+- These two series were previously maintained outside the public deposit; they are now included so
+  the figures that draw on them are reproducible from the deposit alone. The release-scoped
+  `verify.py` ships the builder but does not run the outlier-reconcile step over it (that step
+  belongs to the full development gate); `SAFETY_REVIEW.md` records that both tables were checked
+  and are aggregate-only.
+
 ## v1.1.0 — offline-reproducible gate, F9/F10 mechanism anchors, new source file (2026-08-11)
 
 This version formally documents and re-verifies the window extension that v1.0.1's own corrected

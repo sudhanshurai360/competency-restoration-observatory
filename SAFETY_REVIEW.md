@@ -52,6 +52,23 @@ embedded in the reports archived here** (the single exception, WA 2016-05, embed
 never names). Those separate appendix files are **not part of this archive.** If they were ever sourced in the
 future, they would require their own review before any redistribution.
 
+## Addendum (2026-10-16, v1.2.0) — two added derived tables
+
+v1.2.0 adds two Washington-specific derived tables, `data/derived/wa_outliers.parquet` and
+`data/derived/wa_delay_reasons.parquet`. Their names echo the individual-level "Outlier and Delay
+Comments" appendix flagged above, so they were reviewed specifically against that concern. They are
+**not** derived from that excluded appendix: `src/wa_outliers.py` parses the **aggregate summary
+tables** inside the court-monitor PDFs already in `data/raw/wa/` — the same documents cleared above.
+
+Both tables were inspected column-by-column and are **aggregate-only, with no individual-level
+content**. `wa_outliers.parquet` holds, per mature service-month, a censored case count and
+day-span statistics (`period_mature`, `service`, `n_spans`, `min_days`, `max_days`, a disclaimer
+flag, source report filename, source SHA). `wa_delay_reasons.parquet` holds, per service-month, a
+count against a fixed reason taxonomy (`period_mature`, `service`, `reason_key`/`reason_raw` drawn
+from DSHS's own ~28 published reason labels, `n`, source report filename, source SHA). Neither table
+contains names, case numbers, dates of birth, SSNs, addresses, or free-text narrative.
+
 ## Verdict
 
-All 109 bundled source documents are cleared for permanent public redistribution.
+All 109 bundled source documents are cleared for permanent public redistribution, and the two
+derived tables added in v1.2.0 are cleared as aggregate-only (see the Addendum above).
