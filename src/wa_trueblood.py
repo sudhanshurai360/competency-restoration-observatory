@@ -24,6 +24,9 @@ MON = {m: i + 1 for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"])}
 NUM_RE = re.compile(r'^-?\d+(\.\d+)?$')
 
+# the panel's primary key: one row per series-month
+KEY_COLS = ["state", "facility", "stage", "setting", "period"]
+
 def _period(cell: str):
     m = MONTH_RE.match(cell or "")
     if not m: return None
@@ -189,18 +192,73 @@ def parse_report(path: Path) -> list[dict]:
             if "Class Member Status" not in text:
                 continue
             lines = _page_lines(pg)
-            fallback = " ".join(ln.strip() for ln in text.split("\n")
-                                if "class member status" in ln.lower())
-            for ft in pg.find_tables():                       # per-table objects (with bboxes)
+            # Attribute each table using ONLY text that provably belongs to it: the region
+            # strictly between the previous table's bottom edge and this table's own top,
+            # never another table's territory.
+            #
+            # This replaces a fixed "-70px above this table" band with a whole-page-text
+            # fallback on miss. That fallback was the defect: when a page carries two
+            # back-to-back grids, the lower grid's band lands entirely inside the upper
+            # grid's FOOTNOTES and contains no "class member status" line, so the old code
+            # substituted a page-wide join of EVERY title on the page -- which on WA's
+            # combined "Western State Hospital and Residential Treatment Facilities"
+            # restoration pages names both facilities, and _classify()'s elif chain resolves
+            # "western" before "residential" regardless of which grid is actually being read.
+            # Net effect in every panel built before 2026-11-24: WSH/restoration/inpatient for
+            # 2018-09/10/11 carried the RTF grid's values in all seven extracted fields, and
+            # RTF's own rows for 2018-08..11 were never written at all. (Diagnosed and fixed in
+            # this project's dashboard tree on 2026-08-31; this is the port that was missed.)
+            #
+            # Within the region, search LINE BY LINE for the title and take the LAST match,
+            # not the first: a page can carry a generic section-intro line ("...refer to
+            # Appendix A", "Class Member Status Data Tables") well above the real per-table
+            # title, and for a first-table-on-page the region reaches back over unrelated
+            # prior prose that may mention a facility or "jail" in passing.
+            tables = sorted(pg.find_tables(), key=lambda ft: ft.bbox[1])
+            prev_bottom = 0.0
+            prev_classification = None
+            for ft in tables:
                 data = ft.extract()
                 if not any(_period((r or [""])[0]) for r in data if r):
                     continue                                  # not a month-grid table
                 ttop = ft.bbox[1]
-                # header BAND just above this table = title line(s) + wrapped "(Evaluation)/(Restoration)" subtitle
-                band = " ".join(txt for y, txt in lines if (ttop - 70) <= y <= (ttop + 6))
-                header = band if re.search(r'class member status', band, re.I) else fallback
-                fac, stage, setting = _classify(header)
+                region = [(y, txt) for y, txt in lines if prev_bottom <= y <= (ttop + 6)]
+                title_idx = next((i for i, (y, txt) in reversed(list(enumerate(region)))
+                                  if re.search(r'class member status', txt, re.I)), None)
+                # title + the next line, to catch a wrapped "(Restorations)" subtitle
+                band = (" ".join(txt for _, txt in region[title_idx:title_idx + 2])
+                        if title_idx is not None else "")
+                # Some tightly-packed grids absorb their own title AS a leading row, and
+                # pdfplumber then puts the table's bbox top ABOVE that title -- so the title
+                # sits a few points INSIDE the table and the region window above it cannot
+                # reach it however it is tuned (real cases: 2019-09 p.10 t1, title at y=392.4
+                # vs bbox top 384.9; 2019-05 p.9 t1; 2019-06 p.9 t1 -- each missed by 1-2pt).
+                # Scan the table's own leading rows up to the first month row. This is the
+                # table's OWN extracted content, so it cannot cross-contaminate; checking
+                # only data[0][0] is not enough because the first row is often blank and the
+                # title lands in data[1][0].
+                own_title = ""
+                for r in data[:4]:
+                    if not r:
+                        continue
+                    if _period((r or [""])[0]):
+                        break                                 # reached the month grid
+                    if re.search(r'class member status', r[0] or "", re.I):
+                        own_title = r[0]
+                        break
+                if band:
+                    header = band
+                elif own_title:
+                    header = own_title
+                elif prev_classification is not None:
+                    header = None                             # signal: inherit, below
+                else:
+                    header = " ".join(txt for _, txt in region)   # nothing to go on -> "?"
+                fac, stage, setting = (_classify(header) if header is not None
+                                       else prev_classification)
+                prev_classification = (fac, stage, setting)
                 rows += _parse_grid(data, fac, stage, setting, path.name, sha, url)
+                prev_bottom = ft.bbox[3]
     return rows
 
 def build_panel(periods: list[tuple[int, int]], offline: bool = False) -> pd.DataFrame:
@@ -223,14 +281,34 @@ def build_panel(periods: list[tuple[int, int]], offline: bool = False) -> pd.Dat
         if not p:
             print(f"  [miss] {y}-{m:02d}"); continue
         rr = parse_report(p)
+        # A single report must never emit two rows for the same series-month. When it does,
+        # one of its tables has been misattributed -- which is exactly how RTF restoration
+        # data shipped under facility="WSH" for 2018-09/10/11 while WSH's own values for
+        # those months went missing entirely. Assert here, PRE-dedup: once drop_duplicates
+        # has run, the evidence is gone, which is why checks.py's own duplicate assert (it
+        # runs on the already-deduped frame) could never fail and never caught this.
+        d1 = pd.DataFrame(rr)
+        if not d1.empty:
+            dup = d1[d1.duplicated(KEY_COLS, keep=False)]
+            if not dup.empty:
+                raise AssertionError(
+                    f"{p.name}: {d1.duplicated(KEY_COLS).sum()} duplicate "
+                    f"(facility,stage,setting,period) key(s) within ONE report -- a table was "
+                    f"misattributed. Offending rows:\n"
+                    f"{dup[KEY_COLS + ['orders_signed', 'orders_completed']].to_string(index=False)}")
         print(f"  [ok]   {y}-{m:02d}: {len(rr)} rows from {p.name}")
         allrows += rr
     df = pd.DataFrame(allrows)
     if df.empty: return df
     # dedup overlapping 13-mo windows: keep the value from the LATEST report (most mature)
+    # kind="stable" is deliberate: pandas' default quicksort is NOT stable, so if two rows
+    # ever tie on rep_ym the survivor would be an implementation detail of numpy's introsort
+    # -- a silent reproducibility hazard for a panel published as content-addressed. The
+    # pre-dedup assert above means same-vintage ties cannot reach this line today; this keeps
+    # the outcome defined rather than merely lucky.
     df["rep_ym"] = df["report"].str.extract(r'(\d{4}-\d{2})')
-    df = (df.sort_values("rep_ym")
-            .drop_duplicates(["state", "facility", "stage", "setting", "period"], keep="last")
+    df = (df.sort_values("rep_ym", kind="stable")
+            .drop_duplicates(KEY_COLS, keep="last")
             .drop(columns="rep_ym")
             .sort_values(["facility", "stage", "setting", "period"]))
     return df
@@ -249,8 +327,10 @@ def canonical_months():
     real, already-public data.
 
     Verified, so this note states a result rather than an instruction. The panel rebuilds
-    entirely OFFLINE from data/raw/ to 1,077 rows across 105 distinct periods,
-    2018-01 .. 2026-09, _dfhash 0ccc2f2b54fcc7c9, matching the committed file. The pre-2026-06
+    entirely OFFLINE from data/raw/ to 1,081 rows across 105 distinct periods,
+    2018-01 .. 2026-09, _dfhash ff58eed24448670d, matching the committed file. (The window
+    extension alone gave 1,077 rows / 0ccc2f2b54fcc7c9; the 2026-11-24 facility-attribution
+    fix recovered 4 RTF rows and corrected 3, moving both figures.) The pre-2026-06
     rows were re-diffed against the prior frozen panel on the (period, facility, stage,
     setting) key rather than assumed to carry forward byte-identically -- v1.1's note made that
     assumption without checking, and v1.2's note asked for the check without recording it. The

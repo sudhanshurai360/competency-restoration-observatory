@@ -27,7 +27,7 @@ keywords:
 url: "https://competencyrestoration.org"
 repository-code: "https://github.com/sudhanshurai360/competency-restoration-observatory"
 version: "1.3.0"
-date-released: "2026-11-23"
+date-released: "2026-11-24"
 doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
 identifiers:
   - type: doi

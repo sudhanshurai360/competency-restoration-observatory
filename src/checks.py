@@ -27,8 +27,40 @@ def main():
     check(df["state"].eq("WA").all(), "all rows state=WA")
     check(df["facility"].eq("?").sum() == 0, f"no unclassified facility (got {df['facility'].eq('?').sum()})")
     check(df["stage"].eq("?").sum() == 0, f"no unclassified stage (got {df['stage'].eq('?').sum()})")
+    # NOTE: this check is structurally incapable of failing -- build_panel() runs
+    # drop_duplicates() on this very key before writing the parquet, so by the time the
+    # frame reaches here the duplicates are gone whether or not they ever existed. It is
+    # kept as a cheap schema tripwire for a hand-edited or externally-supplied panel only.
+    # The assert that can actually catch a misattributed table runs PRE-dedup, inside
+    # wa_trueblood.build_panel(); do not read this line as covering that.
     dup = df.duplicated(["facility", "stage", "setting", "period"]).sum()
     check(dup == 0, f"no dup (facility,stage,setting,period) (got {dup})")
+
+    # Facility additivity. DSHS publishes the TOTAL restoration grid on its own page in its
+    # own table, so TOTAL == WSH + ESH + RTF is a CROSS-TABLE identity the extractor cannot
+    # manufacture -- a genuine external check on facility attribution, and it costs nothing.
+    #
+    # Sum over the facilities PRESENT in each period (min_count=1), not over all three.
+    # Requiring all three would make the check vacuous in exactly the case that matters: a
+    # misattributed table both corrupts one facility's row AND leaves the other facility's
+    # row missing, so demanding a complete trio excludes the broken months from comparison.
+    # Measured on the pre-fix panel, summing present facilities flags all 4 damaged months
+    # (2018-08..11: TOTAL 108/100/131/118 against sums of 88/45/54/48, RTF absent); the
+    # all-three form flagged 0 of them. Legitimately RTF-less months still pass: before
+    # 2018-08 DSHS reported RTF combined into WSH (stated in the WSH table's own footnote 1),
+    # and there TOTAL == WSH+ESH holds exactly.
+    piv = (df[(df.stage == "restoration") & (df.setting == "inpatient")]
+           .pivot_table(index="period", columns="facility", values="orders_completed"))
+    for fcol in ("WSH", "ESH", "RTF", "TOTAL"):
+        if fcol not in piv.columns:
+            piv[fcol] = float("nan")
+    piv["sum_present"] = piv[["WSH", "ESH", "RTF"]].sum(axis=1, min_count=1)
+    cmpable = piv["sum_present"].notna() & piv["TOTAL"].notna()
+    bad = piv[cmpable & (piv["TOTAL"] - piv["sum_present"] != 0)]
+    check(len(bad) == 0,
+          f"restoration completions additive: TOTAL == sum of present facilities across all "
+          f"{int(cmpable.sum())} comparable periods (got {len(bad)} violation(s)"
+          + (f": {list(bad.index)}" if len(bad) else "") + ")")
 
     print("--- value anchors (vs raw 2024-06 Table 2, May-23) ---")
     ev = df[(df.facility == "WSH") & (df.stage == "evaluation") & (df.setting == "jail") & (df.period == "2023-05")]

@@ -4,7 +4,7 @@ This dataset is versioned on Zenodo. The **concept DOI** always resolves to the
 latest version; **each version** also gets its own immutable DOI for exact citation.
 New versions are published as new GitHub releases (which Zenodo archives automatically).
 
-## v1.3.0 — Washington panel extended to September 2026 (2026-11-23)
+## v1.3.0 — Washington panel extended to September 2026; facility-attribution defect fixed (2026-11-24)
 
 **STAGED, NOT YET PUBLISHED.** The version DOI is minted by Zenodo on release;
 `CITATION.cff` carries `PENDING` until then.
@@ -18,14 +18,60 @@ MAJOR.** Nothing here breaks a consumer — no row dropped, no column or file
 renamed, no schema change — and version DOIs are immutable, so anyone citing
 v1.2.0's numbers still has them.
 
+### A facility-attribution defect, fixed here — present in v1.0.0 through v1.2.0
+Found 2026-11-24 while verifying the extractor against the raw PDFs. **Every
+previously published version of this deposit carries it**, and those version DOIs
+are immutable, so this entry is the correction of record for them.
+
+**What was wrong.** For **2018-09, 2018-10 and 2018-11** the
+`WSH / restoration / inpatient` rows held the **Residential Treatment Facilities**
+grid's values — all seven extracted fields, not one column. WSH's own values for
+those months were absent entirely, and RTF's own rows for **2018-08 … 2018-11**
+were never written at all (which is why RTF appeared to start at 2018-12).
+`orders_completed`, shipped against correct: **22/31/25 → 55/77/70**. The largest
+distortion was in wait times, where RTF's 29.5 days stood in for WSH's 72.3.
+
+**Why.** DSHS publishes WSH and RTF inpatient-restoration data as two grids on one
+page under one combined heading ("Western State Hospital **and** Residential
+Treatment Facilities"). `parse_report` attributed each grid from a fixed 76-point
+band above it; for the lower grid that band falls inside the upper grid's footnotes
+and holds no title, so the code fell back to a page-wide join of *every* title on
+the page, and `_classify()` resolves `"western"` before `"residential"`. A second
+mechanism picked the survivor: `build_panel` sorted with pandas' default
+**non-stable** quicksort before `drop_duplicates(keep="last")`, so for four months
+the winner was an artifact of numpy's introsort — permuting input order flipped up
+to 4 published rows.
+
+**Fixed.** `src/wa_trueblood.py` now attributes each grid only from the region
+strictly between the previous table's bottom and its own top (taking the last title
+line in it), plus a scan of the table's own leading rows for grids that carry their
+title *inside* their bbox with a blank first row; `kind="stable"` on the dedup sort;
+and a **pre-dedup** assertion that fails the build if one report emits two rows for
+the same series-month. `src/checks.py` gains a facility-additivity gate
+(`TOTAL == WSH+ESH+RTF` for restoration completions) — a cross-table identity the
+extractor cannot manufacture. It flags all four damaged months on the old panel and
+none on the new. `src/checks.py`'s existing duplicate-key assert is now documented
+as unable to fail: it runs after `drop_duplicates`.
+
+**Row effect:** 1,077 → **1,081** (4 RTF rows recovered, **0 dropped**, 20 cells
+corrected). Consumers of `facility="TOTAL"` are unaffected: the TOTAL grid is
+published in its own table on its own page, and no duplicate key ever arose outside
+`WSH/restoration/inpatient`.
+
+**Already-public divergence this resolves.** The same defect was diagnosed and
+fixed in the project's dashboard tree on 2026-08-31 and never ported here, so the
+public dashboard and this deposit have disagreed on these rows since August.
+
 ### The window extension
-- WA panel **2018-01…2026-05 → 2018-01…2026-09**; **1,033 → 1,077 rows**;
+- WA panel **2018-01…2026-05 → 2018-01…2026-09**; **1,033 → 1,081 rows**
+  (1,077 from the window extension, **+4** from the attribution fix above);
   **101 → 105 distinct periods**. 44 rows appended, **0 dropped**.
 - Four new source documents: `Trueblood-Report-2026-07.pdf` through
   `-2026-10.pdf`. Corpus **109 → 113** (Washington 91 → 95; Oregon unchanged at 18).
 - `src/wa_trueblood.py`'s `canonical_months()` end moves `(2026, 6) → (2026, 10)`.
-- Rebuilds offline from `data/raw/` to `_dfhash 0ccc2f2b54fcc7c9`, matching the
-  committed parquet.
+- Rebuilds offline from `data/raw/` to `_dfhash ff58eed24448670d`, matching the
+  committed parquet. (The window extension alone produced `0ccc2f2b54fcc7c9` at
+  1,077 rows; the attribution fix above moved it to the hash stated here.)
 
 ### Previously published values that CHANGED — disclosed in full
 This deposit corrected itself once for shipping an undisclosed window extension,
@@ -76,9 +122,9 @@ here rather than silently left.
 
 ### Re-pinned
 `results/canonical.json` — `raw_sha` gains the four new documents;
-`derived_rows.wa_trueblood_panel` 1,033 → 1,077;
-`derived_hash.wa_trueblood_panel` → `0ccc2f2b54fcc7c9`; `panel_cross_state` and
-its `panel_hash` regenerated by `verify.py --commit`.
+`derived_rows.wa_trueblood_panel` 1,033 → 1,081;
+`derived_hash.wa_trueblood_panel` → `ff58eed24448670d`; `panel_cross_state` and
+its `panel_hash` (now `43c45c23641bc2c8`) regenerated by `verify.py --commit`.
 
 ### Documentation
 Counts and windows corrected in `README.md`, `docs/SOURCES.md`,

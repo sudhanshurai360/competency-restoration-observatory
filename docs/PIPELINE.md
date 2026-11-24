@@ -38,7 +38,7 @@ Design in one line: **a common standard + shared plumbing + one adapter per stat
 ## One WA panel (v1.1) — previously two
 
 - **`wa_trueblood_panel.parquet`** — the frozen, gated paper panel, periods **2018-01 … 2026-09**
-  (**1,077 rows**). Locked and gated by `verify.py`; the paper, the dashboard and this deposit all
+  (**1,081 rows**). Locked and gated by `verify.py`; the paper, the dashboard and this deposit all
   read from this file.
 
 **Changed in v1.1.** Through v1.0.x the deposit shipped a second file,
