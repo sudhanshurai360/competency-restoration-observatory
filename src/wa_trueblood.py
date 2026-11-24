@@ -163,21 +163,35 @@ def _parse_grid(data, fac, stage, setting, name, sha, url):
         period = _period(r[0])
         if not period: continue
         pct_idx = [i for i, c in enumerate(r) if c and "%" in c]
-        if not pct_idx: continue
-        p0 = pct_idx[0]
-        med = _num(r[p0 - 1]) if p0 - 1 >= 0 else None
-        avg = _num(r[p0 - 2]) if p0 - 2 >= 0 else None
-        # only read the count when the table actually has the column; else NULL (never grab
-        # the adjacent incomplete-referrals median that sits at p0-3 in the old format).
-        completed = (_num(r[p0 - 3]) if (has_completed and p0 - 3 >= 0) else None)
-        if avg is None and med is None: continue
+        # A ZERO-ACTIVITY month prints no compliance cell and no wait times -- every timing
+        # column reads "n/a". Such a row carries no measurement, so it is dropped from the
+        # panel; but it must still be EMITTED here so the dedup in build_panel() can see it.
+        # Reason: DSHS restates months down to zero in later vintages, and dropping the row at
+        # parse time means the restatement never reaches dedup, so latest-vintage-wins silently
+        # does not apply and the panel keeps the earlier, superseded non-zero value forever.
+        # Measured real case: OCRP 2021-08 shipped 1 completion / 3.0-day median / 100% from
+        # Trueblood-Report-2021-09.pdf, while the 2022-08 and 2022-09 reports both restate that
+        # month to 0 with n/a timing. The stale row survived into every published version and
+        # moved a published p-value (OCRP own-rate Fisher 0.102 against a corrected 0.069).
+        # The all-null-timing drop now happens AFTER dedup, in build_panel().
+        if pct_idx:
+            p0 = pct_idx[0]
+            med = _num(r[p0 - 1]) if p0 - 1 >= 0 else None
+            avg = _num(r[p0 - 2]) if p0 - 2 >= 0 else None
+            # only read the count when the table actually has the column; else NULL (never grab
+            # the adjacent incomplete-referrals median that sits at p0-3 in the old format).
+            completed = (_num(r[p0 - 3]) if (has_completed and p0 - 3 >= 0) else None)
+            pct = _num(r[p0])
+            pct2 = _num(r[pct_idx[1]]) if len(pct_idx) >= 2 else None
+            pct3 = _num(r[pct_idx[2]]) if len(pct_idx) >= 3 else None
+        else:
+            # zero-activity marker: record the month, claim no measurement from it.
+            med = avg = completed = pct = pct2 = pct3 = None
         signed = _num(r[1]) if len(r) > 1 else None                 # demand = orders signed (col 1)
-        pct2 = _num(r[pct_idx[1]]) if len(pct_idx) >= 2 else None
-        pct3 = _num(r[pct_idx[2]]) if len(pct_idx) >= 3 else None
         out.append(dict(state="WA", period=period, facility=fac, stage=stage, setting=setting,
                         orders_signed=signed,
                         orders_completed=completed, avg_days_to_completion=avg,
-                        median_days_to_completion=med, pct_within_deadline=_num(r[p0]),
+                        median_days_to_completion=med, pct_within_deadline=pct,
                         pct_within_alt2=pct2, pct_within_alt3=pct3,
                         report=name, source_url=url, source_sha=sha))
     return out
@@ -309,8 +323,17 @@ def build_panel(periods: list[tuple[int, int]], offline: bool = False) -> pd.Dat
     df["rep_ym"] = df["report"].str.extract(r'(\d{4}-\d{2})')
     df = (df.sort_values("rep_ym", kind="stable")
             .drop_duplicates(KEY_COLS, keep="last")
-            .drop(columns="rep_ym")
-            .sort_values(["facility", "stage", "setting", "period"]))
+            .drop(columns="rep_ym"))
+    # Drop zero-activity months AFTER dedup, not at parse time. _parse_grid() deliberately
+    # emits them (see its comment) so that a DSHS restatement down to zero can win the
+    # latest-vintage-wins comparison and evict the earlier non-zero value. Dropping them
+    # earlier made that impossible: the correction never entered the frame, so the stale
+    # value was never compared against anything and survived indefinitely. A row with no
+    # average AND no median carries no timeliness measurement, which is what this panel is
+    # for, so it still does not belong in the output -- it just has to arrive first.
+    df = df[~(df["avg_days_to_completion"].isna()
+              & df["median_days_to_completion"].isna())]
+    df = df.sort_values(["facility", "stage", "setting", "period"])
     return df
 
 def _months(start, end):
@@ -327,10 +350,11 @@ def canonical_months():
     real, already-public data.
 
     Verified, so this note states a result rather than an instruction. The panel rebuilds
-    entirely OFFLINE from data/raw/ to 1,081 rows across 105 distinct periods,
-    2018-01 .. 2026-09, _dfhash ff58eed24448670d, matching the committed file. (The window
+    entirely OFFLINE from data/raw/ to 1,080 rows across 105 distinct periods,
+    2018-01 .. 2026-09, _dfhash 61b96ebeab0fd1ce, matching the committed file. (The window
     extension alone gave 1,077 rows / 0ccc2f2b54fcc7c9; the 2026-11-24 facility-attribution
-    fix recovered 4 RTF rows and corrected 3, moving both figures.) The pre-2026-06
+    fix recovered 4 RTF rows and corrected 3, giving 1,081 / ff58eed24448670d; the 2026-11-25
+    superseded-OCRP fix then evicted one stale row, giving the figures stated here.) The pre-2026-06
     rows were re-diffed against the prior frozen panel on the (period, facility, stage,
     setting) key rather than assumed to carry forward byte-identically -- v1.1's note made that
     assumption without checking, and v1.2's note asked for the check without recording it. The
