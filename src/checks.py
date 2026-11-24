@@ -49,6 +49,23 @@ def main():
     # all-three form flagged 0 of them. Legitimately RTF-less months still pass: before
     # 2018-08 DSHS reported RTF combined into WSH (stated in the WSH table's own footnote 1),
     # and there TOTAL == WSH+ESH holds exactly.
+    # SCOPE IS DELIBERATE: restoration/inpatient, orders_completed, and nothing else. Measured
+    # 2026-11-25 across the whole panel before fixing this scope in place --
+    #   restoration/inpatient  orders_completed  TOTAL == WSH+ESH+RTF : 0 of 102 violations
+    #   restoration/inpatient  orders_signed                          : 1 of 104
+    #   evaluation/jail        orders_completed  TOTAL == WSH+ESH     : 6 of 102
+    #   evaluation/inpatient   orders_completed  TOTAL == WSH+ESH     : 2 of 102
+    # Do NOT widen this to those families "for more coverage" -- the identity genuinely does
+    # not hold there, so widening buys false failures, not safety. Two distinct reasons:
+    #  (a) orders_signed mixes report vintages. Latest-vintage-wins runs per series, so one
+    #      period can draw its facilities from different reports (2018-08 takes ESH from the
+    #      2019-06 report, TOTAL from 2019-08, WSH and RTF from 2019-09) and DSHS restated
+    #      between them. Completions happen to agree across those vintages; signed does not.
+    #  (b) the evaluation TOTAL is not WSH+ESH. Checked within a SINGLE report, so vintage
+    #      mixing is excluded: 2021-06 (Trueblood-Report-2022-07.pdf) has WSH 14 + ESH 11
+    #      against a TOTAL of 27, and 2025-04 (Trueblood-Report-2026-05.pdf) has 18 + 6
+    #      against 25. DSHS's evaluation total carries a component these two columns do not,
+    #      so there is no identity here to assert.
     piv = (df[(df.stage == "restoration") & (df.setting == "inpatient")]
            .pivot_table(index="period", columns="facility", values="orders_completed"))
     for fcol in ("WSH", "ESH", "RTF", "TOTAL"):

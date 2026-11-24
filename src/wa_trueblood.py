@@ -121,7 +121,18 @@ def _classify(title: str):
     if "total" in t:                       fac = "TOTAL"
     elif "western" in t:                   fac = "WSH"
     elif "eastern" in t:                   fac = "ESH"
-    elif "residential" in t or "behavioral health treatment" in t or "bhtc" in t: fac = "RTF"
+    # RTF synonyms. DSHS renamed this facility class in the per-table titles from ~2025
+    # ("Behavioral Health & Treatment Centers") while leaving the older "Residential Treatment
+    # Facilities" wording in the section heading above them. The ampersand defeats a
+    # "behavioral health treatment" substring test, so until 2026-11-25 those titles classified
+    # as "?" on their own and were only rescued by the stale section heading in the band. A
+    # corpus-wide own-title audit surfaced all 16 of them. Matching "treatment cent" rather than
+    # bare "behavioral health" is deliberate: the reports' own page furniture says "Behavioral
+    # Health Administration", and since this branch sits AFTER "total"/"western"/"eastern" but
+    # BEFORE "ocrp", a loose test could capture an OCRP table whose band caught that header.
+    elif ("residential" in t or "bhtc" in t
+          or "behavioral health treatment" in t
+          or ("behavioral health" in t and "treatment cent" in t)): fac = "RTF"
     elif "ocrp" in t or "outpatient competency restoration" in t:                  fac = "OCRP"
     else:                                  fac = "?"
     stage = "restoration" if "restoration" in t else "evaluation" if "evaluation" in t else "?"
@@ -260,10 +271,26 @@ def parse_report(path: Path) -> list[dict]:
                     if re.search(r'class member status', r[0] or "", re.I):
                         own_title = r[0]
                         break
-                if band:
-                    header = band
-                elif own_title:
+                # OWN TITLE OUTRANKS THE BAND (reordered 2026-11-25). The band is page text
+                # ABOVE the table, so it can legitimately hold a section heading that spans two
+                # facilities -- WA's combined "Western State Hospital and Residential Treatment
+                # Facilities" restoration pages are exactly that -- and _classify() then resolves
+                # it by keyword priority rather than by which grid is being read. The own title
+                # is INSIDE the table, so it cannot be contaminated by a neighbour.
+                #
+                # Found by a corpus-wide own-title audit: Trueblood-Report-2019-07.pdf p.9 and
+                # -2019-08.pdf p.10 each expose ONE grid whose own title says Residential
+                # Treatment Facilities, under a combined band; band-first labelled both WSH. This
+                # is the variant NO other guard can see -- the real WSH grid is not detected on
+                # those pages, so there is no duplicate key for the pre-dedup assert to catch and
+                # no second row for additivity to contradict. Measured effect of the reorder
+                # across all 833 month-grid tables: exactly these 2 tables change class, both
+                # from wrong to right; the other 726 own-titled tables already agreed, and the
+                # 105 with no own title are untouched.
+                if own_title:
                     header = own_title
+                elif band:
+                    header = band
                 elif prev_classification is not None:
                     header = None                             # signal: inherit, below
                 else:
