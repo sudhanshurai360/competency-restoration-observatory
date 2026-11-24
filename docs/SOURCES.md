@@ -3,8 +3,8 @@
 This first public release covers two states, **Washington** and **Oregon**, each operating under a
 **federal court order that requires admission for competency restoration within 7 days**. Each state's
 series is rebuilt from that state's own public reports. **Per-file provenance** — exact filename, source
-URL where a stable one is known, and SHA-256 — is in `SOURCES.csv` at the archive root (91 Washington +
-18 Oregon = 109 documents). The bundled source documents live under `data/raw/<state>/`; the terms of
+URL where a stable one is known, and SHA-256 — is in `SOURCES.csv` at the archive root (95 Washington +
+18 Oregon = 113 documents). The bundled source documents live under `data/raw/<state>/`; the terms of
 their redistribution are in `data/raw/NOTICE`.
 
 Direct PDF links to these reports are unstable and rot over time — Washington's own monthly reports moved

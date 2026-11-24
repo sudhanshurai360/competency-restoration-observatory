@@ -239,9 +239,27 @@ def _months(start, end):
     return [(y, m) for y in range(start[0], end[0] + 1) for m in range(1, 13) if start <= (y, m) <= end]
 
 def canonical_months():
-    """FROZEN paper build axis — report vintages 2018-11 .. 2026-06, yielding DATA periods
-    2018-01 .. 2026-05 (a report carries the prior ~13 months, so the vintage range and the
+    """FROZEN paper build axis — report vintages 2018-11 .. 2026-10, yielding DATA periods
+    2018-01 .. ~2026-09 (a report carries the prior ~13 months, so the vintage range and the
     data range differ by design; do not confuse them).
+
+    v1.3 (2026-11-23): extended four months from (2026, 6) to (2026, 10), pulling in the four
+    newer Trueblood monthly reports (2026-07 through 2026-10). Same method, no new extraction
+    logic. Purpose: the paper's durability claim (now "held for 30 months") rests on more
+    real, already-public data.
+
+    Verified, so this note states a result rather than an instruction. The panel rebuilds
+    entirely OFFLINE from data/raw/ to 1,077 rows across 105 distinct periods,
+    2018-01 .. 2026-09, _dfhash 0ccc2f2b54fcc7c9, matching the committed file. The pre-2026-06
+    rows were re-diffed against the prior frozen panel on the (period, facility, stage,
+    setting) key rather than assumed to carry forward byte-identically -- v1.1's note made that
+    assumption without checking, and v1.2's note asked for the check without recording it. The
+    diff: 44 rows appended (2026-06..09), 0 dropped, and in the previously published rows
+    7 measured cells changed (all in 2026-05: orders_signed +1/+2 on five rows, orders_completed
+    +1 on two) plus 393 provenance cells across 131 rows in 2025-06..2026-05, where report /
+    source_url / source_sha now name a newer report vintage. Both are the documented
+    latest-vintage-wins rule operating as designed on months that matured; no wait-time or
+    compliance-percentage value changed anywhere in the panel. Itemised in CHANGELOG.md.
 
     v1.1 (2026-07-26): extended one year from (2025, 6). The paper now analyses the same
     window the public dashboard displays, so the two cannot drift apart. Verified: this range
@@ -254,7 +272,7 @@ def canonical_months():
     silently grow the moment a new PDF landed in data/raw/, even offline. Both are needed for
     the gate to mean anything — which is why the living panel could not previously be gated.
     """
-    return _months((2018, 11), (2026, 6))
+    return _months((2018, 11), (2026, 10))
 
 def current_months():
     """LIVING staging axis — the SAME code path, open-ended past the last published report.

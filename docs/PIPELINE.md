@@ -20,7 +20,7 @@
   results/canonical.json   (committed manifest everything is checked against)
 ```
 
-Design in one line: **a common standard + shared plumbing + one adapter per state.** WA is the dense, load-bearing pillar (101 distinct monthly periods, 2018-01 … 2026-05 on the frozen panel); OR is a sparser decree-vs-decree comparison series. Adding a state = write one adapter that emits the common schema — the core never changes.
+Design in one line: **a common standard + shared plumbing + one adapter per state.** WA is the dense, load-bearing pillar (105 distinct monthly periods, 2018-01 … 2026-05 on the frozen panel); OR is a sparser decree-vs-decree comparison series. Adding a state = write one adapter that emits the common schema — the core never changes.
 
 ## Files (`src/`)
 
@@ -37,8 +37,8 @@ Design in one line: **a common standard + shared plumbing + one adapter per stat
 
 ## One WA panel (v1.1) — previously two
 
-- **`wa_trueblood_panel.parquet`** — the frozen, gated paper panel, periods **2018-01 … 2026-05**
-  (**1,033 rows**). Locked and gated by `verify.py`; the paper, the dashboard and this deposit all
+- **`wa_trueblood_panel.parquet`** — the frozen, gated paper panel, periods **2018-01 … 2026-09**
+  (**1,077 rows**). Locked and gated by `verify.py`; the paper, the dashboard and this deposit all
   read from this file.
 
 **Changed in v1.1.** Through v1.0.x the deposit shipped a second file,
@@ -73,7 +73,7 @@ PDFs, exactly as the gate does.
 
 ```bash
 cd src
-python wa_trueblood.py            # rebuild the FROZEN paper panel (2018-01..2026-05)
+python wa_trueblood.py            # rebuild the FROZEN paper panel (2018-01..2026-09)
 python wa_trueblood.py --current  # rebuild the LIVING tool panel (through latest report)
 python verify.py                  # the gate — must print "PASSED — 0 failure(s)"
 python verify.py --commit         # re-pin the manifest (required after ANY schema change)

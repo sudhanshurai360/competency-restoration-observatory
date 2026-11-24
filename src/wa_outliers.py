@@ -10,10 +10,26 @@ value anchors. The extractor VALIDATES rather than trusts: an implausible or inc
 is recorded in a rejection list, not silently dropped — see `_num()` and the `rejected` lists
 below.
 
-Both tables scan `data/raw/wa/` directly and are NOT protected by
-`wa_trueblood.canonical_months()`'s freeze — a stray extra PDF in that directory changes the
-row counts and hashes. Keep `data/raw/wa/` at exactly the paper-frozen 91 files when
-regenerating the paper's own numbers.
+Both tables scan `data/raw/wa/` directly. FIXED (2026-11-22, strengthening pass): this used to
+be a silent trap — these two tables were NOT protected by any freeze, so a stray extra PDF in
+`data/raw/wa/` would change their row counts and hashes without any gate catching it, even
+though the paper's analysis layer (`phase4_analysis.py`, which ships as the article's code
+supplement, not in this deposit) reads both tables for mechanism/robustness numbers the paper
+quotes. This was found and fixed the same day it almost bit: `data/raw/wa/` was extended from
+91 to 95 files to pull in newer Trueblood reports for a DIFFERENT purpose (extending the main
+WA panel), and nothing below would have stopped these two tables from silently drifting the
+next time someone ran `build()` for an unrelated reason.
+
+Fixed with this module's OWN explicit frozen window, `FROZEN_REPORT_VINTAGE_END`, below —
+deliberately NOT borrowed from `wa_trueblood.canonical_months()`, even though that function
+freezes the main panel the same way, because the two freezes are independent facts: this
+module's own committed outputs (`wa_outliers.parquet`/`wa_delay_reasons.parquet`) were last
+actually regenerated against report vintages through 2026-06, one revision behind the main
+panel's now-extended 2026-10 window. Reusing `wa_trueblood.canonical_months()` here would have
+silently re-scoped these two tables to match the newer window too, which is a separate,
+deliberate decision (re-deriving every quoted delay-reason/outlier number) that was explicitly
+NOT made in this revision. Advance `FROZEN_REPORT_VINTAGE_END` only when actually regenerating
+and re-committing these two tables' numbers in the manuscript.
 """
 from __future__ import annotations
 import re
@@ -21,6 +37,9 @@ from pathlib import Path
 import pdfplumber, pandas as pd
 import config as C
 import _util
+
+# See the module docstring above for why this is independent of wa_trueblood.canonical_months().
+FROZEN_REPORT_VINTAGE_END = (2026, 6)
 
 # ---- filename -> report (year, month); mature = report month - 2 --------------------
 REPORT_RE = re.compile(r'Trueblood-Report-(\d{4})-(\d{2})\.pdf$')
@@ -613,7 +632,14 @@ def build(kind: str = "outliers", strict: bool = True) -> pd.DataFrame:
     if kind not in ("outliers", "delay"):
         raise ValueError(f"kind must be 'outliers' or 'delay', got {kind!r}")
 
-    paths = sorted((C.RAW / "wa").glob("Trueblood-Report-*.pdf"))
+    # FIXED (2026-11-22): filter to this module's own frozen report-vintage window (see module
+    # docstring) rather than blindly globbing every PDF physically present in data/raw/wa/.
+    def _in_frozen_window(path: Path) -> bool:
+        m = REPORT_RE.search(path.name)
+        if not m:
+            return False
+        return (int(m.group(1)), int(m.group(2))) <= FROZEN_REPORT_VINTAGE_END
+    paths = sorted(p for p in (C.RAW / "wa").glob("Trueblood-Report-*.pdf") if _in_frozen_window(p))
     rejected: list = []
     all_rows: list[dict] = []
 

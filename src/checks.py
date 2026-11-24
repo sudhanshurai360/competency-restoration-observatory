@@ -79,7 +79,7 @@ def main():
         ("2025-05", 177, 4.9, 5.0, 93),
         ("2025-11", 158, 5.2, 5.5, 98),   # the post-break peak
         ("2026-01", 160, 5.5, 5.0, 90),
-        ("2026-05", 144, 4.7, 5.0, 95),   # last period in the panel
+        ("2026-05", 144, 4.7, 5.0, 95),   # was the last period before the 2026-09 extension
     ]
     for per, comp, avg, med, pct in RESTO_ANCHORS:
         row = df[(df.facility == "TOTAL") & (df.stage == "restoration")

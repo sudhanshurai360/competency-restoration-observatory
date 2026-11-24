@@ -108,15 +108,19 @@
     "wa/Trueblood-Report-2026-03.pdf": "f84492e7b4b1d446",
     "wa/Trueblood-Report-2026-04.pdf": "bb022575e7bf674f",
     "wa/Trueblood-Report-2026-05.pdf": "8494818a48299724",
-    "wa/Trueblood-Report-2026-06.pdf": "1f7fce53996cb3a2"
+    "wa/Trueblood-Report-2026-06.pdf": "1f7fce53996cb3a2",
+    "wa/Trueblood-Report-2026-07.pdf": "a6625f9682fe187f",
+    "wa/Trueblood-Report-2026-08.pdf": "dacb42f67ad8a8e3",
+    "wa/Trueblood-Report-2026-09.pdf": "007be74f28ec2f73",
+    "wa/Trueblood-Report-2026-10.pdf": "324ca3e4db13f4f6"
   },
   "derived_hash": {
-    "wa_trueblood_panel": "ea4008101920a3cb",
+    "wa_trueblood_panel": "0ccc2f2b54fcc7c9",
     "or_osh": "2ddf95c0349d4302"
   },
   "derived_rows": {
-    "wa_trueblood_panel": 1033,
+    "wa_trueblood_panel": 1077,
     "or_osh": 172
   },
-  "panel_hash": "218ef8fdc5729c83"
+  "panel_hash": "bea28ed6832ba195"
 }

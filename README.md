@@ -92,8 +92,8 @@ provenance.
 
 Direct PDF URLs to these reports rot over time — Washington's own monthly reports moved hosts partway
 through the series. Provenance is therefore anchored on the **stable landing / docket pages above plus a
-SHA-256 for every bundled file**, recorded per document in **`SOURCES.csv`** (91 Washington + 18 Oregon =
-109 documents). See `docs/SOURCES.md` for the per-state detail and `data/raw/NOTICE` for redistribution terms.
+SHA-256 for every bundled file**, recorded per document in **`SOURCES.csv`** (95 Washington + 18 Oregon =
+113 documents). See `docs/SOURCES.md` for the per-state detail and `data/raw/NOTICE` for redistribution terms.
 
 ## License and citation
 

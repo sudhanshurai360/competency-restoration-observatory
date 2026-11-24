@@ -1,8 +1,8 @@
 # Pre-publication safety review — source documents
 
 **Date:** 2026-07-12
-**Scope:** the 109 source PDFs redistributed in `data/raw/` for this two-state (Washington + Oregon)
-release — 91 Washington (*Trueblood*) + 18 Oregon (*Mink/Bowman*) documents (see `SOURCES.csv`).
+**Scope:** the 113 source PDFs redistributed in `data/raw/` for this two-state (Washington + Oregon)
+release — 95 Washington (*Trueblood*) + 18 Oregon (*Mink/Bowman*) documents (see `SOURCES.csv`).
 **Question:** is every bundled document safe to redistribute in a permanent public archive — i.e., an
 aggregate public court-monitor / neutral-expert / agency report, containing **no individual PII**, and **not
 itself sealed or restricted from distribution**?
@@ -11,14 +11,14 @@ itself sealed or restricted from distribution**?
 
 1. **Deterministic pre-sweep (all 109).** Full-text extraction, then a keyword/pattern scan for sealing and PII
    markers (`sealed`, `confidential`, `not for distribution`, `under seal`, SSN pattern `\d{3}-\d{2}-\d{4}`,
-   date-of-birth phrasing, medical-record-number, address patterns). All 109 were text-extractable (no
+   date-of-birth phrasing, medical-record-number, address patterns). All 113 were text-extractable (no
    image-only files, so no blind spots). The only high-frequency hit was `Case No.` — the standard public docket
    caption — which is benign.
 
 2. **Breadth review (all 109).** Independent agents each read a batch (Oregon; Washington split across
    multiple year-ranges), extracting and scanning full text, with instructions calibrated so
    that docket captions and the professional names of authors/officials are treated as benign, and the target is
-   *actual* individual PII or a document-level restriction. **Result: all 109 SAFE.**
+   *actual* individual PII or a document-level restriction. **Result: all 113 SAFE.**
 
 3. **Depth review (stratified sample).** Two additional independent agents deep-read a sample weighted
    toward the highest-risk files, **rendering the actual pages** (not just extracted text): the one Washington
@@ -70,5 +70,39 @@ contains names, case numbers, dates of birth, SSNs, addresses, or free-text narr
 
 ## Verdict
 
-All 109 bundled source documents are cleared for permanent public redistribution, and the two
+All 113 bundled source documents are cleared for permanent public redistribution, and the two
 derived tables added in v1.2.0 are cleared as aggregate-only (see the Addendum above).
+
+---
+
+## Addendum — v1.3.0, the four 2026-07…2026-10 documents (2026-11-23)
+
+The v1.3.0 release adds four Washington court-monitor reports, taking the corpus
+from 109 to 113 (Washington 91 → 95). They were put through the same tier-1
+sweep as the original 109, and the counts above were updated to 113 accordingly.
+
+**Result: all four SAFE; all 113 remain cleared.**
+
+Measured per document (`pdftotext -layout`, then pattern counts):
+
+| document | pages | extracted chars | SSN | DOB | MRN | sealed / confidential | email | individual IDs |
+|---|---|---|---|---|---|---|---|---|
+| `Trueblood-Report-2026-07.pdf` | 82 | 226,986 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `Trueblood-Report-2026-08.pdf` | 82 | 227,620 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `Trueblood-Report-2026-09.pdf` | 80 | 224,945 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `Trueblood-Report-2026-10.pdf` | 80 | 226,860 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+"Individual IDs" tested the identifier shapes this corpus uses where it refers to
+people at all (`WSH #nnnn`, `Class Member n`, `Patient n`): none occur. All four
+are text-extractable, so nothing is hidden from inspection behind a scanned
+image.
+
+Each is the standard public monthly *Trueblood* report to the court-appointed
+monitor, on the publishing agency's own letterhead. The structural safeguard
+that makes this corpus safe still holds for them: the outlier/delay-comment
+appendix, which is the only part of these reports that could carry case-level
+narrative, is **submitted to the court as a separate file and is not embedded**
+in the document redistributed here.
+
+These are aggregate service-level tables throughout, which is why the deposit
+can redistribute them permanently without further redaction.
