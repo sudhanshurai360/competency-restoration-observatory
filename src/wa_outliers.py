@@ -13,8 +13,7 @@ below.
 Both tables scan `data/raw/wa/` directly. FIXED (2026-11-22, strengthening pass): this used to
 be a silent trap — these two tables were NOT protected by any freeze, so a stray extra PDF in
 `data/raw/wa/` would change their row counts and hashes without any gate catching it, even
-though the paper's analysis layer (`phase4_analysis.py`, which ships as the article's code
-supplement, not in this deposit) reads both tables for mechanism/robustness numbers the paper
+though `phase4_analysis.py` reads both tables for mechanism/robustness numbers the paper
 quotes. This was found and fixed the same day it almost bit: `data/raw/wa/` was extended from
 91 to 95 files to pull in newer Trueblood reports for a DIFFERENT purpose (extending the main
 WA panel), and nothing below would have stopped these two tables from silently drifting the
@@ -181,6 +180,7 @@ OUTLIER_HEADING_RE = re.compile(r'Table\s*[12]a\.?\s*(Outlier|utlier)', re.I)
 # on the distinctive CAPTION text (present on the data page itself in every vintage checked,
 # 2020-08 through 2025-06) instead, which the Table-1b page never contains.
 REASON_HEADING_RE = re.compile(r'Admission\s+Delay\s+Reasons', re.I)
+_OUTLIER_CASES_RE = re.compile(r'outlier\s*cases', re.I)
 
 # How many pages past a heading match to search for the real data table.
 # Confirmed against Trueblood-Report-2019-04.pdf and -2019-08.pdf: the heading and the
@@ -237,6 +237,26 @@ def _looks_like_reason_row(row, min_numeric_cells: int = 3) -> bool:
     numeric_cells = sum(1 for c in row[1:] if c and _num(c) is not None)
     return numeric_cells >= min_numeric_cells
 
+def _heading_hit(pat: re.Pattern, text: str) -> bool:
+    """Heading gate that survives a glyph-split text layer.
+
+    Several Trueblood vintages render headings with a space inserted between every
+    character, so extract_text() returns "A d m issio n D elay R easo ns" and a regex
+    carrying \\s+ between words cannot match. Retry on the whitespace-stripped page with
+    \\s+ relaxed to \\s*, which matches the spaced and the squashed form alike.
+
+    MEASURED (2026-11-27, frozen window through 2026-06): this admits exactly one page
+    that was previously skipped -- Trueblood-Report-2020-04.pdf p.9, whose admission-delay
+    table is also a rotated page. Because the heading never matched, the page was never
+    handed to the rotated-table path, so mature period 2020-02 contributed no delay rows
+    at all while the series otherwise runs unbroken from 2020-03.
+    """
+    if pat.search(text):
+        return True
+    loose = re.compile(pat.pattern.replace(r"\s+", r"\s*"), pat.flags)
+    return bool(loose.search(re.sub(r"\s+", "", text)))
+
+
 def _find_table(pdf, heading_re, row_is_valid) -> list[list[str]] | None:
     """A page whose text matches the heading regex is not necessarily the DATA page — the
     Table of Contents lists every table's heading text too (as a dotted-leader index entry
@@ -247,7 +267,7 @@ def _find_table(pdf, heading_re, row_is_valid) -> list[list[str]] | None:
     pages = pdf.pages
     for i, pg in enumerate(pages):
         t = pg.extract_text() or ""
-        if not heading_re.search(t):
+        if not _heading_hit(heading_re, t):
             continue
         for j in range(i, min(i + 1 + _PAGE_LOOKAHEAD, len(pages))):
             for tab in pages[j].extract_tables():
@@ -431,6 +451,51 @@ def _delay_rows_from_words(pg) -> list[list[str]]:
         table.append([label] + nums[-3:])
     return table
 
+_REASON_LABEL_MAX = 80
+_REASON_LABEL_MIN_ALPHA = 0.5
+
+def _reason_rows_only(rows: list) -> list:
+    """Keep only rows whose label can be a delay REASON; drop anything else.
+
+    The word/rotated reconstruction paths previously accepted any page that yielded >=5
+    rows, with no check that the rows were delay reasons at all. Because the search also
+    looks up to _PAGE_LOOKAHEAD pages past the heading, a page whose heading matched could
+    hand back a completely different table.
+
+    MEASURED (2026-11-27): admitting Trueblood-Report-2020-04.pdf p.9 -- which really does
+    print SUMMARY OF ADMISSION DELAY REASONS -- made the lookahead walk onto a neighbouring
+    Class Member Status page and return it, fabricating 42 rows keyed on things like
+    'mar193080.60.01.00.0n/an/a29411.912.' and on a run-together status-table header. Those
+    are not reasons; nothing downstream could have told.
+
+    Two structural tests, because the two kinds of junk differ. The run-together status-table
+    HEADER is ~130 characters, so length catches it; a status DATA row is mostly digits and
+    punctuation, so the alphabetic fraction catches it. Thresholds are loose on purpose -- the
+    longest real reason_key the committed table carries is 40 characters.
+
+    A "no digits" rule was tried first and was WRONG: real labels carry digits, both from
+    footnote markers merged into the cell ("2\nNot Applicable") and from the reason text
+    itself ("Client contracted or has been exposed to COVID-19"). It silently dropped 33
+    legitimate rows across five mature periods before being measured.
+
+    Deliberately NOT a closed vocabulary -- this table's reason set is expected to grow, and a
+    fixed list would reject new reasons silently, which is the failure mode this module
+    already documents for _looks_like_outlier_row.
+    """
+    out = []
+    for r in rows:
+        if not r:
+            continue
+        lab = " ".join(str(r[0] or "").split())
+        compact = lab.replace(" ", "")
+        if not compact:
+            continue
+        alpha = sum(c.isalpha() for c in compact) / len(compact)
+        if len(lab) <= _REASON_LABEL_MAX and alpha >= _REASON_LABEL_MIN_ALPHA:
+            out.append(r)
+    return out
+
+
 def _find_reason_table_by_words(pdf) -> list[list[str]] | None:
     """Same TOC-skip and page-lookahead structure as _find_outlier_table_by_words, for the
     delay-reasons table specifically. Anchored on REASON_HEADING_RE (Admission Delay Reasons
@@ -440,7 +505,7 @@ def _find_reason_table_by_words(pdf) -> list[list[str]] | None:
     pages = pdf.pages
     for i, pg in enumerate(pages):
         t = pg.extract_text() or ""
-        if not REASON_HEADING_RE.search(t):
+        if not _heading_hit(REASON_HEADING_RE, t):
             continue
         for j in range(i, min(i + 1 + _PAGE_LOOKAHEAD, len(pages))):
             pg = pages[j]
@@ -453,10 +518,10 @@ def _find_reason_table_by_words(pdf) -> list[list[str]] | None:
             # did. See _rotated_delay_rows() for the measured cost of not having this.
             _w = pg.extract_words()
             if _w and sum(1 for w in _w if w.get("upright") is False) > len(_w) * 0.5:
-                rotated = _rotated_delay_rows(pg)
+                rotated = _reason_rows_only(_rotated_delay_rows(pg))
                 if len(rotated) >= 5:
                     return rotated
-            table = _delay_rows_from_words(pg)
+            table = _reason_rows_only(_delay_rows_from_words(pg))
             # require several valid rows, not just one, before trusting this page — a
             # stray legend line elsewhere could otherwise look like a 1-row "table"
             if len(table) >= 5:
@@ -469,7 +534,7 @@ def _find_outlier_table_by_words(pdf) -> list[list[str]] | None:
     pages = pdf.pages
     for i, pg in enumerate(pages):
         t = pg.extract_text() or ""
-        if not re.search(r'outlier\s*cases', t, re.I):
+        if not _heading_hit(_OUTLIER_CASES_RE, t):
             # was `[Oo]utlier\s*Cases`, case-sensitive on "Cases" — real vintage-drift bug
             # found while chasing why 2019-06 (report Trueblood-Report-2019-08.pdf) still
             # returned 0 rows after the page-lookahead fix: that report's heading prints
@@ -526,13 +591,108 @@ def _aggregate_service_rows(raw_rows: list[list[str]], path_name: str,
     return out
 
 # ---- Table (1|2)a -> wa_outliers rows -------------------------------------------------
-def _parse_outliers(path: Path, mature: str, sha: str, rejected: list) -> list[dict]:
+# ---- declared gaps: a report that prints the table but yields nothing ------------------
+# `rejected` records implausible or incomplete CELLS. It cannot record a report that
+# contributed no rows at all, because there is no cell to reject: the report simply adds
+# nothing, the mature month is absent from the output, and that absence is indistinguishable
+# from a month the publisher never printed. Same silent-absence shape this project has now
+# found in three separate places, so it is recorded here rather than left to inference.
+#
+# The distinction that makes the record worth anything is between "the source never printed
+# this table" and "the source printed it and WE could not read it". Only the second is ours.
+# Decided by whether the heading appears on a real table page rather than merely in the table
+# of contents -- a contents entry matches the heading regex too (see _find_table's docstring),
+# so without this guard every report would look as though it printed the table.
+#
+# MEASURED 2026-11-27 over the 151 corpus pages whose text matches the heading: the 77 real
+# table pages carry ZERO dotted-leader runs; the 74 contents/cross-reference pages carry 27-31.
+# Any threshold in 1..27 separates them, so 3 is read off an empirical gap rather than tuned.
+#
+# A FIRST DRAFT OF THIS NOTE WAS WRONG, and the way it was wrong is the point. It said all 18
+# of the other zero-row reports "print no such table anywhere ... and are genuine source
+# absences". That was measured only against REASON_HEADING_RE, the LATE-era caption, so it
+# proved nothing except that the late caption is absent -- a check whose domain was our own
+# regex, which is this project's signature defect. Re-measured against the reports:
+#
+#   16 of the 19 (2018-11..2020-03, less 2019-02) print an EARLY-era delay table -- 14 of them
+#      under the caption "SUMMARY OF DELAY REASONS", and 2 (2019-07, 2019-09) with no caption
+#      that survives into the text layer at all, which is why detection keys on the column
+#      header instead (see _DELAY_TABLE_HEADER_RE). This is the era before the publisher split
+#      the vocabulary into Table b (evaluator) and Table c (admission). None of it is extracted,
+#      and it is NOT a source absence. It is also not one shape but TWO, which matters for
+#      whether it can be recovered at all:
+#        13 reports (2019-03..2020-03) print a single COMBINED 3-column table, columns
+#           "In-Jail Evaluations / Inpatient Evaluations / Restorations" (note: not "Inpatient
+#           Restorations"). 2019-08 p.7 is a worked example -- outlier rows 3/25/67, 21/23/89,
+#           48/41/205 and delay rows including "Bed availability 0 / 19 / 48". Measured on an
+#           independent pdftotext parse: 286 reason rows, so ~858 rows in this table's long
+#           shape. Restoration bed-availability share runs 95.8-100% in every one of these
+#           months, ABOVE the committed series' mean, so recovering them would not soften the
+#           mechanism claim.
+#         3 reports (2018-11, 2018-12, 2019-01) print something else again: per-service
+#           single-column tables ("...OUTLIER CASES"), one of them captioned "SUMMARY OF DELAY
+#           REASONS FOR INPATIENT EVALUATIONS AND RESTORATIONS" -- it LUMPS two of this
+#           module's three services into one count. Those cannot be mapped onto the three-service
+#           schema without inventing a split, so they are not recoverable as-is at any effort.
+#    1 is 2020-04 (mature 2020-02): prints the late caption, rotated text our reconstruction
+#      cannot read. Its admission columns are entirely "n/a" on the rendered page, so no VALUE
+#      is lost there; what was lost was the record of why the month is missing.
+#    2 (2016-05, 2019-02) print no delay table at all and ARE genuine absences. 2019-02 says so
+#      in its own words: "The Outlier table that is normally includ[ed]" is absent that month.
+#
+# Whether to EXTRACT the early combined table is deliberately not decided here. Appending it to
+# this series would mix two constructs: the committed series is admission-only, so an early row
+# carrying evaluator reasons would silently change what the bed-availability share is a share
+# OF. That needs a separate series or a populated definition_era, plus a decision about the
+# manuscript's stated delay-reason window. Until then the 16 are DECLARED below, not silent.
+#
+# Note the matching limitation, stated rather than hidden: a gap can only be declared for a
+# caption some regex here recognises. A table printed under a caption none of them matches is
+# still invisible, and no check in this file can currently rule that out.
+_TOC_DOTS_RE = re.compile(r'\.{5,}')
+_TOC_MIN_DOT_RUNS = 3
+# Detection signal for "a delay table is printed here that this module does not read".
+#
+# The obvious choice -- the pre-2020 caption "SUMMARY OF DELAY REASONS" -- was tried FIRST and
+# is NOT used, because it has a hole that only showed up when the counts were checked against
+# the measurement: it declared 14 of the 16 early reports, not 16. Trueblood-Report-2019-07 p.6
+# and 2019-09 p.7 print the delay table with NO caption pdfplumber can read -- only the column
+# header and the footnote survive into the text layer. A caption is a TITLE and can simply be
+# absent; the table's own COLUMN HEADER cannot be absent while the table is present. So the
+# structural signal is used instead of the decorative one.
+#
+# \s* rather than \s+ throughout, so _heading_hit's squashed retry matches the glyph-split
+# vintages (2019-09 renders its own running head as "SEPTEMB ER 2019 MONTHLY REPORT").
+#
+# MEASURED over the 19 in-window reports that yield no delay rows: this fires on exactly 17 --
+# the 16 early-era ones plus 2020-04 -- and correctly does NOT fire on 2016-05 or 2019-02, the
+# two genuine source absences. Complete and clean on this corpus, where the caption test was
+# neither.
+_DELAY_TABLE_HEADER_RE = re.compile(r'REASONS\s*FOR\s*DELAY\s*IN\s*DATA', re.I)
+
+
+def _heading_on_table_page(pdf, heading_re) -> bool:
+    """Is this table's heading printed on a real table page, not just a contents entry?"""
+    for pg in pdf.pages:
+        t = pg.extract_text() or ""
+        if not _heading_hit(heading_re, t):
+            continue
+        if len(_TOC_DOTS_RE.findall(t)) >= _TOC_MIN_DOT_RUNS:
+            continue
+        return True
+    return False
+
+
+def _parse_outliers(path: Path, mature: str, sha: str, rejected: list, gaps: list) -> list[dict]:
     with pdfplumber.open(path) as pdf:
         tab = _find_table(pdf, OUTLIER_HEADING_RE, _looks_like_outlier_row)
         if not tab:
             tab = _find_outlier_table_by_words(pdf)   # pre-2024 borderless vintage
-    if not tab:
-        return []
+        if not tab:
+            # Tested while the PDF is still open, so this costs no second open.
+            if _heading_on_table_page(pdf, OUTLIER_HEADING_RE):
+                gaps.append((path.name, mature, "outlier table printed but not read"))
+            return []
 
     agg = _aggregate_service_rows(tab, path.name, rejected)
     rows = []
@@ -550,18 +710,29 @@ def _parse_outliers(path: Path, mature: str, sha: str, rejected: list) -> list[d
             definition_era=None,       # semantics not resolved from the source; left null
             report=path.name, source_sha=sha,
         ))
+    if not rows:
+        gaps.append((path.name, mature, "outlier table located but yielded no usable rows"))
     return rows
 
 # ---- Table (1|2)c -> wa_delay_reasons rows (melt: 1 row per reason -> 3 long rows) ----
-def _parse_delay_reasons(path: Path, mature: str, sha: str, rejected: list) -> list[dict]:
+def _parse_delay_reasons(path: Path, mature: str, sha: str, rejected: list,
+                         gaps: list) -> list[dict]:
     from_words = False
     with pdfplumber.open(path) as pdf:
         tab = _find_table(pdf, REASON_HEADING_RE, _looks_like_reason_row)
         if not tab:
             tab = _find_reason_table_by_words(pdf)   # pre-2024 borderless vintage
             from_words = tab is not None
-    if not tab:
-        return []
+        if not tab:
+            # See _heading_on_table_page: separates a table the source never printed (18
+            # reports, genuine absences) from one it printed and we could not read (2020-04).
+            if _heading_on_table_page(pdf, REASON_HEADING_RE):
+                gaps.append((path.name, mature, "delay-reason table printed but not read"))
+            elif _heading_on_table_page(pdf, _DELAY_TABLE_HEADER_RE):
+                gaps.append((path.name, mature,
+                             "early-era combined 'SUMMARY OF DELAY REASONS' table printed; "
+                             "this module reads only the later admission-only table"))
+            return []
     # The word-fallback path's rows are already pure data rows (its header-row regex skip
     # happens inside _delay_rows_from_words itself) — there is no separate header row to
     # strip here, unlike the extract_tables() path.
@@ -620,6 +791,9 @@ def _parse_delay_reasons(path: Path, mature: str, sha: str, rejected: list) -> l
                 reason=reason_raw,     # `reason` retained alongside reason_raw/reason_key: all
                                        # three reason columns are kept rather than collapsed
             ))
+    if not rows:
+        gaps.append((path.name, mature,
+                     "delay-reason table located but yielded no usable rows"))
     return rows
 
 # ---- entry point -----------------------------------------------------------------------
@@ -641,6 +815,7 @@ def build(kind: str = "outliers", strict: bool = True) -> pd.DataFrame:
         return (int(m.group(1)), int(m.group(2))) <= FROZEN_REPORT_VINTAGE_END
     paths = sorted(p for p in (C.RAW / "wa").glob("Trueblood-Report-*.pdf") if _in_frozen_window(p))
     rejected: list = []
+    gaps: list = []
     all_rows: list[dict] = []
 
     for path in paths:
@@ -650,9 +825,9 @@ def build(kind: str = "outliers", strict: bool = True) -> pd.DataFrame:
         sha = _util.sha12(path)
         try:
             if kind == "outliers":
-                all_rows.extend(_parse_outliers(path, mature, sha, rejected))
+                all_rows.extend(_parse_outliers(path, mature, sha, rejected, gaps))
             else:
-                all_rows.extend(_parse_delay_reasons(path, mature, sha, rejected))
+                all_rows.extend(_parse_delay_reasons(path, mature, sha, rejected, gaps))
         except Exception as e:
             msg = f"[wa_outliers] {path.name}: {kind} parse failed: {e}"
             if strict:
@@ -662,6 +837,9 @@ def build(kind: str = "outliers", strict: bool = True) -> pd.DataFrame:
     if rejected:
         print(f"[wa_outliers] {kind}: {len(rejected)} implausible/incomplete cell(s) rejected "
               f"(not silently dropped) — first 5: {rejected[:5]}")
+    for _rep, _mat, _why in gaps:
+        print(f"[wa_outliers] {kind}: DECLARED GAP {_rep} (mature {_mat}): {_why} — this month "
+              f"is absent from the table for OUR reason, not the publisher's")
 
     df = pd.DataFrame(all_rows)
     if not df.empty:

@@ -27,12 +27,12 @@ keywords:
 url: "https://competencyrestoration.org"
 repository-code: "https://github.com/sudhanshurai360/competency-restoration-observatory"
 version: "1.3.0"
-date-released: "2026-11-24"
+date-released: "2026-12-03"
 doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
 identifiers:
   - type: doi
     value: "PENDING"   # version DOI for v1.3.0 -- Zenodo mints this on publish; the v1.2.0 DOI was 10.5281/zenodo.23410240
-    description: "Version DOI for this specific release (v1.2.0)."
+    description: "Version DOI for this specific release (v1.3.0)."
 # v1.1.0's own version DOI (10.5281/zenodo.21894935), v1.0.1's (10.5281/zenodo.21609734) and
 # v1.0.0's (10.5281/zenodo.21436451) are
 # not repeated here per CITATION.cff convention -- this file always describes the CURRENT version

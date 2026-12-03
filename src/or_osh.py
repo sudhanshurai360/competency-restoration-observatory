@@ -155,6 +155,156 @@ def parse_report(path: Path) -> list[dict]:
             month, val = (g2, g1) if re.fullmatch(r'[\d.]+', g1) else (g1, g2)
             add(_prior_period(month, ref[1], ref[2]), "avg_wait_days", val)
 
+    # ==============================================================================================
+    # BACK-PORT (2026-11-26) of patterns (A3)-(A6) and (B2) from dashboard/code/or_osh.py.
+    #
+    # Those five patterns were added to the DASHBOARD copy of this extractor on 2026-09-11/12 (the
+    # `meta/docs/data_validation_2026-09-11*` audit passes) and never came back to this, the PAPER
+    # copy -- despite that file's own header instruction "Re-sync by hand if the paper-side parser
+    # changes". The divergence was silent because nothing compares the two trees' parsers or their
+    # outputs, and because every metric the paper's prose had used until now (waitlist_stock,
+    # waitlist_stock_avg_days) is untouched by these five patterns.
+    #
+    # It stopped being silent once the reframe manuscript began quoting Oregon's FLOW measure
+    # ("19.1 days in November 2025 and 16.5 days in February 2026"). 19.1 was in this tree's panel;
+    # 16.5 was not, because pattern (A3) -- the only one that matches the 2026.03.16 report's
+    # phrasing -- existed only on the dashboard side. The number was correct against the source PDF
+    # and wrong against this tree's own gated panel, i.e. exactly the un-gated-numeral failure mode
+    # the whole placeholder apparatus exists to prevent.
+    #
+    # Ported verbatim, including the original provenance comments, minus only the `pos=` /
+    # `cite_table=` arguments: page/table citation is a dashboard-only schema (pdf_page, table_ref
+    # columns) that this tree's parquet does not carry. No other change.
+    # ==============================================================================================
+
+    # (A3) "...waited an average of X days as of the end of <Month>" -- FIXED 2026-09-11
+    # (meta/docs/data_validation_2026-09-11/or_pass1_findings.md): the newest report (2026.03.16)
+    # switched to this phrasing entirely -- it has no "In <Month YYYY>, OSH admitted" sentence at
+    # all, so `admit_stmts` above is empty and can't anchor the bare month name's year. The same
+    # sentence also names an admits count (90, for the "Admitted During the Month" box in Figure
+    # 1), but confirmed directly against the extracted page text that this box is a raster image,
+    # not real text -- unlike Table 1 immediately below it on the same page, which extracted
+    # cleanly. Recovering avg_wait_days (genuinely present as text) without guessing admits (not
+    # present as text, would need OCR this pipeline deliberately doesn't do) is the honest split.
+    # Year resolved from the report's OWN filename date, not a nearby admit statement, since none
+    # exists in this report -- "the end of <Month>" with no year always means the most recent such
+    # month at or before the report's own issue date.
+    #
+    # Only fill a genuine gap -- CORRECTED 2026-09-11 (adversarial review of the WA n/a-row fix
+    # surfaced the same class of issue here too): this same "Background Data" paragraph recurs
+    # near-verbatim across several reports, and an EARLIER report can already have captured this
+    # exact (period, metric) via a different pattern. Since this pattern is checked last, it would
+    # otherwise win ties and silently move an already-correct row to a different, equally-correct
+    # source for no real reason. Skip if this exact (period, metric) is already covered by an
+    # earlier pattern in THIS SAME report's own parse -- this block only exists to fill periods
+    # nothing else found.
+    rd = re.search(r'(20\d\d)\.(\d\d)\.(\d\d)', path.name)
+    if rd:
+        report_year, report_month = int(rd.group(1)), int(rd.group(2))
+        for m in re.finditer(r'waited an average of\s+([\d.]+)\s+days as of the end of\s+(\w+)', flat, re.I):
+            per = _prior_period(m.group(2), report_month, report_year)
+            if per and any(r["period"] == per and r["metric"] == "avg_wait_days" for r in rows):
+                continue
+            if per:
+                add(per, "avg_wait_days", m.group(1))
+
+    # (A4) "...on M/D/YY, the average time people are waiting was at X days" -- FIXED
+    # 2026-09-11 (public-repo audit, meta/docs/data_validation_2026-09-11/or_pass1_findings.md,
+    # Finding C). This is the SAME flow metric as (A3), not the snapshot-average stock metric --
+    # confirmed directly against the full sentence, which explicitly distinguishes the two right
+    # next to each other: "...for individuals who were admitted the month prior (which is
+    # different from the snapshot average), defendants waited an average of 19.1 days as of the
+    # end of November. This number continues to increase and on 12/3/25, the average time people
+    # are waiting was at 22.7 days." Both numbers describe the same admitted-cohort wait time the
+    # report is tracking; this is simply a second, more recent reading than the just-completed
+    # month's own "as of the end of <Month>" figure, given by exact date rather than month-end.
+    # Dated to the numeric date's own month (2025-12 for "12/3/25") -- CAVEAT, disclosed here since
+    # the schema has no separate column for it: unlike every other avg_wait_days row, which the
+    # report frames as a completed calendar month's average, this one is a snapshot only 3 days
+    # into its month, so it may not be directly comparable to a full-month figure the way Nov/Feb
+    # are to each other. The report itself never resolves this ambiguity, and neither does this
+    # extractor -- shipped as the real printed number, not smoothed into a false equivalence.
+    for m in re.finditer(r'on\s+(\d{1,2})/(\d{1,2})/(\d{2}),\s+the average time people are waiting was at\s+([\d.]+)\s+days', flat, re.I):
+        yr = 2000 + int(m.group(3))
+        per = _period_md(int(m.group(1)), yr)
+        if any(r["period"] == per and r["metric"] == "avg_wait_days" for r in rows):
+            continue
+        add(per, "avg_wait_days", m.group(4))
+
+    # (A5) "As of M/D/YY, ... the average days a person waited prior to admission was X days" --
+    # FIXED 2026-09-11 (re-audit, meta/docs/data_validation_2026-09-11_relens/
+    # or_lensB_completeness_findings.md, item 5). Confirmed this is the FLOW metric (admitted-
+    # cohort wait time, i.e. avg_wait_days), not the stock snapshot -- the same sentence gives
+    # BOTH figures side by side and explicitly distinguishes them: "...the average numbers of
+    # days people ordered for restoration were waiting for admission was 12.6 days [stock,
+    # already captured as the Table-1 snapshot for this same date], and the average days a
+    # person waited prior to admission was 26.9 days [flow, this pattern]." Dated to the "as of"
+    # date's own month (2024-10 for "10/31/24") since the sentence frames it as a completed
+    # month's figure ("prior to admission" = for people already admitted), not a partial-month
+    # snapshot the way (A4) is.
+    for m in re.finditer(r'[Aa]s of\s+(\d{1,2})/(\d{1,2})/(\d{2}),.*?average days a person waited prior to admission was\s+([\d.]+)\s+days', flat):
+        yr = 2000 + int(m.group(3))
+        per = _period_md(int(m.group(1)), yr)
+        if any(r["period"] == per and r["metric"] == "avg_wait_days" for r in rows):
+            continue
+        add(per, "avg_wait_days", m.group(4))
+
+    # (A6) "...up to N days on M/D/YY... For those admitted during the prior month of <Month>,
+    # the average wait time was X days" -- FIXED 2026-09-11 (re-audit, item 4), then CORRECTED
+    # 2026-09-12 (3rd re-audit pass, meta/docs/data_validation_2026-09-12_pass3/
+    # or_lensB_date_arithmetic.md). A single, narrowly-targeted one-off pattern (confirmed via
+    # full-corpus grep this exact phrasing occurs nowhere else) -- the bare month name "<Month>"
+    # (no year) is resolved from a nearby M/D/YY date, since this report (the 6th) never uses the
+    # "OSH admitted <Month> <YYYY>" phrasing (A2)'s admit_stmts anchor depends on.
+    #
+    # The original version matched the date and the "For those admitted..." clause in ONE regex
+    # with `[^.]*?` between them -- this claimed to anchor to the NEAREST preceding date, but
+    # `re.finditer` actually anchors to the LEFTMOST one: the real 6th-report sentence has TWO
+    # dates before the clause ("...on 4/1/23, and ... on 7/1/23 (see also Figure 3 for trends).
+    # For those admitted..."), and the old regex silently used 4/1/23 (farther), not 7/1/23
+    # (nearer) -- harmless only because both share a year. Fixed by matching the (unambiguous)
+    # clause FIRST, then independently scanning a bounded window immediately before it for every
+    # M/D/YY date and taking the LAST one found (nearest to the clause), rather than letting
+    # regex backtracking silently decide. Also fixed a second bug the naive "reuse the nearest
+    # date's own year" approach would have introduced: the target bare month can be chronologically
+    # AFTER the reference date's month (e.g. a "prior month of December" referenced from a
+    # January date), which needs the PRIOR calendar year, not the reference date's own year --
+    # reuses the same `_prior_period` helper A2/A2b already rely on for exactly this, rather than
+    # a second, subtly-different year computation.
+    for cm in re.finditer(r'For those admitted during the prior month of\s+(\w+),\s*the average wait time was\s+([\d.]+)\s+days', flat, re.I):
+        mon = cm.group(1).lower()
+        if mon not in MON:
+            continue
+        window = flat[max(0, cm.start() - 300):cm.start()]
+        dates = list(re.finditer(r'(\d{1,2})/(\d{1,2})/(\d{2})', window))
+        if not dates:
+            continue
+        d = dates[-1]
+        per = _prior_period(mon, int(d.group(1)), 2000 + int(d.group(3)))
+        if not per:
+            continue
+        if any(r["period"] == per and r["metric"] == "avg_wait_days" for r in rows):
+            continue
+        add(per, "avg_wait_days", cm.group(2))
+
+    # (B2) "As of the end of <Month>, N people were on the waitlist" -- bare month, no year --
+    # FIXED 2026-09-11 (re-audit, item 1). Same bare-month gap class already fixed for
+    # avg_wait_days by (A3)/(A4); (B) itself was never given the analogous fix. Year resolved
+    # from the nearest "OSH admitted <Month> <YYYY>" statement (A2's own admit_stmts anchor),
+    # since this report (the 11th) reports the SAME reporting month via that phrasing elsewhere
+    # on a different page.
+    for m in re.finditer(r'[Aa]s of the end of\s+(\w+),\s+(\d+)\s+people were on the waitlist', flat):
+        mon = m.group(1).lower()
+        if mon not in MON:
+            continue
+        ref = _nearest_ref(m.start())
+        if not ref:
+            continue
+        per = _period_md(MON[mon], ref[2])
+        if any(r["period"] == per and r["metric"] == "waitlist_count" for r in rows):
+            continue
+        add(per, "waitlist_count", m.group(2))
+
     # (B) prose END-of-month waitlist stock (the original anchor metric): "of <Month YYYY>, N people ... were on the waitlist"
     for m in re.finditer(r'(?:As of|of)\s+(\w+\s+\d{4}),?\s+(\d+)\s+(?:people|individuals)'
                          r'[^.]{0,60}?were on the waitlist', flat, re.I):

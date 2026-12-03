@@ -115,12 +115,12 @@
     "wa/Trueblood-Report-2026-10.pdf": "324ca3e4db13f4f6"
   },
   "derived_hash": {
-    "wa_trueblood_panel": "61b96ebeab0fd1ce",
-    "or_osh": "2ddf95c0349d4302"
+    "wa_trueblood_panel": "797d7a73e2850488",
+    "or_osh": "de3878de44e19709"
   },
   "derived_rows": {
-    "wa_trueblood_panel": 1080,
-    "or_osh": 172
+    "wa_trueblood_panel": 1093,
+    "or_osh": 177
   },
-  "panel_hash": "bd1fa2640a789ad1"
+  "panel_hash": "04d21aaddff78c8b"
 }
