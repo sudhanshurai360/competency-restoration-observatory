@@ -17,7 +17,7 @@ the report's own prose citation -- resolved in `build()` by preferring the unfoo
 genuine conflict. This is the BEST decree-compliance data of any state (explicit Tier-vs-deadline
 -> comparable to WA).
 
-Files: dashboard_data/raw/co/sm_*.pdf. 3 files are the original 2018-21 Clearinghouse S3 vintage;
+Files: data/raw/co/sm_*.pdf. 3 files are the original 2018-21 Clearinghouse S3 vintage;
 8 more (2023-2026) were sourced directly from CourtListener's RECAP storage CDN (free, not
 paywalled, just not linked from the docket's own web page). 2 files in this glob are not actually
 special-master quarterly reports (the Consent Decree filing itself, a 2019 status letter) and
@@ -45,8 +45,7 @@ VAL = re.compile(r'(N/?A|[\d]+(?:\.\d+)?)')
 RECENT_WAIT_RE = re.compile(
     r'^([A-Za-z]+)\s+(\d{4})\s+(\d+)\s+(\d+)\s+([\d.]+)\s+([\d.]+)\s+(\d+)\*{0,3}\s+(\d+)\*{0,3}\s*$')
 
-# Trailing [-–—]? added 2026-09-11 (adversarial review of the is_multi_month_avg disclosure fix,
-# meta/docs/data_validation_2026-09-11/): sm_2025-05-28.pdf's range-column headers glue the dash
+# Trailing [-–—]? handles sm_2025-05-28.pdf's range-column headers glue the dash
 # directly onto the month with no space ("May–", "Aug–" -- pdfplumber extracts it as one word,
 # confirmed via char-code inspection: U+2013 EN DASH appended, no space token), unlike every other
 # range header in the corpus ("Nov 24 - Jan 25", where the dash is its own word). The un-widened
@@ -57,8 +56,7 @@ RECENT_WAIT_RE = re.compile(
 # affect the PERIOD itself (date resolution already takes the LAST month found, which was never
 # the dropped one) -- confirmed no value/period changed, only the disclosure flag for these 4 rows.
 _MONTH_WORD = re.compile(r'^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?[-–—]?$', re.I)
-# "(?:/\d{2})?" added 2026-09-11 (public-repo audit, meta/docs/data_validation_2026-09-11/
-# co_pass1_findings.md): sm_109331.pdf's "Nov – Jan 2019/20" range header prints its completing
+# "(?:/\d{2})?" handles sm_109331.pdf's "Nov – Jan 2019/20" range header prints its completing
 # year as a single glued "2019/20" token, not the "2020"-only form every other range header in the
 # corpus uses -- confirmed via direct word-coordinate dump (one token, text="2019/20", no space).
 # The un-widened regex didn't match it at all (not even partially), so `years` came back empty for
@@ -118,9 +116,8 @@ def _header_periods_for_row(words, anchor_top, anchor_end_x, n_expected=None, ex
             and not any(abs(w2['top'] - t) < 2 for t in exclude_tops)]
     periods = []
     is_range = []
-    # Assign each header word to its NEAREST cell (by x0), not to every cell within 45px --
-    # ADDED 2026-09-11 (public-repo audit, meta/docs/data_validation_2026-09-11/co_pass1_findings.md,
-    # caught during the is_multi_month_avg flag fix, not in the audit itself). sm_109331.pdf's
+    # Assign each header word to its NEAREST cell (by x0), not to every cell within 45px.
+    # sm_109331.pdf's
     # columns sit only ~50px apart (narrower than the rest of the corpus, where 68-75px spacing
     # meant a 45px both-sides radius never bridged two columns) -- the old "within 45px of MY OWN
     # x0" test let a single header word (e.g. "Mar") satisfy the radius test for BOTH the Feb
@@ -149,8 +146,7 @@ def _header_periods_for_row(words, anchor_top, anchor_end_x, n_expected=None, ex
         if '/' in y:
             # "2019/20" = a range crossing a calendar-year boundary (e.g. "Nov - Jan 2019/20" =
             # Nov 2019 through Jan 2020) -- but only when the range genuinely straddles Dec/Jan.
-            # HARDENED 2026-09-12 (3rd re-audit pass, meta/docs/data_validation_2026-09-12_pass3/
-            # co_lensB_date_arithmetic.md): the previous version unconditionally took the SECOND
+            # The previous version unconditionally took the SECOND
             # year half, correct for this corpus's only instance (Nov-Jan, a real rollover) but a
             # latent landmine -- a hypothetical same-year range like "Aug - Oct 2019/20" (both
             # months in the FIRST year) would have silently misdated as 2020-08/2020-10 instead
@@ -229,9 +225,8 @@ def _tier_word_anchors(words):
 
 def _parse_period_header(line: str):
     """Return ordered list of 'YYYY-MM' for the data columns -- each token must carry its OWN
-    explicit 4-digit year; a year is never propagated from a neighboring token. FIXED 2026-09-12
-    (3rd re-audit pass, meta/docs/data_validation_2026-09-12_pass3/co_lensB_date_arithmetic.md):
-    the previous version forward/back-filled a missing year from the nearest explicit year found
+    explicit 4-digit year; a year is never propagated from a neighboring token.
+    The previous version forward/back-filled a missing year from the nearest explicit year found
     ANYWHERE in the header, with no notion of month order or which columns are actually related --
     reproduced directly with two verbatim headers from this corpus, both silently producing a
     plausible but WRONG year (a stray "March 2019" baseline column's year leaking forward onto a
@@ -369,8 +364,7 @@ def parse_report(path: Path) -> list[dict]:
             other_tops = [a_top for a_top, _, _ in tier_anchors[page_idx] if word_top is None or abs(a_top - word_top) >= 2]
             # is_range used to be fully discarded here on the reasoning that a multi-month range
             # column is an expected, already-disclosed convention for wait-day rows (its own END
-            # month), not a defect. ADDED 2026-09-11 (meta/docs/data_validation_2026-09-11/
-            # co_pass1_findings.md): "already-disclosed" turned out not to be true -- the shipped
+            # month), not a defect. But "already-disclosed" turned out not to be true -- the shipped
             # CSV never actually said which periods are a true single month vs. a rolling average,
             # so a reader had no way to tell. Kept (not discarded) purely to EXPOSE that fact as a
             # new column below -- deliberately NOT used to change which value ships (see build()):
@@ -409,8 +403,7 @@ def parse_report(path: Path) -> list[dict]:
             if cp:
                 count_periods[r["tier"]] = cp
 
-    # Sibling-tier word_periods borrowing -- ADDED 2026-09-11 (public-repo audit,
-    # meta/docs/data_validation_2026-09-11/co_pass1_findings.md): confirmed root cause of a
+    # Sibling-tier word_periods borrowing -- the root cause of a
     # "Tier-2 blank instead of False/True" is_multi_month_avg bug in 3 files (6 rows). A
     # range-header column that wraps its completing month onto a SECOND physical text line
     # (e.g. sm_2023-11-28.pdf p.13's "May 2023 -" / "Jul 2023") sits far enough above a
@@ -522,8 +515,7 @@ def parse_report(path: Path) -> list[dict]:
         for p, v, rng in zip(use, data, rngs):
             emit(p, r["tier"], r["metric"], v, r["has_star"], r["page"] + 1, is_multi_month_avg=rng)
 
-    # "Recent Wait Times for Inpatient Restoration" table -- FIXED 2026-09-12 (3rd re-audit
-    # pass, meta/docs/data_validation_2026-09-12_pass3/co_lensA_blind_rebuild.md). Starting with
+    # "Recent Wait Times for Inpatient Restoration" table. Starting with
     # sm_2024-08-28.pdf, this report switched its "Key Metric" wait-days table from the older
     # 4-column layout (1 composite quarter-range column + 3 single months) to a 3-row,
     # month-per-row layout listing the 3 most recent individual months directly (no combined
@@ -562,8 +554,7 @@ def parse_report(path: Path) -> list[dict]:
     return rows
 
 def _ocr_recover_sm_2024_11_28(path: Path, sha: str) -> list[dict]:
-    """OCR-based recovery, ONLY for sm_2024-11-28.pdf's page-14 waitlist table -- ADDED
-    2026-09-11 (public-repo audit, meta/docs/data_validation_2026-09-11/co_pass1_findings.md).
+    """OCR-based recovery, ONLY for sm_2024-11-28.pdf's page-14 waitlist table.
     This file's page 14 embeds a subsetted font with no usable ToUnicode CMap -- pdfplumber's
     text layer returns raw (cid:N) glyph codes for every character on the page (confirmed
     directly: the page renders correctly as an image, it's vector text with a broken text
@@ -595,8 +586,7 @@ def _ocr_recover_sm_2024_11_28(path: Path, sha: str) -> list[dict]:
                              value=float(val), report=path.name, source_sha=sha, has_star=False,
                              pdf_page=14, is_multi_month_avg=False))
 
-    # Page 11's "Recent Wait Times" table -- ADDED 2026-09-12 (3rd re-audit pass, meta/docs/
-    # data_validation_2026-09-12_pass3/co_lensA_blind_rebuild.md). Same cid-encoded-font problem
+    # Page 11's "Recent Wait Times" table. Same cid-encoded-font problem
     # as page 14 above, same OCR fix. All 3 months (Aug/Sep/Oct 2024) are emitted here, including
     # the quarter-boundary month (Oct) -- deliberately NOT hand-skipped the way parse_report()'s
     # own plain-text path skips it, because that skip exists only to prevent ONE report's two

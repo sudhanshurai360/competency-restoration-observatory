@@ -246,6 +246,15 @@ def main():
               f"CO {per} Tier-1 waitlist={t1} (got {_cog(per, 1)})")
         check(abs((_cog(per, 2) if _cog(per, 2) is not None else -1) - t2) < 0.5,
               f"CO {per} Tier-2 waitlist={t2} (got {_cog(per, 2)})")
+    # CO wait-days anchors (tier_wait_days_restoration), hand-read from the source tables, to match
+    # the WA standard of anchoring the wait values too (2024-08 is the OCR-recovered Doc 301, p.11).
+    def _cwd(period, tier):
+        return _cog(period, tier, "tier_wait_days_restoration")
+    for per, t1, t2 in [("2024-08", 40.3, 111.3), ("2024-02", 48.5, 111.2), ("2026-03", 27.0, 82.0)]:
+        check(abs((_cwd(per, 1) if _cwd(per, 1) is not None else -1) - t1) < 0.2,
+              f"CO {per} Tier-1 wait-days={t1} (got {_cwd(per, 1)})")
+        check(abs((_cwd(per, 2) if _cwd(per, 2) is not None else -1) - t2) < 0.2,
+              f"CO {per} Tier-2 wait-days={t2} (got {_cwd(per, 2)})")
 
     print(f"\n{'PASSED' if not fails else 'FAILED'} — {len(fails)} failure(s)")
     return 0 if not fails else 1

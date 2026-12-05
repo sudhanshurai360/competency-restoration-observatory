@@ -156,14 +156,9 @@ def parse_report(path: Path) -> list[dict]:
             add(_prior_period(month, ref[1], ref[2]), "avg_wait_days", val)
 
     # ==============================================================================================
-    # BACK-PORT (2026-11-26) of patterns (A3)-(A6) and (B2) from dashboard/code/or_osh.py.
-    #
-    # Those five patterns were added to the DASHBOARD copy of this extractor on 2026-09-11/12 (the
-    # `meta/docs/data_validation_2026-09-11*` audit passes) and never came back to this, the PAPER
-    # copy -- despite that file's own header instruction "Re-sync by hand if the paper-side parser
-    # changes". The divergence was silent because nothing compares the two trees' parsers or their
-    # outputs, and because every metric the paper's prose had used until now (waitlist_stock,
-    # waitlist_stock_avg_days) is untouched by these five patterns.
+    # Patterns (A3)-(A6) and (B2) parse alternate report phrasings for the flow/stock metrics,
+    # added after the newest reports switched wording; every metric used until then
+    # (waitlist_stock, waitlist_stock_avg_days) is untouched by these five patterns.
     #
     # It stopped being silent once the reframe manuscript began quoting Oregon's FLOW measure
     # ("19.1 days in November 2025 and 16.5 days in February 2026"). 19.1 was in this tree's panel;
@@ -177,8 +172,7 @@ def parse_report(path: Path) -> list[dict]:
     # columns) that this tree's parquet does not carry. No other change.
     # ==============================================================================================
 
-    # (A3) "...waited an average of X days as of the end of <Month>" -- FIXED 2026-09-11
-    # (meta/docs/data_validation_2026-09-11/or_pass1_findings.md): the newest report (2026.03.16)
+    # (A3) "...waited an average of X days as of the end of <Month>": the newest report (2026.03.16)
     # switched to this phrasing entirely -- it has no "In <Month YYYY>, OSH admitted" sentence at
     # all, so `admit_stmts` above is empty and can't anchor the bare month name's year. The same
     # sentence also names an admits count (90, for the "Admitted During the Month" box in Figure
@@ -190,8 +184,7 @@ def parse_report(path: Path) -> list[dict]:
     # exists in this report -- "the end of <Month>" with no year always means the most recent such
     # month at or before the report's own issue date.
     #
-    # Only fill a genuine gap -- CORRECTED 2026-09-11 (adversarial review of the WA n/a-row fix
-    # surfaced the same class of issue here too): this same "Background Data" paragraph recurs
+    # Only fill a genuine gap: this same "Background Data" paragraph recurs
     # near-verbatim across several reports, and an EARLIER report can already have captured this
     # exact (period, metric) via a different pattern. Since this pattern is checked last, it would
     # otherwise win ties and silently move an already-correct row to a different, equally-correct
@@ -208,9 +201,8 @@ def parse_report(path: Path) -> list[dict]:
             if per:
                 add(per, "avg_wait_days", m.group(1))
 
-    # (A4) "...on M/D/YY, the average time people are waiting was at X days" -- FIXED
-    # 2026-09-11 (public-repo audit, meta/docs/data_validation_2026-09-11/or_pass1_findings.md,
-    # Finding C). This is the SAME flow metric as (A3), not the snapshot-average stock metric --
+    # (A4) "...on M/D/YY, the average time people are waiting was at X days".
+    # This is the SAME flow metric as (A3), not the snapshot-average stock metric --
     # confirmed directly against the full sentence, which explicitly distinguishes the two right
     # next to each other: "...for individuals who were admitted the month prior (which is
     # different from the snapshot average), defendants waited an average of 19.1 days as of the
@@ -231,9 +223,8 @@ def parse_report(path: Path) -> list[dict]:
             continue
         add(per, "avg_wait_days", m.group(4))
 
-    # (A5) "As of M/D/YY, ... the average days a person waited prior to admission was X days" --
-    # FIXED 2026-09-11 (re-audit, meta/docs/data_validation_2026-09-11_relens/
-    # or_lensB_completeness_findings.md, item 5). Confirmed this is the FLOW metric (admitted-
+    # (A5) "As of M/D/YY, ... the average days a person waited prior to admission was X days".
+    # This is the FLOW metric (admitted-
     # cohort wait time, i.e. avg_wait_days), not the stock snapshot -- the same sentence gives
     # BOTH figures side by side and explicitly distinguishes them: "...the average numbers of
     # days people ordered for restoration were waiting for admission was 12.6 days [stock,
@@ -250,9 +241,7 @@ def parse_report(path: Path) -> list[dict]:
         add(per, "avg_wait_days", m.group(4))
 
     # (A6) "...up to N days on M/D/YY... For those admitted during the prior month of <Month>,
-    # the average wait time was X days" -- FIXED 2026-09-11 (re-audit, item 4), then CORRECTED
-    # 2026-09-12 (3rd re-audit pass, meta/docs/data_validation_2026-09-12_pass3/
-    # or_lensB_date_arithmetic.md). A single, narrowly-targeted one-off pattern (confirmed via
+    # the average wait time was X days". A single, narrowly-targeted one-off pattern (confirmed via
     # full-corpus grep this exact phrasing occurs nowhere else) -- the bare month name "<Month>"
     # (no year) is resolved from a nearby M/D/YY date, since this report (the 6th) never uses the
     # "OSH admitted <Month> <YYYY>" phrasing (A2)'s admit_stmts anchor depends on.
@@ -287,8 +276,8 @@ def parse_report(path: Path) -> list[dict]:
             continue
         add(per, "avg_wait_days", cm.group(2))
 
-    # (B2) "As of the end of <Month>, N people were on the waitlist" -- bare month, no year --
-    # FIXED 2026-09-11 (re-audit, item 1). Same bare-month gap class already fixed for
+    # (B2) "As of the end of <Month>, N people were on the waitlist" -- bare month, no year.
+    # Same bare-month gap class already fixed for
     # avg_wait_days by (A3)/(A4); (B) itself was never given the analogous fix. Year resolved
     # from the nearest "OSH admitted <Month> <YYYY>" statement (A2's own admit_stmts anchor),
     # since this report (the 11th) reports the SAME reporting month via that phrasing elsewhere
@@ -453,7 +442,7 @@ def build() -> pd.DataFrame:
 
 if __name__ == "__main__":
     # Anchor-checked in checks.py (both trees — single gated source of truth for all 16
-    # anchors), not duplicated here. Coherence-review fix: this block used to hold its own
+    # anchors), not duplicated here. This block used to hold its own
     # copy of the same 16 checks, so the values could drift from checks.py's copy unnoticed.
     df = build()
     out = C.DERIVED / "or_osh.parquet"

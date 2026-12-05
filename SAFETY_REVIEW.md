@@ -1,7 +1,7 @@
 # Pre-publication safety review — source documents
 
 **Date:** 2026-07-12
-**Scope:** the 113 source PDFs redistributed in `data/raw/` for this two-state (Washington + Oregon)
+**Scope:** originally the 113 source PDFs for the two-state (Washington + Oregon) release; now 122 with the Colorado addition (v2.0.0, see the dated addendum below). The PDFs redistributed in `data/raw/` for this (Washington + Oregon)
 release — 95 Washington (*Trueblood*) + 18 Oregon (*Mink/Bowman*) documents (see `SOURCES.csv`).
 **Question:** is every bundled document safe to redistribute in a permanent public archive — i.e., an
 aggregate public court-monitor / neutral-expert / agency report, containing **no individual PII**, and **not
@@ -111,7 +111,7 @@ can redistribute them permanently without further redaction.
 
 ## Addendum — v2.0.0, Colorado second-jurisdiction reports (2026-12-05)
 
-v2.0.0 adds Colorado as a third jurisdiction: 9 special-master quarterly reports in
+v2.0.0 adds Colorado (the article's second-jurisdiction validation series) as a third jurisdiction in the deposit: 9 special-master quarterly reports in
 `data/raw/co/` (docket *Center for Legal Advocacy v. Barnes*, No. 1:11-cv-02285-NYW, D. Colo.;
 authored by the court-appointed special master, Groundswell Services, Inc.; obtained from
 CourtListener/RECAP's free public archive — see `SOURCES.csv`). They were put through the same

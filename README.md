@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21436450.svg)](https://doi.org/10.5281/zenodo.21436450)
 
-**Cite this dataset** (concept DOI, always the latest version): [10.5281/zenodo.21436450](https://doi.org/10.5281/zenodo.21436450). Each release also carries its own immutable version DOI, so an exact version can be pinned — current (v1.2.0): [10.5281/zenodo.23410240](https://doi.org/10.5281/zenodo.23410240); prior (v1.1.0): [10.5281/zenodo.21894935](https://doi.org/10.5281/zenodo.21894935); prior (v1.0.1): [10.5281/zenodo.21609734](https://doi.org/10.5281/zenodo.21609734); prior (v1.0.0): [10.5281/zenodo.21436451](https://doi.org/10.5281/zenodo.21436451). Use the version DOI when citing for reproducibility. Full citation in `CITATION.cff`; per-version changes in `CHANGELOG.md`.
+**Cite this dataset** (concept DOI, always the latest version): [10.5281/zenodo.21436450](https://doi.org/10.5281/zenodo.21436450). Each release also carries its own immutable version DOI for exact citation; the per-version DOIs are listed in `CHANGELOG.md`. Cite the concept DOI above to resolve to the latest version. Full citation in `CITATION.cff`; per-version changes in `CHANGELOG.md`.
 
 > **This repository is a DATA AND METHODS resource.** It provides a harmonized, source-linked dataset of
 > competency-restoration timeliness and waitlist measures for two U.S. states — **Washington** and
@@ -96,11 +96,12 @@ provenance.
 |---|---|---|
 | Washington | *Trueblood v. DSHS*, No. 2:14-cv-01178 (W.D. Wash.) — federal settlement/injunction, 7-day admission standard | https://www.dshs.wa.gov/bha/court-monitor-reports |
 | Oregon | *Oregon Advocacy Center v. Mink* / *Bowman*, No. 3:02-cv-00339 (D. Or.) — federal injunction, 7-day admission standard | https://www.oregon.gov/oha/osh/pages/mink-bowman.aspx |
+| Colorado | *Center for Legal Advocacy v. Barnes*, No. 1:11-cv-02285-NYW (D. Colo.) — federal consent decree; Tier-1 (7-day) / Tier-2 (phased) deadlines, special-master reports | https://storage.courtlistener.com/recap/gov.uscourts.cod.128117/ |
 
 Direct PDF URLs to these reports rot over time — Washington's own monthly reports moved hosts partway
 through the series. Provenance is therefore anchored on the **stable landing / docket pages above plus a
-SHA-256 for every bundled file**, recorded per document in **`SOURCES.csv`** (95 Washington + 18 Oregon =
-113 documents). See `docs/SOURCES.md` for the per-state detail and `data/raw/NOTICE` for redistribution terms.
+SHA-256 for every bundled file**, recorded per document in **`SOURCES.csv`** (95 Washington + 18 Oregon + 9 Colorado =
+122 documents). See `docs/SOURCES.md` for the per-state detail and `data/raw/NOTICE` for redistribution terms.
 
 ## License and citation
 
