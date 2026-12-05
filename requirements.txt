@@ -5,4 +5,11 @@
 pandas==2.3.3
 pdfplumber==0.11.10
 pyarrow==24.0.0
+# Colorado extractor only: one special-master report (sm_2024-11-28.pdf, Doc 301)
+# embeds a broken (cid-encoded) font with no usable Unicode map, so six of its
+# values are recovered by OCR of the high-resolution page render. This needs the
+# Tesseract engine on PATH in addition to the pip package below. Developed and
+# verified with tesseract 5.5.3 / leptonica 1.87.0; other engine versions may
+# shift the rebuild, which verify.py surfaces as a drift rather than silently.
+pytesseract==0.3.13
 # Python 3.13.5

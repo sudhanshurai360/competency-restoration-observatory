@@ -106,3 +106,40 @@ in the document redistributed here.
 
 These are aggregate service-level tables throughout, which is why the deposit
 can redistribute them permanently without further redaction.
+
+---
+
+## Addendum — v2.0.0, Colorado second-jurisdiction reports (2026-12-05)
+
+v2.0.0 adds Colorado as a third jurisdiction: 9 special-master quarterly reports in
+`data/raw/co/` (docket *Center for Legal Advocacy v. Barnes*, No. 1:11-cv-02285-NYW, D. Colo.;
+authored by the court-appointed special master, Groundswell Services, Inc.; obtained from
+CourtListener/RECAP's free public archive — see `SOURCES.csv`). They were put through the same
+three-tier review as the Washington and Oregon corpus.
+
+**Result: all 9 SAFE; cleared for permanent public redistribution.**
+
+- **Tier 1 — deterministic sweep (all 9).** Full-text extraction, then a pattern scan for SSN,
+  date-of-birth, medical-record-number, sealing markers (`under seal`, `not for distribution`),
+  email, street address, Colorado criminal case numbers (`\d{2}[A-Z]{2}\d+`), and
+  person-title / named-defendant / patient-narrative shapes. No SSN, DOB, MRN, sealing marker,
+  email, case number, or patient narrative in any file. The only address hits are the Arraj U.S.
+  Courthouse (the report header) and a restoration-facility construction site in Alamosa —
+  institutional, not personal.
+- **Tier 2 — breadth.** Named individuals are public-role only: Judge Wang; the special master;
+  and agency/committee officials (e.g., OBH's Dr. Torres and Ms. Shah). One named individual is
+  **Joel Watts**, a grant-funded vendor (owner of a therapy business) named in the report's public
+  financial-accountability narrative about misappropriated fines-committee funds — a public-record
+  administrative matter, not a competency defendant or patient, and carrying no medical or
+  case-level PII.
+- **Tier 3 — depth / blind-spot.** `sm_2024-11-28.pdf` (Doc 301) embeds a broken cid-encoded font
+  on all 55 pages, so its text layer is not extractable — a blind spot a text-only sweep would
+  clear vacuously. It was therefore inspected as images: OCR of all 55 pages (clean on every
+  Tier-1 pattern) plus a visual render of the caption page and the data pages, confirming the
+  content is the standard public special-master caption plus aggregate Tier-1/Tier-2 waitlist and
+  wait-time tables, with no individual-level content.
+
+**Structural safeguard.** Like the Washington corpus, these reports carry only aggregate,
+service-level tables (defendants waiting and average wait days, by tier and month). No class-member
+list, defendant roster, or patient narrative is embedded. The two zero-row docket files that match
+the report glob (the Consent Decree filing and a 2019 status letter) are **not** redistributed here.

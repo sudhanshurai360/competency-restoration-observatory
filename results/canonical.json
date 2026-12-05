@@ -1,5 +1,14 @@
 {
   "raw_sha": {
+    "co/sm_109331.pdf": "6b043cc609566701",
+    "co/sm_2023-11-28.pdf": "bfd9e2a6c4f95d76",
+    "co/sm_2024-02-28.pdf": "a56e90cfc4773a12",
+    "co/sm_2024-05-28.pdf": "a40739fe8c8d7278",
+    "co/sm_2024-08-28.pdf": "a12d1c39eb2670b6",
+    "co/sm_2024-11-28.pdf": "59e824a82223ad7c",
+    "co/sm_2025-02-28.pdf": "000f3767374a3c14",
+    "co/sm_2025-05-28.pdf": "487689f248be49d8",
+    "co/sm_2026-05-28.pdf": "108af2f687c3d005",
     "or/2025.09.05-Oregon-Mink-Bowman-Court-Monitor-Report.pdf": "41bc87a152bee523",
     "or/2025.12.06-Oregon-Mink-Bowman-Court-Monitor-Report.pdf": "e1e414ae8b851d8e",
     "or/2026.03.16-Oregon-Mink-Bowman-Court-Monitor-Report.pdf": "f2fef3af0f373e06",
@@ -116,11 +125,13 @@
   },
   "derived_hash": {
     "wa_trueblood_panel": "797d7a73e2850488",
-    "or_osh": "de3878de44e19709"
+    "or_osh": "de3878de44e19709",
+    "co_special_master": "9f8e5838110a0155"
   },
   "derived_rows": {
     "wa_trueblood_panel": 1093,
-    "or_osh": 177
+    "or_osh": 177,
+    "co_special_master": 124
   },
   "panel_hash": "04d21aaddff78c8b"
 }

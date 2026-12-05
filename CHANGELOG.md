@@ -4,6 +4,39 @@ This dataset is versioned on Zenodo. The **concept DOI** always resolves to the
 latest version; **each version** also gets its own immutable DOI for exact citation.
 New versions are published as new GitHub releases (which Zenodo archives automatically).
 
+## v2.0.0 — Colorado second-jurisdiction validation series added (2026-12-05)
+
+**STAGED, NOT YET PUBLISHED.** The version DOI is minted by Zenodo on release;
+`CITATION.cff` carries `PENDING` until then. **Owner, before publishing:** also
+reconcile v1.3.0's version DOI — the companion article's title page cites
+`10.5281/zenodo.24803874` for v1.3.0; confirm it is live and record it — before
+stacking v2.0.0 on top.
+
+**Major, per the standing rule** ("a method, schema or scope change is a MAJOR"):
+a new jurisdiction and a new runtime dependency.
+
+Added:
+- **Colorado special-master series** (`data/derived/co_special_master.parquet`):
+  Tier-1/Tier-2 inpatient-restoration wait days and waitlist counts, built from 9
+  special-master quarterly reports on the *Center for Legal Advocacy v. Barnes*
+  docket (No. 1:11-cv-02285-NYW, D. Colo.), now in `data/raw/co/` with per-file
+  provenance in `SOURCES.csv`. It is a **standalone validation series**, not merged
+  into the Washington–Oregon harmonized `panel_cross_state.parquet`.
+- **`src/co_special_master.py`** — the extractor, wired into `verify.py`'s
+  re-execution gate so Colorado rebuilds byte-identically from the raw reports and is
+  anchored in `checks.py` (same discipline as Washington/Oregon).
+- **OCR dependency**: one report (`sm_2024-11-28.pdf`, Doc 301) embeds a broken
+  cid-encoded font; six of its values are recovered by OCR of the page render, so
+  `requirements.txt` now pins `pytesseract` and documents the Tesseract engine
+  (5.5.3). All other Colorado values are plain `pdfplumber` extraction.
+
+Reviewed:
+- `SAFETY_REVIEW.md` addendum — the 9 Colorado reports cleared for public
+  redistribution under the same three-tier PII/sealing review as Washington/Oregon
+  (the OCR blind-spot report inspected as images); `data/raw/NOTICE` updated.
+
+Unchanged: the Washington and Oregon data, the harmonized panel, and their hashes.
+
 ## v1.3.0 — Washington panel extended to September 2026; facility-attribution defect fixed (2026-11-24)
 
 **STAGED, NOT YET PUBLISHED.** The version DOI is minted by Zenodo on release;

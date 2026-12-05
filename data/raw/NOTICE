@@ -2,8 +2,7 @@ NOTICE — third-party source documents
 =====================================
 
 The PDFs under this `data/raw/` directory are PUBLIC RECORDS produced by their respective courts,
-court-appointed monitors and neutral experts, and state agencies (Washington DSHS; Oregon Health
-Authority / Oregon State Hospital, and the Mink/Bowman court monitor / neutral expert).
+court-appointed monitors and neutral experts, and state agencies (Washington DSHS and the Trueblood court monitor; Oregon Health Authority / Oregon State Hospital and the Mink/Bowman court monitor / neutral expert; and the Colorado competency-restoration special master, Groundswell Services, Inc., in Center for Legal Advocacy v. Barnes, No. 1:11-cv-02285-NYW, D. Colo.).
 They are redistributed here UNCHANGED, solely to make this project's pipeline independently reproducible
 from its exact inputs (run `python src/verify.py` from the archive root).
 

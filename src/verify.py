@@ -32,7 +32,7 @@ MANIFEST = C.RESULTS / "canonical.json"
 
 
 def _builders():
-    import wa_trueblood, or_osh
+    import wa_trueblood, or_osh, co_special_master
     return {
         # offline=True is mandatory here: the gate re-executes against the SHA-pinned raw inputs
         # in canonical.json. Previously build_panel fetched any report missing from data/raw/,
@@ -41,6 +41,12 @@ def _builders():
         # content-addressed. The gate must be deterministic and runnable with no network.
         "wa_trueblood_panel": lambda: wa_trueblood.build_panel(wa_trueblood.canonical_months(), offline=True),
         "or_osh":             lambda: or_osh.build(),
+        # Colorado special-master series (Tier-1/Tier-2 wait days + waitlist counts), re-executed
+        # from the raw reports in data/raw/co/ exactly like WA/OR. One report (sm_2024-11-28.pdf,
+        # Doc 301) has a broken cid-encoded font; six of its values are recovered by OCR of the
+        # page render (needs Tesseract on PATH -- see requirements.txt). Not part of the harmonized
+        # cross-state panel: a standalone second-jurisdiction validation series.
+        "co_special_master":  lambda: co_special_master.build(),
     }
 
 

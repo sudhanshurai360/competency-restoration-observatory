@@ -1,4 +1,4 @@
-# Competency Restoration Observatory — An Open, Reproducible Two-State Panel of Federal Competency-Restoration Decree Compliance
+# Competency Restoration Observatory — An Open, Reproducible Panel of Federal Competency-Restoration Decree Compliance (Washington, Oregon, and Colorado)
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21436450.svg)](https://doi.org/10.5281/zenodo.21436450)
 
@@ -29,6 +29,11 @@ them into one harmonized, reproducible panel.**
   schema with explicit, documented measure definitions, plus two Washington-specific mechanism series
   (`wa_outliers.parquet`, a threshold-censored backlog count; `wa_delay_reasons.parquet`, DSHS's own coded
   delay reasons), both aggregate-only and re-derivable from the WA source PDFs.
+- **`data/derived/co_special_master.parquet` — the Colorado second-jurisdiction series** (v2.0.0): Tier-1/Tier-2
+  inpatient-restoration wait days and waitlist counts from the *Center for Legal Advocacy v. Barnes* special-master
+  reports (`data/raw/co/`). A standalone validation series, re-executed and anchored by the gate like the panel but
+  not merged into `panel_cross_state.parquet`. One report has a broken (cid-encoded) font, so six values are
+  OCR-recovered — `requirements.txt` pins `pytesseract` and names the Tesseract version used.
 - **`src/` — the extraction and harmonization pipeline** (per-state extractors + `harmonize.py`).
 - **`src/verify.py` — a re-execution gate** that rebuilds the panel from the raw source documents and asserts the
   output is content-identical to the committed version, plus value-anchor checks against the source PDFs.
@@ -43,7 +48,9 @@ them into one harmonized, reproducible panel.**
 Both states share the same 7-day admission decree but differ in what they publish and how often; the
 harmonization across those differences is part of the contribution. Washington provides a dense monthly
 series (the load-bearing pillar); Oregon is a sparser, periodic series that serves as a decree-vs-decree
-comparison. Each measure carries an explicit basis flag (e.g., wait-time vs. waitlist stock; admission-time
+comparison. Colorado (v2.0.0) is a separate second-jurisdiction check: its special-master reports publish explicit
+Tier-1 (7-day) and Tier-2 (phased) deadlines and the matching wait times, re-executed and anchored the same way, but
+kept as a standalone series rather than harmonized into the panel. Each measure carries an explicit basis flag (e.g., wait-time vs. waitlist stock; admission-time
 vs. completion-time) so non-comparable measures are never silently mixed. See `docs/SOURCES.md`
 for per-state sources and `src/harmonize.py` for the schema.
 

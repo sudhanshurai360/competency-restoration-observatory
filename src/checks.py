@@ -231,6 +231,22 @@ def main():
     check(abs((_org("2023-11", "pct_within_7day") or 0) - 93.5) < 0.2, f"OR Nov-2023 within7=93.5 recovered (got {_org('2023-11','pct_within_7day')})")
     check(abs((_org("2026-03", "census_civil") or 0) - 35) < 1, f"OR 2026-03 census_civil=35 (got {_org('2026-03','census_civil')})")
 
+    # --- CO: special-master Tier-1/Tier-2 anchors, hand-read from the raw report ---
+    # These six waitlist counts were read by eye from the rendered page 14 of sm_2024-11-28.pdf
+    # (Doc 301) -- the one CO report whose broken cid-encoded font forces OCR recovery, so this
+    # anchor doubles as a tripwire on the OCR path specifically (the full series is already gated
+    # by verify.py's rebuild-from-raw hash).
+    print("--- CO value anchors (sm_2024-11-28 Doc 301, p.14, read by eye) ---")
+    cop = pd.read_parquet(C.DERIVED / "co_special_master.parquet")
+    def _cog(period, tier, metric="tier_waitlist_count"):
+        s = cop[(cop.period == period) & (cop.tier == tier) & (cop.metric == metric)]["value"]
+        return s.iloc[0] if len(s) else None
+    for per, t1, t2 in [("2024-08", 16, 200), ("2024-09", 18, 198), ("2024-10", 16, 192)]:
+        check(abs((_cog(per, 1) if _cog(per, 1) is not None else -1) - t1) < 0.5,
+              f"CO {per} Tier-1 waitlist={t1} (got {_cog(per, 1)})")
+        check(abs((_cog(per, 2) if _cog(per, 2) is not None else -1) - t2) < 0.5,
+              f"CO {per} Tier-2 waitlist={t2} (got {_cog(per, 2)})")
+
     print(f"\n{'PASSED' if not fails else 'FAILED'} — {len(fails)} failure(s)")
     return 0 if not fails else 1
 

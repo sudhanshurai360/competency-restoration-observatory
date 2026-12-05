@@ -1,10 +1,10 @@
 {
-  "title": "Competency Restoration Observatory: An Open, Reproducible Two-State Panel of Federal Competency-Restoration Decree Compliance (Washington & Oregon)",
+  "title": "Competency Restoration Observatory: An Open, Reproducible Panel of Federal Competency-Restoration Decree Compliance (Washington, Oregon, and Colorado)",
   "upload_type": "dataset",
-  "description": "<p>A harmonized, source-linked dataset of competency-restoration timeliness and waitlist measures for U.S. states operating under federal court orders enforcing competency-restoration admission deadlines (Washington &mdash; <em>Trueblood v. DSHS</em>, No. 2:14-cv-01178, W.D. Wash.; Oregon &mdash; <em>Oregon Advocacy Center v. Mink / Bowman</em>, No. 3:02-cv-00339, D. Or. &mdash; both a 7-day admission standard), together with the code that builds and verifies it from public court-monitor, neutral-expert, and state-hospital documents.</p><p>This is a <strong>data and methods resource</strong>: it provides the harmonized panel, per-state extractors, a re-execution gate (<code>verify.py</code>) that rebuilds the panel from the raw source documents and asserts value anchors against the source PDFs, and the redistributed source documents with per-file provenance (stable landing page + SHA-256). It does not report study findings; analyses are reported separately in peer-reviewed venues.</p><p>Code (<code>src/</code>) is licensed MIT; the dataset (<code>data/derived/</code>, <code>data/manual/</code>) is licensed CC-BY-4.0; source documents (<code>data/raw/</code>) are third-party public records redistributed for verification and not covered by those licenses (see <code>data/raw/NOTICE</code>). A pre-publication PII/sealing review is recorded in <code>SAFETY_REVIEW.md</code>.</p>",
+  "description": "<p>A harmonized, source-linked dataset of competency-restoration timeliness and waitlist measures for U.S. states operating under federal court orders enforcing competency-restoration admission deadlines (Washington &mdash; <em>Trueblood v. DSHS</em>, No. 2:14-cv-01178, W.D. Wash.; Oregon &mdash; <em>Oregon Advocacy Center v. Mink / Bowman</em>, No. 3:02-cv-00339, D. Or. &mdash; both a 7-day admission standard), together with the code that builds and verifies it from public court-monitor, neutral-expert, and state-hospital documents. Version 2.0.0 adds <strong>Colorado</strong> as a standalone second-jurisdiction validation series (<em>Center for Legal Advocacy v. Barnes</em>, No. 1:11-cv-02285, D. Colo.): Tier-1/Tier-2 special-master wait-time and waitlist measures, rebuilt and verified from the public special-master reports, not merged into the Washington&ndash;Oregon harmonized panel.</p><p>This is a <strong>data and methods resource</strong>: it provides the harmonized panel, per-state extractors, a re-execution gate (<code>verify.py</code>) that rebuilds the panel from the raw source documents and asserts value anchors against the source PDFs, and the redistributed source documents with per-file provenance (stable landing page + SHA-256). It does not report study findings; analyses are reported separately in peer-reviewed venues.</p><p>Code (<code>src/</code>) is licensed MIT; the dataset (<code>data/derived/</code>, <code>data/manual/</code>) is licensed CC-BY-4.0; source documents (<code>data/raw/</code>) are third-party public records redistributed for verification and not covered by those licenses (see <code>data/raw/NOTICE</code>). A pre-publication PII/sealing review is recorded in <code>SAFETY_REVIEW.md</code>.</p>",
   "access_right": "open",
   "license": "cc-by-4.0",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "creators": [
     {
       "name": "Rai, Sudhanshu",
@@ -17,6 +17,8 @@
     "competency restoration",
     "Trueblood",
     "Mink Bowman",
+    "Center for Legal Advocacy v Barnes",
+    "Colorado",
     "court monitoring",
     "forensic mental health",
     "open data",
