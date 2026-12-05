@@ -6,10 +6,10 @@ Reproducibility discipline:
 - one metric/parse module per source; verify.py re-executes the pipeline
 - canonical.json holds the auditable outputs + provenance (SHA of raw inputs)
 
-Coverage: two states operating under federal court orders that enforce a 7-day
-  competency-restoration admission deadline — WA (Trueblood, No. 2:14-cv-01178, W.D. Wash.)
-  and OR (Mink/Bowman, No. 3:02-cv-00339, D. Or.) — harmonized into one longitudinal panel
-  in which every measure carries an explicit basis flag. A data-and-methods resource;
+Coverage: WA (Trueblood, No. 2:14-cv-01178, W.D. Wash.) and OR (Mink/Bowman,
+  No. 3:02-cv-00339, D. Or.), under federal 7-day competency-restoration admission orders,
+  harmonized into one longitudinal panel in which every measure carries an explicit basis flag,
+  plus a standalone Colorado (Center for Legal Advocacy v. Barnes) second-jurisdiction series. A data-and-methods resource;
   framing = neutral measurement of publicly reported compliance data, not advocacy and not
   a research paper.
 """

@@ -1,6 +1,6 @@
 # Competency Restoration Observatory data pipeline
 
-*How raw court-monitor PDFs become the reproducible compliance panel. This first public release covers two states under federal 7-day competency-restoration admission decrees: Washington (*Trueblood*) and Oregon (*Mink/Bowman*). Current as of 2026-07-17.*
+*How raw court-monitor PDFs become the reproducible compliance panel. This deposit covers Washington (*Trueblood*) and Oregon (*Mink/Bowman*) under federal 7-day competency-restoration admission decrees, plus a Colorado (*Center for Legal Advocacy v. Barnes*) second-jurisdiction validation series. Current as of 2026-12-05.*
 
 ## Flow
 

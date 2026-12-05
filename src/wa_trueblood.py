@@ -381,10 +381,7 @@ def _x7_rows(pg):
     (_census_reason) sees EXACTLY what the recovery path sees. Two separate
     reconstructions would drift, and a census that disagrees with the parser about what is
     on a page is worse than no census: it would licence exactly the "the check said it was
-    fine" reasoning that let a three-filename allowlist go unexamined. Span, measured from git
-    rather than asserted: the allowlist entered the dashboard tree 2026-09-11 (72c0188) and
-    this tree 2026-11-25 (60a71f7), so it gated a WORKING path for ~2.5 months there and 2 days
-    here. The paper panel's own exposure is longer and has a different cause -- this extractor
+    fine" reasoning that let a three-filename allowlist go unexamined. The allowlist gated a working path for a period before it was examined. The paper panel's own exposure is longer and has a different cause -- this extractor
     was created 2026-08-24 (7675558) and had no recovery path at all until 60a71f7, so roughly
     three months of builds dropped these pages for want of the code, not for want of a gate.
     An earlier draft of this comment said "eleven months", which no reading supports.
@@ -434,7 +431,7 @@ def _x7_rows(pg):
 # extractor does not read, and each is asserted from POSITIVE evidence -- ink, or a month
 # header, or a named non-month column -- never from the absence of tokens. That distinction is
 # the whole design. An earlier draft of this classifier inferred every category from what it
-# failed to find, which made it strictly monotone in font damage: an adversarial review
+# failed to find, which made it strictly monotone in font damage: testing
 # demonstrated that shattering a real grid's month column reclassified it from a defect to
 # "the source omitted the column", and shattering the whole page reclassified it to "not a
 # data page". The worse the damage, the more innocent the verdict. That is the project's
@@ -710,9 +707,8 @@ _census_selftest()      # D4: an assertion that never runs is a comment. Run it 
 def _broken_font_fallback(pg):
     """Recover a Class-Member-Status page whose embedded font defeats pdfplumber's default
     word-boundary detection badly enough that find_tables() finds no usable month-grid table
-    at all. PORTED 2026-11-25 from dashboard/code/wa_trueblood.py, where it was added
-    2026-09-11; this tree never received it, so Trueblood-Report-2018-11/12.pdf and
-    -2019-01.pdf contributed ZERO rows to the paper panel.
+    at all. Without this handling, Trueblood-Report-2018-11/12.pdf and
+    -2019-01.pdf contributed ZERO rows.
 
     Those three reports' INPATIENT-table pages (WSH/ESH/TOTALS) use a font whose character-
     width metrics are wide enough that the default extract_words() (x_tolerance=3) reads
@@ -1209,7 +1205,7 @@ def build_panel(periods: list[tuple[int, int]], offline: bool = False) -> pd.Dat
     if True:
         import collections as _c
         _by = _c.Counter(r.split(":")[0] for _, _, r in _FALLBACK_UNPARSED)
-        # WORDING FIXED 2026-11-29. This line said "page(s) yielded no grid" and printed
+        # This line previously said "page(s) yielded no grid" and printed
         # DEFECT for every CENSUS_PARTIAL entry. That became false the moment the partial
         # branch started RECOVERING those pages: 2019-07 p.9 and 2019-08 p.10 are in this
         # census and yield 24 and 25 rows. A CENSUS_PARTIAL entry records that find_tables

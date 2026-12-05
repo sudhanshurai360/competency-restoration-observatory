@@ -1,7 +1,7 @@
 """Competency Restoration Observatory — shared gate primitives (RAW PROVENANCE, RE-EXECUTION,
 HARMONIZED PANEL invariants).
 
-Coherence-review fix: this logic used to be hand-duplicated, nearly verbatim, inside both
+This logic used to be hand-duplicated, nearly verbatim, inside both
 src/verify.py and release/src/verify.py — ~150 lines that could silently drift apart if a core
 fix landed in one tree and was never re-ported to the other (this exact near-miss already
 happened once this project: M-8, the offline-default fix). Factored into this small, generic

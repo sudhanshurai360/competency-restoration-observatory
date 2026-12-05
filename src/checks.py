@@ -216,7 +216,7 @@ def main():
     check(abs((_org("2022-01", "waitlist_stock") or 0) - 93) < 1, f"OR 2022-01 stock=93 collision-fix (got {_org('2022-01','waitlist_stock')})")
     check(abs((_org("2025-11", "beds_licensed") or 0) - 738) < 1, f"OR 2025-11 beds_licensed=738 (got {_org('2025-11','beds_licensed')})")
     check(abs((_org("2026-03", "contempt_fines_accrued_musd") or 0) - 3.19) < 0.01, f"OR 2026-03 contempt=$3.19M (got {_org('2026-03','contempt_fines_accrued_musd')})")
-    # Coherence-review port (ported from src/checks.py, same fix): these 11 anchors previously
+    # These 11 anchors previously
     # lived ONLY in or_osh.py's own __main__, duplicating the same source-verification work
     # checks.py already does for the 5 anchors above, with no single gated source of truth.
     check(abs((_org("2025-08", "avg_wait_days") or 0) - 10.2) < 0.1, f"OR Aug-2025 avg_wait=10.2d (flow) (got {_org('2025-08','avg_wait_days')})")

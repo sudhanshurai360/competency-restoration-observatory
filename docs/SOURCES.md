@@ -1,10 +1,10 @@
 # Sources
 
-This first public release covers two states, **Washington** and **Oregon**, each operating under a
-**federal court order that requires admission for competency restoration within 7 days**. Each state's
+This deposit covers **Washington** and **Oregon** (the harmonized panel) plus a **Colorado** second-jurisdiction validation series, each under a
+**federal court order on competency-restoration admission timeliness**. Each state's
 series is rebuilt from that state's own public reports. **Per-file provenance** — exact filename, source
-URL where a stable one is known, and SHA-256 — is in `SOURCES.csv` at the archive root (95 Washington +
-18 Oregon = 113 documents). The bundled source documents live under `data/raw/<state>/`; the terms of
+URL where a stable one is known, and SHA-256 — is in `SOURCES.csv` at the archive root (95 Washington + 18 Oregon + 9 Colorado =
+122 documents). The bundled source documents live under `data/raw/<state>/`; the terms of
 their redistribution are in `data/raw/NOTICE`.
 
 Direct PDF links to these reports are unstable and rot over time — Washington's own monthly reports moved
@@ -18,6 +18,7 @@ not on direct download URLs.
 |---|---|---|
 | Washington | *Trueblood v. DSHS*, No. 2:14-cv-01178 (W.D. Wash.) — federal settlement/injunction, 7-day admission standard | https://www.dshs.wa.gov/bha/court-monitor-reports |
 | Oregon | *Oregon Advocacy Center v. Mink* / *Bowman*, No. 3:02-cv-00339 (D. Or.) — federal injunction, 7-day admission standard | https://www.oregon.gov/oha/osh/pages/mink-bowman.aspx |
+| Colorado | *Center for Legal Advocacy v. Barnes*, No. 1:11-cv-02285-NYW (D. Colo.) — federal consent decree; Tier-1 (7-day) / Tier-2 (phased) deadlines, special-master reports | https://storage.courtlistener.com/recap/gov.uscourts.cod.128117/ |
 
 ## Washington — *Trueblood v. DSHS* (No. 2:14-cv-01178, W.D. Wash.)
 Federal settlement/injunction with a 7-day admission standard for restoration and inpatient
@@ -37,7 +38,7 @@ the order. A sparser, decree-vs-decree comparison series.
 
 ---
 
-The two states share the same 7-day admission decree but still measure and publish somewhat different
+Washington and Oregon share the same 7-day admission decree but still measure and publish somewhat different
 things (a wait *time* vs. a waitlist *stock*; admission time vs. completion time; monthly vs. periodic
 cadence). Every measure in the harmonized panel carries an explicit basis flag so non-comparable measures
 are never silently mixed — see `docs/PIPELINE.md` and `src/harmonize.py`. For the exact file-by-file list,
