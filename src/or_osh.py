@@ -30,11 +30,10 @@ is also present as TEXT in Tables 1/3/4 + the narrative, so nothing is lost to O
 Files: data/raw/or/*.pdf (oregon.gov/oha/OSH/reports/). Decree threshold = 7 days.
 
 ============================ BUILD STATUS NOTE ============================
-Independent-audit fix (2026-07-27): this note used to hardcode exact row counts and date
-ranges for every metric ("99 rows, 9 metrics... 12 pts 2022-01..2025-11..."), and every single
-one had gone stale as more reports were added — this is the "comment cites a computed number
-nothing re-checks" failure mode this project has now hit repeatedly. DO NOT re-add specific
-counts/date-ranges/point-values here. For the CURRENT extraction coverage, run
+This note used to hardcode exact row counts and date ranges for every metric, and every single
+one had gone stale as more reports were added — the "comment cites a computed number nothing
+re-checks" failure mode. DO NOT re-add specific counts/date-ranges/point-values here. For the
+CURRENT extraction coverage, run
 `python or_osh.py` and read its own printed "SERIES COVERAGE" section, or query
 `or_osh.parquet` directly — that is the canonical, always-current source, never this docstring.
 
@@ -160,16 +159,14 @@ def parse_report(path: Path) -> list[dict]:
     # added after the newest reports switched wording; every metric used until then
     # (waitlist_stock, waitlist_stock_avg_days) is untouched by these five patterns.
     #
-    # It stopped being silent once the reframe manuscript began quoting Oregon's FLOW measure
-    # ("19.1 days in November 2025 and 16.5 days in February 2026"). 19.1 was in this tree's panel;
-    # 16.5 was not, because pattern (A3) -- the only one that matches the 2026.03.16 report's
-    # phrasing -- existed only on the dashboard side. The number was correct against the source PDF
-    # and wrong against this tree's own gated panel, i.e. exactly the un-gated-numeral failure mode
-    # the whole placeholder apparatus exists to prevent.
+    # The gap showed up on the FLOW measure: a recent report's wait-time figure was present in the
+    # source PDF but absent from the gated panel, because the pattern that matches that report's
+    # phrasing (A3) was not yet in the extractor. The number was correct against the source PDF and
+    # wrong against the gated panel -- exactly the un-gated-numeral failure mode the whole
+    # placeholder apparatus exists to prevent.
     #
-    # Ported verbatim, including the original provenance comments, minus only the `pos=` /
-    # `cite_table=` arguments: page/table citation is a dashboard-only schema (pdf_page, table_ref
-    # columns) that this tree's parquet does not carry. No other change.
+    # These patterns carry only the metric capture, not any `pos=` / `cite_table=` page/table
+    # citation arguments, because this panel's schema does not carry pdf_page/table_ref columns.
     # ==============================================================================================
 
     # (A3) "...waited an average of X days as of the end of <Month>": the newest report (2026.03.16)

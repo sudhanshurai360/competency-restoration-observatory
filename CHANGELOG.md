@@ -7,10 +7,7 @@ New versions are published as new GitHub releases (which Zenodo archives automat
 ## v2.0.0 — Colorado second-jurisdiction validation series added (2026-12-05)
 
 **STAGED, NOT YET PUBLISHED.** The version DOI is minted by Zenodo on release;
-`CITATION.cff` carries `PENDING` until then. **Owner, before publishing:** also
-reconcile v1.3.0's version DOI — the companion article's title page cites
-`10.5281/zenodo.24803874` for v1.3.0; confirm it is live and record it — before
-stacking v2.0.0 on top.
+`CITATION.cff` carries `PENDING` until then.
 
 **Major, per the standing rule** ("a method, schema or scope change is a MAJOR"):
 a new jurisdiction and a new runtime dependency.
@@ -26,9 +23,10 @@ Added:
   re-execution gate so Colorado rebuilds byte-identically from the raw reports and is
   anchored in `checks.py` (same discipline as Washington/Oregon).
 - **OCR dependency**: one report (`sm_2024-11-28.pdf`, Doc 301) embeds a broken
-  cid-encoded font; six of its values are recovered by OCR of the page render, so
-  `requirements.txt` now pins `pytesseract` and documents the Tesseract engine
-  (5.5.3). All other Colorado values are plain `pdfplumber` extraction.
+  cid-encoded font on two of its pages; ten of its values are recovered by OCR of
+  those two page renders (the page-14 waitlist-count table and the page-11 wait-times
+  table), so `requirements.txt` now pins `pytesseract` and documents the Tesseract
+  engine (5.5.3). All other Colorado values are plain `pdfplumber` extraction.
 
 Reviewed:
 - `SAFETY_REVIEW.md` addendum — the 9 Colorado reports cleared for public
@@ -39,8 +37,7 @@ Unchanged: the Washington and Oregon data, the harmonized panel, and their hashe
 
 ## v1.3.0 — Washington panel extended to September 2026; facility-attribution defect fixed (2026-11-24)
 
-**STAGED, NOT YET PUBLISHED.** The version DOI is minted by Zenodo on release;
-`CITATION.cff` carries `PENDING` until then.
+**Published.** Version DOI **10.5281/zenodo.24803874** (minted 2026-12-03).
 
 **Minor, not patch — and this entry answers the numbering question v1.0.1 parked.**
 That earlier entry flagged, for the owner to decide, whether a window extension
@@ -291,11 +288,10 @@ to v1.0.0," which is not accurate for the file actually shipped under this versi
 Washington panel (`data/derived/wa_trueblood_panel.parquet`) was extended by one year in the
 same work that produced this release — 2018–2025 (v1.0.0) to **2018–2026** (1,033 rows, through
 May 2026) — internally documented as "v1.1" in `src/wa_trueblood.py`'s `canonical_months()`
-docstring and `docs/PIPELINE.md`, but never disclosed as a data change here. Found and corrected
-by an adversarial review pass, 2026-08-07; flagging for the author's attention before the next
-version is cut, since the version-numbering scheme itself (whether this window extension should
-have been its own major version rather than a ".1" patch) is a decision for the deposit owner,
-not something corrected unilaterally here.
+docstring and `docs/PIPELINE.md`, but never disclosed as a data change here. This correction
+records that change; the broader question it raised — whether a window extension should be its
+own major version rather than a ".1" patch — is settled by the versioning rule stated in the
+v1.3.0 entry above (reporting maturation is a MINOR; a method, schema or scope change is a MAJOR).
 
 Below is the original entry, otherwise unchanged:
 

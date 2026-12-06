@@ -9,14 +9,13 @@ Two responsibilities:
 
 Steps 1-3 (raw provenance, re-execution, harmonized-panel invariants) are shared, generic gate
 logic factored into `_gate_core.py` — see that module's docstring for why it's a small duplicated
-file (ported from src/verify.py) rather than a cross-tree import: this bundle must stay
-self-contained and deposit-able, with no dependency on the dev tree's directory layout. Everything
-below is what's genuinely specific to THIS (public, WA+OR-only) tree: `_builders()` and the
-correctness-anchor step. The dev tree additionally runs a CO-only invariant and 4 more gate steps
-(WA outlier reconcile, its_analysis/phase4_analysis re-execution, dashboard reproduction) that have
-no counterpart here. This gate ships no dashboard, `its_analysis.py`, or `phase4_analysis.py`; it
-does ship `wa_outliers.py` and the two WA series it builds, but does not run the outlier-reconcile
-step over them (that step belongs to the full dev gate).
+file rather than a cross-tree import: this bundle must stay self-contained and deposit-able, with
+no dependency on the dev tree's directory layout. Everything below is what's genuinely specific to
+this deposit tree: `_builders()` and the correctness-anchor step. The full dev gate additionally
+runs analysis re-execution and dashboard-reproduction steps that have no counterpart here. This
+gate ships no dashboard and runs no analysis scripts; it does ship `wa_outliers.py` and the two WA
+series it builds, but does not run the outlier-reconcile step over them (that step belongs to the
+full dev gate).
 
 Usage:
   python verify.py            -> verify against results/canonical.json (fails on drift)

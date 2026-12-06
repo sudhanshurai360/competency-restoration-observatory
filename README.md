@@ -5,9 +5,10 @@
 **Cite this dataset** (concept DOI, always the latest version): [10.5281/zenodo.21436450](https://doi.org/10.5281/zenodo.21436450). Each release also carries its own immutable version DOI for exact citation; the per-version DOIs are listed in `CHANGELOG.md`. Cite the concept DOI above to resolve to the latest version. Full citation in `CITATION.cff`; per-version changes in `CHANGELOG.md`.
 
 > **This repository is a DATA AND METHODS resource.** It provides a harmonized, source-linked dataset of
-> competency-restoration timeliness and waitlist measures for two U.S. states — **Washington** and
-> **Oregon** — each operating under a **federal court order that requires admission for competency
-> restoration within 7 days**, together with the code that builds and verifies it from public documents.
+> competency-restoration timeliness and waitlist measures for **Washington** and **Oregon** (a harmonized
+> two-state panel), plus a standalone **Colorado** second-jurisdiction validation series — each operating
+> under a **federal court order that requires admission for competency restoration within 7 days**,
+> together with the code that builds and verifies it from public documents.
 > **It is not a research paper and does not report study findings.** Analyses based on this dataset are
 > reported separately in peer-reviewed venues; please cite those works for any results.
 
@@ -32,8 +33,9 @@ them into one harmonized, reproducible panel.**
 - **`data/derived/co_special_master.parquet` — the Colorado second-jurisdiction series** (v2.0.0): Tier-1/Tier-2
   inpatient-restoration wait days and waitlist counts from the *Center for Legal Advocacy v. Barnes* special-master
   reports (`data/raw/co/`). A standalone validation series, re-executed and anchored by the gate like the panel but
-  not merged into `panel_cross_state.parquet`. One report has a broken (cid-encoded) font, so six values are
-  OCR-recovered — `requirements.txt` pins `pytesseract` and names the Tesseract version used.
+  not merged into `panel_cross_state.parquet`. One report has a broken (cid-encoded) font on two pages, so ten
+  values are OCR-recovered from those two page renders — `requirements.txt` pins `pytesseract` and names the
+  Tesseract version used.
 - **`src/` — the extraction and harmonization pipeline** (per-state extractors + `harmonize.py`).
 - **`src/verify.py` — a re-execution gate** that rebuilds the panel from the raw source documents and asserts the
   output is content-identical to the committed version, plus value-anchor checks against the source PDFs.

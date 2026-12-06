@@ -4,10 +4,9 @@ Ground-truth anchors read by eye from the raw 2024-06 report, Table 2
 (WSH jail-based evaluations), row May-23:  Court Orders Completed = 491,
 avg days-to-completion = 12.7, median = 13.0, first compliance % = 85.
 
-Independent-audit fix (2026-07-27, ported from src/checks.py): removed a false generalization
-that used to follow ("restoration values are an order of magnitude faster, median ~5-7 days,
-~80-97%") — true only for the post-2024 era, contradicted by this file's own pre-break
-RESTO_ANCHORS below.
+(An earlier generalization here — "restoration values are an order of magnitude faster, median
+~5-7 days, ~80-97%" — was removed as true only for the post-2024 era and contradicted by this
+file's own pre-break RESTO_ANCHORS below.)
 """
 import sys
 import pandas as pd
@@ -84,7 +83,7 @@ def main():
     if len(ev) == 1:
         r = ev.iloc[0]
         check(abs((r.orders_completed or 0) - 491) <= 1, f"WSH jail-eval 2023-05 completed≈491 (got {r.orders_completed})")
-        # Independent-audit fix (ported): avg=12.7 was in the module docstring but never checked.
+        # avg=12.7 is named in the module docstring, so anchor it here too (don't just assert it).
         check(abs((r.avg_days_to_completion or 0) - 12.7) <= 0.5, f"WSH jail-eval 2023-05 avg≈12.7 (got {r.avg_days_to_completion})")
         check(abs((r.median_days_to_completion or 0) - 13) <= 1, f"WSH jail-eval 2023-05 median≈13 (got {r.median_days_to_completion})")
         check(abs((r.pct_within_deadline or 0) - 85) <= 3, f"WSH jail-eval 2023-05 pct≈85 (got {r.pct_within_deadline})")
@@ -92,14 +91,14 @@ def main():
         check(False, f"exactly one WSH jail-eval 2023-05 row (got {len(ev)})")
 
     # Additional hand-read anchors: TOTAL inpatient RESTORATION, read by eye from the
-    # 2025-06 report Table 11 (WSH+ESH+BHTCs totals) and cross-checked 2026-07-11.
+    # 2025-06 report Table 11 (WSH+ESH+BHTCs totals).
     # (completed, avg-days, median-days, %-within-7-from-signature)
     print("--- value anchors (TOTAL inpatient restoration, from 2025-06 report Table 11) ---")
-    # v1.1 (2026-07-26): three anchors added for the extended window, read BY EYE off
+    # v1.1: three anchors added for the extended window, read BY EYE off
     # Trueblood-Report-2026-06.pdf, Table 11, page 37 — not derived from the panel, which would
     # make the check circular. That page also re-prints May-25 as "177 ... 4.9 5.0 93 %",
     # independently reconfirming the pre-existing 2025-05 anchor from a different report vintage.
-    # v1.1 (2026-07-26) PRE-BREAK anchors. Every anchor above is 2024-10 or later, i.e. all six sat
+    # v1.1 PRE-BREAK anchors. Every anchor above is 2024-10 or later, i.e. all six sat
     # on the POST-break side: the 74 pre-break months carrying the entire counterfactual — the
     # ~11% pre-compliance level and the pre-trend the effect size is measured against — had no
     # hand-read value at all, and they are parsed by the OLDER table layout, the code path most
@@ -141,7 +140,7 @@ def main():
         check(abs((r.median_days_to_completion or 0) - med) <= 0.05, f"TOTAL restoration {per} median≈{med} (got {r.median_days_to_completion})")
         check(abs((r.pct_within_deadline or 0) - pct) <= 0.5, f"TOTAL restoration {per} pct≈{pct} (got {r.pct_within_deadline})")
 
-    # F9/F10 mechanism anchors (2026-08-09, ported from src/checks.py): the manuscript's
+    # F9/F10 mechanism anchors: the manuscript's
     # "The enforcement context" section names two new 29-bed WSH restoration wards (F9/F10,
     # opened May 2023) as a documented, dated capacity increment, using facility-level WSH
     # restoration wait times for Apr-2023 through Apr-2024. Read BY EYE from the MATURE-data
@@ -236,7 +235,7 @@ def main():
     # (Doc 301) -- the one CO report whose broken cid-encoded font forces OCR recovery, so this
     # anchor doubles as a tripwire on the OCR path specifically (the full series is already gated
     # by verify.py's rebuild-from-raw hash).
-    print("--- CO value anchors (sm_2024-11-28 Doc 301, p.14, read by eye) ---")
+    print("--- CO value anchors (hand-read: Doc 301 OCR pages 14 & 11, plus wait-days from other reports) ---")
     cop = pd.read_parquet(C.DERIVED / "co_special_master.parquet")
     def _cog(period, tier, metric="tier_waitlist_count"):
         s = cop[(cop.period == period) & (cop.tier == tier) & (cop.metric == metric)]["value"]

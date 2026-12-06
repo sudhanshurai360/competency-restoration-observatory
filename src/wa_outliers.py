@@ -10,12 +10,11 @@ value anchors. The extractor VALIDATES rather than trusts: an implausible or inc
 is recorded in a rejection list, not silently dropped — see `_num()` and the `rejected` lists
 below.
 
-Both tables scan `data/raw/wa/` directly. FIXED (2026-11-22, strengthening pass): this used to
-be a silent trap — these two tables were NOT protected by any freeze, so a stray extra PDF in
-`data/raw/wa/` would change their row counts and hashes without any gate catching it, even
-though `phase4_analysis.py` reads both tables for mechanism/robustness numbers the paper
-quotes. This was found and fixed the same day it almost bit: `data/raw/wa/` was extended from
-91 to 95 files to pull in newer Trueblood reports for a DIFFERENT purpose (extending the main
+Both tables scan `data/raw/wa/` directly. This used to be a silent trap — these two tables were
+NOT protected by any freeze, so a stray extra PDF in `data/raw/wa/` would change their row counts
+and hashes without any gate catching it, even though downstream analysis reads both tables for
+mechanism/robustness numbers the paper quotes. The risk was concrete: `data/raw/wa/` was extended
+from 91 to 95 files to pull in newer Trueblood reports for a DIFFERENT purpose (extending the main
 WA panel), and nothing below would have stopped these two tables from silently drifting the
 next time someone ran `build()` for an unrelated reason.
 
@@ -280,7 +279,7 @@ def _find_table(pdf, heading_re, row_is_valid) -> list[list[str]] | None:
 # glyph ("T y p e", "In -Ja il E v a lu a tio n s"), which breaks both extract_text()'s
 # heading match at the default tolerance and extract_tables()'s grid detection (there
 # is no ruled grid in this vintage; layout is achieved by column position alone).
-# Confirmed empirically (2026-08-24): pdfplumber's own extract_words(x_tolerance=5)
+# Confirmed empirically: pdfplumber's own extract_words(x_tolerance=5)
 # correctly re-merges the glyph run into real words/numbers for this font, e.g.
 # 'In-Jail','Evaluations','5','21','37' instead of one letter per token at the default
 # tolerance. wa_trueblood.py's `_page_lines` uses the same extract_words() primitive
@@ -509,7 +508,7 @@ def _find_reason_table_by_words(pdf) -> list[list[str]] | None:
             continue
         for j in range(i, min(i + 1 + _PAGE_LOOKAHEAD, len(pages))):
             pg = pages[j]
-            # ROTATED-VINTAGE PATH (2026-08-27). Checked BEFORE the upright reconstruction, not
+            # ROTATED-VINTAGE PATH. Checked BEFORE the upright reconstruction, not
             # as a fallback after it: on a rotated page the upright path does not fail loudly, it
             # SUCCEEDS with a nearly-empty table (19 label rows, almost every cell 0), which
             # passes the >=5 row test below and looks like a real month with no coded delays.

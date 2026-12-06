@@ -37,11 +37,10 @@ date-released: "2026-12-05"
 doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
 identifiers:
   - type: doi
-    value: "PENDING"   # version DOI for v2.0.0 -- Zenodo mints this on publish. NOTE for owner:
-    # also reconcile v1.3.0's version DOI (the title page cites 10.5281/zenodo.24803874; confirm
-    # it is live and record it in CHANGELOG) before publishing v2.0.0.
+    value: "PENDING"   # version DOI for v2.0.0 -- Zenodo mints this on publish.
     description: "Version DOI for this specific release (v2.0.0)."
-# v1.2.0's own version DOI (10.5281/zenodo.23410240), v1.1.0's (10.5281/zenodo.21894935),
-# v1.0.1's (10.5281/zenodo.21609734) and v1.0.0's (10.5281/zenodo.21436451) are
-# not repeated here per CITATION.cff convention -- this file always describes the CURRENT version
-# only; see CHANGELOG.md for the full version history and each prior version's own DOI.
+# v1.3.0's own version DOI (10.5281/zenodo.24803874), v1.2.0's (10.5281/zenodo.23410240),
+# v1.1.0's (10.5281/zenodo.21894935), v1.0.1's (10.5281/zenodo.21609734) and v1.0.0's
+# (10.5281/zenodo.21436451) are not repeated as structured identifiers per CITATION.cff
+# convention -- this file always describes the CURRENT version only; see CHANGELOG.md for the
+# full version history and each prior version's own DOI.

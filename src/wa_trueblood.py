@@ -206,9 +206,9 @@ def _classify(title: str):
             # WA convention: the UNQUALIFIED inpatient table is the evaluation one (restoration
             # always says 'Restoration'). "inpatient services" (without "competency") is the
             # old-format TOTALS title, which drops the word: "...(Totals) - Inpatient Services"
-            # (Trueblood-Report-2018-11.pdf p.12 et al). Ported from the dashboard copy
-            # 2026-11-25 alongside _broken_font_fallback: without it those recovered TOTALS
-            # tables classify as stage="?". Only reached once "restoration"/"evaluation" are
+            # (Trueblood-Report-2018-11.pdf p.12 et al). Works alongside _broken_font_fallback:
+            # without it those recovered TOTALS tables classify as stage="?". Only reached once
+            # "restoration"/"evaluation" are
             # both confirmed absent from the title, so modern titles never hit this branch.
             stage = "evaluation"
     setting = ("outpatient" if has("outpatient") or has("ocrp")
@@ -286,7 +286,7 @@ def _reject_constant_mean(rows, name):
 def _parse_grid(data, fac, stage, setting, name, sha, url):
     """Parse one month-grid table; anchor columns on the compliance-% cell.
 
-    ADDITIVE (2026-07-11), leaves all prior columns byte-identical:
+    ADDITIVE — leaves all prior columns byte-identical:
       - orders_signed        = Court Orders Signed (DEMAND) = first numeric after the month
       - pct_within_alt2/alt3 = the 2nd/3rd compliance-% columns the table carries.
         For the restoration totals (Table 11) the three are, in order:
@@ -381,10 +381,10 @@ def _x7_rows(pg):
     (_census_reason) sees EXACTLY what the recovery path sees. Two separate
     reconstructions would drift, and a census that disagrees with the parser about what is
     on a page is worse than no census: it would licence exactly the "the check said it was
-    fine" reasoning that let a three-filename allowlist go unexamined. The allowlist gated a working path for a period before it was examined. The paper panel's own exposure is longer and has a different cause -- this extractor
-    was created 2026-08-24 (7675558) and had no recovery path at all until 60a71f7, so roughly
-    three months of builds dropped these pages for want of the code, not for want of a gate.
-    An earlier draft of this comment said "eleven months", which no reading supports.
+    fine" reasoning that let a three-filename allowlist go unexamined. The allowlist gated a
+    working path for a period before it was examined. This extractor originally had no recovery
+    path at all for these broken-font pages, so for a period builds dropped them for want of the
+    code, not for want of a gate.
 
     Returns [(y, [token, ...]), ...] sorted top-to-bottom."""
     words = pg.extract_words(x_tolerance=7)
@@ -1001,10 +1001,10 @@ def parse_report(path: Path, page_sink: dict | None = None) -> list[dict]:
             # combined "Western State Hospital and Residential Treatment Facilities"
             # restoration pages names both facilities, and _classify()'s elif chain resolves
             # "western" before "residential" regardless of which grid is actually being read.
-            # Net effect in every panel built before 2026-11-24: WSH/restoration/inpatient for
+            # Net effect in every panel built before the fix: WSH/restoration/inpatient for
             # 2018-09/10/11 carried the RTF grid's values in all seven extracted fields, and
-            # RTF's own rows for 2018-08..11 were never written at all. (Diagnosed and fixed in
-            # this project's dashboard tree on 2026-08-31; this is the port that was missed.)
+            # RTF's own rows for 2018-08..11 were never written at all. (Diagnosed and fixed
+            # together with the broken-font recovery path above.)
             #
             # Within the region, search LINE BY LINE for the title and take the LAST match,
             # not the first: a page can carry a generic section-intro line ("...refer to
@@ -1344,9 +1344,8 @@ if __name__ == "__main__":
     print(f"Building WA {'CURRENT (living)' if current else 'CANONICAL (frozen)'} panel "
           f"from up to {len(months)} monthly reports -> {out.name}...")
     # The CANONICAL (frozen) panel rebuilds OFFLINE by default, exactly as the verify gate does.
-    # Ported from src/wa_trueblood.py (M-8): this file previously defaulted to offline=False, so
-    # the documented manual rebuild in THIS tree could fetch a report the gate never sees — the
-    # dev-tree fix (2026-07-27) was never ported here. `--current` legitimately needs the network.
+    # (A previous default of offline=False meant the documented manual rebuild could fetch a report
+    # the gate never sees.) `--current` legitimately needs the network.
     df = build_panel(months, offline=not current)
     if df.empty:
         print("NO ROWS — parser needs adjustment"); sys.exit(1)

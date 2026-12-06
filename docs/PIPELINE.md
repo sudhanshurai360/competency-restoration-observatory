@@ -8,7 +8,7 @@
   data/raw/<state>/*.pdf            immutable source (WA Trueblood monitor PDFs, etc.)
         │
         ▼   per-state extractors (one adapter per state — each parses its OWN format)
-  wa_trueblood.py · or_osh.py
+  wa_trueblood.py · or_osh.py · co_special_master.py
         │
         ▼   each writes a panel
   data/derived/*.parquet
@@ -20,7 +20,7 @@
   results/canonical.json   (committed manifest everything is checked against)
 ```
 
-Design in one line: **a common standard + shared plumbing + one adapter per state.** WA is the dense, load-bearing pillar (105 distinct monthly periods, 2018-01 … 2026-05 on the frozen panel); OR is a sparser decree-vs-decree comparison series. Adding a state = write one adapter that emits the common schema — the core never changes.
+Design in one line: **a common standard + shared plumbing + one adapter per state.** WA is the dense, load-bearing pillar (105 distinct monthly periods, 2018-01 … 2026-09 on the frozen panel); OR is a sparser decree-vs-decree comparison series; CO (v2.0.0) is a standalone second-jurisdiction validation series, re-executed and anchored like the panel but not harmonized into it. Adding a state = write one adapter that emits the common schema — the core never changes.
 
 ## Files (`src/`)
 
@@ -30,8 +30,9 @@ Design in one line: **a common standard + shared plumbing + one adapter per stat
 | `wa_trueblood.py` | **The main WA extractor.** Download → parse "Class Member Status" tables → anchor on the compliance-`%` column (columns drift, so we don't hardcode indices) → dedup 13-month rolling windows (latest report wins). |
 | `harmonize.py` | Unions states onto the common schema with disambiguators (`wait_basis`, `wait_stat`, `is_aggregate`, `deadline_days`, `has_decree`) so different measures can't be silently mixed. Reindexes to `COMMON` — so WA's extra columns do **not** leak into the cross-state panel. |
 | `verify.py` | Reproducibility gate: (1) raw SHA provenance (symmetric — fails on untracked files too), (2) rebuild-from-raw == committed, (3) schema invariants, (4) calls `checks.py`. |
-| `checks.py` | Hand-read ground-truth value anchors for **both states (WA + OR)** (independent of the parser — catches "runs fine but reads the wrong cell"). |
+| `checks.py` | Hand-read ground-truth value anchors for **all three jurisdictions (WA + OR + CO)** (independent of the parser — catches "runs fine but reads the wrong cell"). |
 | `or_osh.py` | The OR adapter — parses the Oregon *Mink/Bowman* neutral-expert and court-monitor reports (aid-and-assist admission waits under the federal 7-day decree). |
+| `co_special_master.py` | The CO adapter — parses the Colorado *Center for Legal Advocacy v. Barnes* special-master reports (Tier-1/Tier-2 inpatient-restoration wait days and waitlist counts). Uses `pdfplumber`, with a narrow `pytesseract` OCR fallback for the two cid-encoded-font pages of Doc 301. Standalone validation series, not harmonized into the cross-state panel. |
 | `wa_outliers.py` | WA mechanism-series extractor — builds `wa_outliers.parquet` (threshold-censored backlog count) and `wa_delay_reasons.parquet` (DSHS's own coded delay reasons) offline from the same WA court-monitor PDFs in `data/raw/wa/`. Aggregate-only; independently re-derivable. The release-scoped `verify.py` ships it but does not run its reconcile step (that belongs to the full dev gate). |
 | `_util.py` | The **only** genuinely-shared primitive: `sha12(path)` (provenance fingerprint). |
 

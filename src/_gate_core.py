@@ -3,8 +3,7 @@ HARMONIZED PANEL invariants).
 
 This logic used to be hand-duplicated, nearly verbatim, inside both
 src/verify.py and release/src/verify.py — ~150 lines that could silently drift apart if a core
-fix landed in one tree and was never re-ported to the other (this exact near-miss already
-happened once this project: M-8, the offline-default fix). Factored into this small, generic
+fix landed in one tree and was never re-ported to the other. Factored into this small, generic
 module so there is exactly one place to fix a bug in the gate's own logic.
 
 This file is DUPLICATED (not imported cross-tree) between src/ and release/src/, exactly like
@@ -13,28 +12,22 @@ on the dev tree's directory layout. Keep this specific file (_gate_core.py) byte
 it after any edit.
 
 _util.py and wa_trueblood.py are kept in sync in SUBSTANCE, not byte-for-byte -- their EXECUTABLE
-code must match, checked the same way, but their comments legitimately diverge where release
-correctly omits commentary about states it doesn't ship (CO/CA date-format notes have no reason to
-exist in a tree that ships neither state). Round-2 redesign-review finding: this docstring
-previously claimed "byte-identical" for all three files without that caveat -- literally false for
-the other two, caught by a reviewer's plain `diff`. Verify by diffing the CODE, not the whole file.
+code must match, checked the same way, but their comments legitimately diverge where one tree omits
+commentary about series the other does not carry. Verify by diffing the CODE, not the whole file.
 
 What stays OUT of this file, deliberately: the `_builders()` dict (which parquets exist — differs
-per tree), any gate steps beyond 1-3 (WA reconcile / its_analysis / phase4_analysis / dashboard
-are dev-tree only), and any state-specific invariant check (e.g. dev's CO C1 guard). Those are
-genuine per-tree differences, not accidental duplication, and belong in each tree's own verify.py.
+per tree), any analysis or dashboard steps that are not part of the raw-provenance / re-execution /
+panel-invariant core, and any state-specific invariant check. Those are genuine per-tree
+differences, not accidental duplication, and belong in each tree's own verify.py.
 
-Phase-2 hardening addition (2026-07-30): `payload_hash()` / `stamp_and_hash()` / `check_stamped_
-file()` below are a SEPARATE, generic concern from steps 1-3 above (they don't touch raw
-provenance, re-execution, or panel invariants) — a small shared primitive, same spirit as
-`dfhash()` already in this file, not a "gate step" in the sense the paragraph above excludes.
-They exist so `paper/its_analysis.py` and `paper/phase4_analysis.py` (dev-tree only; release ships
-neither) can embed the same kind of tamper-evident `_meta` provenance block `paper/canonical.py`
-already writes into `canonical.json`, without hand-rolling the hash recipe twice — once in each
-script. Unused by release/src/verify.py today (release ships no its_analysis.py/phase4_analysis.py
-to call them), but kept here rather than in src/ only so this file stays the single generic-
-primitives module its own docstring already claims it is, and so it stays byte-identical between
-the two trees as this docstring's own next paragraph requires.
+`payload_hash()` / `stamp_and_hash()` / `check_stamped_file()` below are a SEPARATE, generic
+concern from steps 1-3 above (they don't touch raw provenance, re-execution, or panel invariants)
+— a small shared primitive, same spirit as `dfhash()` already in this file, not a "gate step" in
+the sense the paragraph above excludes. They provide a generic tamper-evident `_meta` provenance
+block so an analysis script can embed the same kind of stamp the canonical manifest carries,
+without hand-rolling the hash recipe twice. Kept here rather than in src/ only so this file stays
+the single generic-primitives module its own docstring already claims it is, and byte-identical
+between the two trees as this docstring's own earlier paragraph requires.
 """
 from __future__ import annotations
 import hashlib
@@ -47,20 +40,17 @@ from pathlib import Path
 import pandas as pd
 
 # Single source of truth for the pinned environment: parse requirements.txt at import time
-# instead of hand-duplicating package versions in this dict. The old hardcoded dict listed only
-# pandas/pyarrow/pdfplumber and never checked numpy/statsmodels/matplotlib (which
-# paper/its_analysis.py and paper/phase4_analysis.py need for gate steps 7-8 -- renumbered from
-# 5-6 when Phase-2 hardening, 2026-07-30, inserted two new steps 5-6 ahead of them, the fast
-# its_results.json/phase4_results.json self-consistency --check pair), nor the running
-# Python interpreter version -- both this dict and requirements.txt's trailing `# Python x.y.z`
-# comment could silently drift apart since nothing tied them together.
+# instead of hand-duplicating package versions in this dict. A hardcoded dict is easy to leave
+# stale -- it can list only some packages, miss the analysis-side ones (numpy/statsmodels/
+# matplotlib), and never check the running Python version, with nothing tying it to
+# requirements.txt's trailing `# Python x.y.z` comment, so the two silently drift apart.
 #
-# Candidate order matters: the dev tree's paper/supplement/requirements.txt lists BOTH the
+# Candidate order matters: a tree that also ships an analysis supplement lists BOTH the
 # data-side pins (pandas/pyarrow/pdfplumber) and the analysis-side pins (numpy/statsmodels/
-# matplotlib) in one file; release/ ships no paper/supplement/ at all (it runs no analysis), so
-# it falls through to its own tree-local requirements.txt, which lists only the data-side pins it
-# actually needs. Same code, byte-identical between src/ and release/src/, different result per
-# tree because the files present on disk differ -- see this file's own module docstring.
+# matplotlib) in one requirements file; a tree that runs no analysis falls through to its own
+# tree-local requirements.txt, which lists only the data-side pins it actually needs. Same code,
+# byte-identical between src/ and release/src/, different result per tree because the files
+# present on disk differ -- see this file's own module docstring.
 _FALLBACK_PINNED_ENV = {"pandas": "2.3.3", "pyarrow": "24.0.0", "pdfplumber": "0.11.10"}
 _FALLBACK_PINNED_PYTHON = "3.13.5"
 
@@ -185,10 +175,10 @@ def verify_provenance_and_reexecution(man: dict, raw_root: Path, derived_root: P
             h = dfhash(df)
             chk(h == man["derived_hash"][name],
                 f"{name}: rebuilt {len(df)} rows, hash {'==' if h == man['derived_hash'][name] else '!= (' + h + ' vs ' + man['derived_hash'][name] + ')'} committed")
-            # Independent-audit fix (2026-07-27): `man.get("derived_rows", {}).get(name, len(df))`
-            # defaulted to the CURRENT row count when the manifest was missing this key for a
-            # series — an assertion that cannot fail if the thing it's checking is absent. A
-            # manifest missing `derived_rows` for a builder should fail loudly, not silently pass.
+            # `man.get("derived_rows", {}).get(name, len(df))` would default to the CURRENT row
+            # count when the manifest is missing this key for a series — an assertion that cannot
+            # fail if the thing it's checking is absent. A manifest missing `derived_rows` for a
+            # builder should fail loudly, not silently pass.
             committed_rows = man.get("derived_rows", {}).get(name)
             chk(committed_rows is not None and len(df) == committed_rows,
                 f"{name}: row count {len(df)} == committed {committed_rows}"
@@ -199,7 +189,7 @@ def verify_provenance_and_reexecution(man: dict, raw_root: Path, derived_root: P
 
 def verify_panel_invariants(man: dict, derived_root: Path, harmonize_build, chk) -> pd.DataFrame:
     """Step 3: harmonized panel invariants + content hash. Returns the rebuilt panel so a caller
-    can layer additional, tree-specific invariant checks on top (e.g. dev's CO C1 guard)."""
+    can layer additional, tree-specific invariant checks on top."""
     print("\n=== 3. HARMONIZED PANEL invariants + content hash ===")
     panel_file = derived_root / "panel_cross_state.parquet"
     chk(panel_file.exists(), f"{panel_file.name} present on disk")
@@ -228,53 +218,52 @@ def verify_panel_invariants(man: dict, derived_root: Path, harmonize_build, chk)
     return panel
 
 
-# --- Provenance stamping for directly-written results files (Phase-2 hardening, 2026-07-30) ----
+# --- Provenance stamping for directly-written results files ------------------------------------
 #
-# paper/canonical.json (MERGED from per-stage fragments, validated against independent
-# re-derivations) already gets a tamper-evident `_meta` block from paper/canonical.py's own
-# main(). paper/its_results.json and paper/phase4_results.json are simpler: each is written
-# directly, once, by its own script's `out` dict -- no merge, no cross-check re-derivation, just a
-# dict that goes straight to disk. They had ZERO embedded provenance before this: their only
-# protection was src/verify.py's isolated-subprocess re-execution (steps 7-8), real but only as
-# good as someone remembering to run the full gate. The three functions below give them the same
-# kind of `_meta` block canonical.json has, shared here (not duplicated into both analysis
-# scripts) for the exact reason dfhash() above is shared rather than hand-copied per builder.
+# The canonical manifest (MERGED from per-stage fragments, validated against independent
+# re-derivations) already gets a tamper-evident `_meta` block when it is written. An analysis
+# results file is simpler: it is written directly, once, by its own script's `out` dict -- no
+# merge, no cross-check re-derivation, just a dict that goes straight to disk. Such a file has no
+# embedded provenance of its own; its only protection is the gate's isolated-subprocess
+# re-execution, real but only as good as someone remembering to run the full gate. The three
+# functions below give it the same kind of `_meta` block the manifest has, shared here (not
+# duplicated into each analysis script) for the exact reason dfhash() above is shared rather than
+# hand-copied per builder.
 
 def payload_hash(payload: dict, *, default=None) -> str:
-    """SHA-256 of a JSON payload, independent of dict insertion order -- the exact recipe
-    paper/canonical.py's own payload_hash() uses (json.dumps(..., sort_keys=True,
-    separators=(",", ":"))). Shared here so its_analysis.py's/phase4_analysis.py's own provenance
-    stamping (stamp_and_hash()/check_stamped_file() below) doesn't hand-roll a second copy of this
-    one-liner in each script -- the drifted-dfhash lesson (see this file's own module docstring
-    history) is exactly the risk of letting two "obviously the same" copies of a hash recipe exist
-    independently.
+    """SHA-256 of a JSON payload, independent of dict insertion order -- the exact recipe the
+    canonical manifest's own payload_hash() uses (json.dumps(..., sort_keys=True,
+    separators=(",", ":"))). Shared here so an analysis script's own provenance stamping
+    (stamp_and_hash()/check_stamped_file() below) doesn't hand-roll a second copy of this
+    one-liner -- letting two "obviously the same" copies of a hash recipe exist independently is
+    exactly the drift risk this module exists to remove.
 
-    `default` is passed straight through to json.dumps(): phase4_results.json's in-memory payload
-    can carry numpy scalars that plain json.dumps() can't serialize on its own (the same reason
-    phase4_analysis.py's final write already uses default=str) -- passing the SAME default here
-    means the hash is computed over the same serialized representation the file on disk actually
-    ships, not a stricter one that would raise where the real write does not."""
+    `default` is passed straight through to json.dumps(): an in-memory payload can carry numpy
+    scalars that plain json.dumps() can't serialize on its own (the same reason an analysis
+    script's final write may use default=str) -- passing the SAME default here means the hash is
+    computed over the same serialized representation the file on disk actually ships, not a
+    stricter one that would raise where the real write does not."""
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":"), default=default).encode()
     ).hexdigest()
 
 
 def stamp_and_hash(payload: dict, out_path: Path | None = None, *, default=None) -> dict:
-    """Wrap a directly-written results dict (its_results.json / phase4_results.json -- NOT merged
-    from fragments the way paper/canonical.json is) with the same _meta provenance shape
-    canonical.py's own main() writes: a version counter, the payload hash, and a UTC generation
+    """Wrap a directly-written results dict (an analysis results file -- NOT merged from fragments
+    the way the canonical manifest is) with the same _meta provenance shape the canonical
+    manifest's own writer produces: a version counter, the payload hash, and a UTC generation
     timestamp. Returns {"_meta": {...}, **payload}, ready for json.dumps().
 
     version bumps only when the payload's hash actually changed relative to whatever is currently
-    on disk at `out_path` (mirrors canonical.py's "bump only when the content changes" rule) -- if
-    `out_path` doesn't exist yet, or exists but isn't parseable/stamped, this starts a fresh
-    counter at 1 rather than failing the write over a version-counter nicety; the field exists for
-    human legibility across runs, not as something check_stamped_file() below depends on.
+    on disk at `out_path` (mirrors the canonical manifest's "bump only when the content changes"
+    rule) -- if `out_path` doesn't exist yet, or exists but isn't parseable/stamped, this starts a
+    fresh counter at 1 rather than failing the write over a version-counter nicety; the field
+    exists for human legibility across runs, not as something check_stamped_file() below depends on.
 
-    Unlike canonical.py's main(), this always rewrites the file (no "unchanged, skip the write"
-    short-circuit) -- these two scripts are always run standalone and always intended to
-    regenerate their own output wholesale from a fresh analysis, not merged incrementally from
-    independent per-stage fragments the way canonical.json's merge() is."""
+    Unlike the canonical manifest's writer, this always rewrites the file (no "unchanged, skip the
+    write" short-circuit) -- such an analysis script is always run standalone and always intended
+    to regenerate its own output wholesale from a fresh analysis, not merged incrementally from
+    independent per-stage fragments."""
     digest = payload_hash(payload, default=default)
     version = 1
     if out_path is not None and out_path.exists():
@@ -296,14 +285,14 @@ def check_stamped_file(path: Path) -> int:
     """Fast, standalone self-consistency check for a stamp_and_hash()-written file: recompute the
     payload hash (every top-level key except the file's own "_meta") and compare it against the
     _meta.hash the file itself stores. Prints an OK/TAMPERED-style line and returns a process exit
-    code (0 ok, 1 not) -- the same OK/TAMPERED contract paper/canonical.py --check already prints
-    for canonical.json.
+    code (0 ok, 1 not) -- the same OK/TAMPERED contract the canonical manifest's --check already
+    prints.
 
     This does NOT re-execute the script that produced `path` -- it only proves the file already on
-    disk has not been hand-edited since it was legitimately written. src/verify.py's isolated-
+    disk has not been hand-edited since it was legitimately written. verify.py's isolated-
     subprocess re-execution steps are the expensive, authoritative check underneath this one;
     treat a clean result here as "not hand-edited," never as "definitely correct" -- the same
-    caveat paper/canonical.py's own module docstring carries for its own standalone --check."""
+    caveat the canonical manifest's own --check carries."""
     if not path.exists():
         print(f"  \033[31mMISSING\033[0m — {path} does not exist")
         return 1

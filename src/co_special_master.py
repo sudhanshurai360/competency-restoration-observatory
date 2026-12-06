@@ -478,7 +478,7 @@ def parse_report(path: Path) -> list[dict]:
         data = [c for c in r["cells"] if not _isna(c)]
         wp = r.get("word_periods")
         wir = r.get("word_is_range")
-        # is_multi_month_avg is DISCLOSURE ONLY here -- added 2026-09-11, see the word_is_range
+        # is_multi_month_avg is DISCLOSURE ONLY here -- see the word_is_range
         # capture above for why. It never affects which value ships (build()'s own selection logic
         # is untouched); it only tells a reader, per shipped row, whether that row's own reading
         # is a true single month or a multi-month rolling average dated to its end month.
@@ -554,18 +554,19 @@ def parse_report(path: Path) -> list[dict]:
     return rows
 
 def _ocr_recover_sm_2024_11_28(path: Path, sha: str) -> list[dict]:
-    """OCR-based recovery, ONLY for sm_2024-11-28.pdf's page-14 waitlist table.
-    This file's page 14 embeds a subsetted font with no usable ToUnicode CMap -- pdfplumber's
+    """OCR-based recovery for sm_2024-11-28.pdf's two cid-encoded-font pages: the page-14
+    waitlist-count table and the page-11 "Recent Wait Times" table.
+    Both pages embed a subsetted font with no usable ToUnicode CMap -- pdfplumber's
     text layer returns raw (cid:N) glyph codes for every character on the page (confirmed
-    directly: the page renders correctly as an image, it's vector text with a broken text
+    directly: the pages render correctly as images, it's vector text with a broken text
     layer, not a scan, which is why OCR on a high-resolution render works reliably here).
-    Cross-validated independently by the audit itself: the average of the 3 recovered months
+    Cross-validated independently: the average of the 3 recovered waitlist-count months
     (16.67/196.67) matches the "Aug-Oct24" 3-month-avg column printed VERBATIM in the NEXT
     report (sm_2025-02-28.pdf, p.14) -- these are genuine, internally-consistent values, not
     an OCR artifact.
 
-    Deliberately narrow, not a general OCR fallback: parses ONLY the one known table shape on
-    page 14 of this ONE file (gated on the exact filename below), so no other file in the
+    Deliberately narrow, not a general OCR fallback: parses ONLY the two known table shapes on
+    pages 14 and 11 of this ONE file (gated on the exact filename below), so no other file in the
     corpus -- even a future one with a similarly broken font -- can silently start routing
     through here with a different, unverified table shape. If the OCR text ever stops matching
     the expected "Tier N  N/A  <range>  <int>  <int>  <int>" shape (e.g. a re-download changes
@@ -575,7 +576,7 @@ def _ocr_recover_sm_2024_11_28(path: Path, sha: str) -> list[dict]:
     import pytesseract
     out = []
     with pdfplumber.open(path) as pdf:
-        page = pdf.pages[13]  # printed page 14 -- confirmed via the audit's own direct read
+        page = pdf.pages[13]  # printed page 14
         text = pytesseract.image_to_string(page.to_image(resolution=400).original, config="--psm 6")
     for tier in (1, 2):
         m = re.search(rf'Tier\s*{tier}\s+N/?A\s+[\d.]+\s+(\d+)\s+(\d+)\s+(\d+)', text, re.I)
@@ -620,7 +621,7 @@ def build() -> pd.DataFrame:
         if not rr and p.name == "sm_2024-11-28.pdf":
             rr = _ocr_recover_sm_2024_11_28(p, _util.sha12(p))
             if rr:
-                print(f"  [ocr-recovered] {p.name}: {len(rr)} Tier datapoints (page 14, cid-encoded font)")
+                print(f"  [ocr-recovered] {p.name}: {len(rr)} Tier datapoints (pages 11 & 14, cid-encoded font)")
                 rows += rr
                 continue
         if not rr:

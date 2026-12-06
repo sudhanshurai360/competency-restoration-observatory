@@ -34,8 +34,8 @@ def wa_report_urls(year: int, month: int):
     ym = f"{year:04d}-{month:02d}"
     return [f"{h}/{year}Trueblood/Trueblood-Report-{ym}.pdf" for h in WA_HOSTS]
 
-# Independent-audit fix (2026-07-27, ported from src/config.py): WA_FIRST and a HARMONIZED_SCHEMA
-# constant used to live here, both with zero real references anywhere in the codebase.
+# WA_FIRST and a HARMONIZED_SCHEMA constant used to live here, both with zero real references
+# anywhere in the codebase.
 # HARMONIZED_SCHEMA disagreed with the ACTUAL cross-state schema (harmonize.py's own COMMON list)
 # on both membership and names — vestigial from a pre-disambiguator design. Removed rather than
 # fixed in place — harmonize.py's COMMON list is the actual contract.
