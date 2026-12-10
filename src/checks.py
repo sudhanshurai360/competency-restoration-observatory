@@ -230,6 +230,17 @@ def main():
     check(abs((_org("2023-11", "pct_within_7day") or 0) - 93.5) < 0.2, f"OR Nov-2023 within7=93.5 recovered (got {_org('2023-11','pct_within_7day')})")
     check(abs((_org("2026-03", "census_civil") or 0) - 35) < 1, f"OR 2026-03 census_civil=35 (got {_org('2026-03','census_civil')})")
 
+    # v2.1.0 additions (2026-12-09): the release's own new content, hand-read directly from the
+    # two newly-added reports' raw pages (not re-derived from the parquet) -- see SOURCES.csv for
+    # the two files and CHANGELOG.md's v2.1.0 entry for the full reasoning, including why the
+    # end-of-month readings are a separate metric from the Table-1 stock series.
+    check(abs((_org("2026-06", "waitlist_stock_avg_days") or 0) - 7.6) < 0.1, f"OR 2026-06 stock=7.6d (got {_org('2026-06','waitlist_stock_avg_days')})")
+    check(abs((_org("2026-08", "waitlist_stock_avg_days") or 0) - 4.8) < 0.1, f"OR 2026-08 stock=4.8d (got {_org('2026-08','waitlist_stock_avg_days')})")
+    check(abs((_org("2026-05", "avg_wait_days") or 0) - 12.4) < 0.1, f"OR 2026-05 flow=12.4d (got {_org('2026-05','avg_wait_days')})")
+    check(abs((_org("2026-06", "contempt_fines_accrued_musd") or 0) - 4.4985) < 0.001, f"OR 2026-06 contempt=$4.4985M (got {_org('2026-06','contempt_fines_accrued_musd')})")
+    check(abs((_org("2026-08", "waitlist_eom_avg_days") or 0) - 2.3) < 0.1, f"OR 2026-08 end-of-month stock=2.3d (got {_org('2026-08','waitlist_eom_avg_days')})")
+    check(abs((_org("2026-08", "waitlist_eom_count") or 0) - 6) < 0.5, f"OR 2026-08 end-of-month count=6 (got {_org('2026-08','waitlist_eom_count')})")
+
     # --- CO: special-master Tier-1/Tier-2 anchors, hand-read from the raw report ---
     # These six waitlist counts were read by eye from the rendered page 14 of sm_2024-11-28.pdf
     # (Doc 301) -- the one CO report whose broken cid-encoded font forces OCR recovery, so this

@@ -4,6 +4,92 @@ This dataset is versioned on Zenodo. The **concept DOI** always resolves to the
 latest version; **each version** also gets its own immutable DOI for exact citation.
 New versions are published as new GitHub releases (which Zenodo archives automatically).
 
+## v2.1.0 — Oregon series extended through August 2026 (2026-12-09)
+
+**Minor, per the standing rule** (reporting maturation within the documented method is a MINOR;
+a method, schema, or scope change is a MAJOR). No row dropped, no existing column or file renamed;
+two new metric names added (additive, see below), not a breaking schema change.
+
+**What changed.** Two newer, publicly posted Oregon *Mink/Bowman* court-monitor reports (June 6
+and September 13, 2026) were found and added to `data/raw/or/` (now 20 Oregon documents, 124
+total). Re-running `src/or_osh.py` picked up the new data: `waitlist_stock_avg_days` extends from
+2026-03 (9.2 days) to 2026-06 (7.6) and 2026-08 (4.8); the flow measure `avg_wait_days` extends
+from 2026-02 (16.5 days) to 2026-05 (12.4). Both measures show continued improvement past the
+previous series end, which the September 2026 report's own narrative attributes to a new federal
+remedial order (effective June 1, 2026) limiting admission orders and extensions — a second round
+of court intervention, not a spontaneous recovery.
+
+**A same-date, two-metric discrepancy, resolved not hidden.** The June 2026 report states both a
+7.6-day "snapshot average" (stock, for June 1) and a 12.4-day figure for "individuals who were
+admitted the month prior... which is different from the snapshot average" (flow, for May). Both
+are genuine, source-distinguished measures, not a contradiction — confirmed directly against the
+report's own page image (page 8, plainly printed page number, no header/footer ambiguity).
+
+**Pre-mint review (6 independent agents) and what it found.** Before minting this version's DOI,
+six independent strict reviews were run against the commit that only added the raw PDFs and
+regenerated data (no code change). All agreed the core numbers were correct and the re-execution
+gate genuinely passed, but found real, fixable gaps — addressed here rather than deferred:
+
+- **Contempt fines had silently stopped updating.** The existing pattern only matched "fines have
+  accrued to approximately $X million"; neither new report uses that phrasing. Fixed for the June
+  report, which gives a genuine cumulative total in different words ("fines calculations total
+  $4,498,500 as of their 12th fines report") — added as a second pattern for the same metric,
+  `contempt_fines_accrued_musd` now extends to 2026-06 ($4.4985M). The September report instead
+  gives two *incremental* sub-period figures ($28,500 since the 6/13/26 return to compliance;
+  $213,000 accumulated before that) — these are deliberately **not** forced into the
+  cumulative-to-date metric, since doing so would misrepresent them; left as a disclosed,
+  documented gap in `src/or_osh.py`'s own comments for a future incremental-fines metric.
+- **A later same-month reading was being silently dropped.** The September report's own prose
+  gives a second, later-in-month stock-style reading (2.3 days / 6 people, "the last day in
+  August") distinct from Table 1's 1st-of-month snapshot (4.8 days / 12 people). Rather than let
+  this silently override the already-published 1st-of-month figure (which this very release's own
+  headline numbers above rest on), it is captured under two new, clearly separate metric names —
+  `waitlist_eom_avg_days` / `waitlist_eom_count` ("eom" = end of month) — so both readings exist in
+  the dataset, distinguishable, with neither overwriting the other.
+- **`SAFETY_REVIEW.md` had not been updated** for the two new PDFs — they had not actually gone
+  through this project's own three-tier PII/sealing review the way every prior addition has. Fixed:
+  a full `Addendum — v2.1.0` added (Tier 1 deterministic sweep: zero hits on every pattern in both
+  files; Tier 2 breadth: named individuals are public-role only; Tier 3 depth: the two passages
+  most likely to carry case-level detail -- a five-case "late admission" table identified only by
+  county, and an anonymized patient-meeting narrative -- read in full and found consistent with
+  this corpus's already-established de-identification standard). Both files cleared.
+- **`.zenodo.json` still said version 2.0.0`** with no mention of the Oregon extension (`CITATION.cff`
+  had been correctly bumped; this file had not). Fixed: version and description updated so the
+  public Zenodo metadata record won't be wrong.
+- This changelog entry itself had been appended after v1.0.0 instead of at the top — fixed (you're
+  reading it in the right place now).
+- Added hand-read value anchors to `checks.py` for every new headline number in this release (both
+  stock points, the flow point, the fines figure, and both end-of-month readings) — previously this
+  release's own new content was verified only by "the rebuild matches its own committed hash," not
+  independently anchored the way the rest of this project's numbers are.
+- A `url_confidence="confirmed"` tag on the two new `SOURCES.csv` rows was double-checked against
+  a documented pattern-break (the recorded source URL's filename differs from the locally-stored
+  filename): confirmed intentional -- these two files were fetched directly from the recorded URL
+  (hash-verified) and renamed locally to this project's own naming convention; noted in
+  `docs/SOURCES.md` so this isn't re-flagged.
+- `docs/PIPELINE.md`'s banner date and `data/manual/README.md` were checked: the pipeline banner is
+  bumped; the manual discharge-outflow CSV's own tracked table does not appear in either new
+  report (confirmed by direct search, not assumed), so it is correctly left at its prior `as_of`
+  date rather than force-updated with nothing to transcribe.
+
+**Re-execution gate**: `src/verify.py --commit` regenerated `results/canonical.json`;
+`src/verify.py` (full re-run, after all fixes above) passes 0 failures, including all OR/CO value
+anchors in `checks.py` (new and pre-existing) plus the two new raw-file SHA-256 entries in
+`SOURCES.csv`.
+
+**Not changed**: Colorado (`data/raw/co/` already had the most current publicly available
+special-master report; no report newer than May 28, 2026 could be found — the May 2026 report
+itself discloses that the parties entered dispute-resolution mediation in 2026, which may explain
+the absence of a routine newer quarterly filing). Washington (the October 2026 report on hand
+covers data only through September, already the panel's frozen end).
+
+**Row effect**: `or_osh.parquet` 177 -> 204 rows (3 new metric values: 1 fines, 2 end-of-month);
+`panel_cross_state.parquet` 1,145 -> 1,150 rows (OR 52 -> 57, WA 1,093 unchanged) -- the two new
+end-of-month and the extended fines metrics are not part of the harmonized cross-state panel
+schema, consistent with how the stock measure itself has never been (see `src/harmonize.py`'s
+`load_or()`; a pre-existing, unrelated scope limit noted during this release's review but not
+changed here).
+
 ## v2.0.0 — Colorado second-jurisdiction validation series added (2026-12-05)
 
 **Published.** Version DOI **10.5281/zenodo.24885506** (minted 2026-12-06).
@@ -328,37 +414,3 @@ Additional court-monitored / court-ordered states are maintained in development 
 will be added in **future versions** as each is independently validated and its
 source provenance confirmed. Adding a state publishes a new version under the same
 concept DOI — earlier versions remain permanently citable and unchanged.
-
-## v2.1.0 — Oregon series extended through August 2026 (2026-12-09)
-
-**Minor, per the standing rule** (reporting maturation within the documented method is a MINOR;
-a method, schema, or scope change is a MAJOR). No row dropped, no column or file renamed, no
-schema change.
-
-**What changed.** Two newer, publicly posted Oregon *Mink/Bowman* court-monitor reports (June 6
-and September 13, 2026) were found and added to `data/raw/or/` (now 20 Oregon documents, 124
-total). Re-running `src/or_osh.py` (no code change) picked up the new data automatically:
-`waitlist_stock_avg_days` extends from 2026-03 (9.2 days) to 2026-06 (7.6) and 2026-08 (4.8); the
-flow measure `avg_wait_days` extends from 2026-02 (16.5 days) to 2026-05 (12.4). Both measures
-show continued improvement past the previous series end, which the September 2026 report's own
-narrative attributes to a new federal remedial order (effective June 1, 2026) limiting admission
-orders and extensions — a second round of court intervention, not a spontaneous recovery.
-
-**A same-date, two-metric discrepancy, resolved not hidden.** The June 2026 report states both a
-7.6-day "snapshot average" (stock, for June 1) and a 12.4-day figure for "individuals who were
-admitted the month prior... which is different from the snapshot average" (flow, for May). Both
-are genuine, source-distinguished measures, not a contradiction — confirmed directly against the
-report's own page image (page 8, plainly printed page number, no header/footer ambiguity).
-
-**Re-execution gate**: `src/verify.py --commit` regenerated `results/canonical.json`;
-`src/verify.py` (full re-run) passes 0 failures, including all existing OR/CO value anchors in
-`checks.py` plus the two new raw-file SHA-256 entries now in `SOURCES.csv`.
-
-**Not changed**: Colorado (`data/raw/co/` already had the most current publicly available
-special-master report; no report newer than May 28, 2026 could be found — the May 2026 report
-itself discloses that the parties entered dispute-resolution mediation in 2026, which may explain
-the absence of a routine newer quarterly filing). Washington (the October 2026 report on hand
-covers data only through September, already the panel's frozen end).
-
-**Row effect**: `or_osh.parquet` 177 -> 201 rows; `panel_cross_state.parquet` 1,145 -> 1,150 rows
-(OR 52 -> 57, WA 1,093 unchanged).

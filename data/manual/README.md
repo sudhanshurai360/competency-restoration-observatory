@@ -13,6 +13,11 @@ proportionate technique for small, slowly-changing tables — NOT an ongoing par
 - **Verified 2026-07-11:** every column's parts sum to its Grand Total, and each Dischargeable sub-row sums to Dischargeable total. Read by eye from the rendered page.
 - **TO VALIDATE:** open the source PDF at page 14, Table 5, and compare each cell to this CSV.
 - **TO UPDATE** (when a newer court-monitor report drops): render the new report's Table 5, replace the values, bump `source_report` / `as_of`, re-check the sums. ~5 minutes, quarterly.
+- **Checked 2026-12-09** against the two newer reports added in v2.1.0 (June 6 and September 13,
+  2026): neither contains this table. Both reports' own "Table 5" is a different table that
+  quarter (AA-discharge legal-status / active FES cases) -- this cumulative discharge-by-reason
+  table does not appear in every report. Not a missed update; still `as_of: 2026-03`, genuinely
+  the most recent edition of this specific table available.
 
 *(Companion, not yet captured: the monthly per-report "Table 6. Legal Status of AA Discharges in [Month]" — e.g. Feb-2026 = 94 total: Restoration Limit 9 / Community 29 / Dischargeable 51 / Other 5. A monthly discharge series would require transcribing one Table 6 per report; deferred.)*
 

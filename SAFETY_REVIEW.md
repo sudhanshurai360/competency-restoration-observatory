@@ -1,8 +1,10 @@
 # Pre-publication safety review — source documents
 
 **Date:** 2026-07-12
-**Scope:** originally the 113 source PDFs for the two-state (Washington + Oregon) release; now 122 with the Colorado addition (v2.0.0, see the dated addendum below). The PDFs redistributed in `data/raw/` for this (Washington + Oregon)
-release — 95 Washington (*Trueblood*) + 18 Oregon (*Mink/Bowman*) documents (see `SOURCES.csv`).
+**Scope:** originally the 113 source PDFs for the two-state (Washington + Oregon) release; 122 with
+the Colorado addition (v2.0.0); now **124** with the two further Oregon reports added in v2.1.0 (see
+the dated addenda below for each). Current totals — 95 Washington (*Trueblood*) + 20 Oregon
+(*Mink/Bowman*) + 9 Colorado (*Center for Legal Advocacy v. Barnes*) documents (see `SOURCES.csv`).
 **Question:** is every bundled document safe to redistribute in a permanent public archive — i.e., an
 aggregate public court-monitor / neutral-expert / agency report, containing **no individual PII**, and **not
 itself sealed or restricted from distribution**?
@@ -143,3 +145,49 @@ three-tier review as the Washington and Oregon corpus.
 service-level tables (defendants waiting and average wait days, by tier and month). No class-member
 list, defendant roster, or patient narrative is embedded. The two zero-row docket files that match
 the report glob (the Consent Decree filing and a 2019 status letter) are **not** redistributed here.
+
+---
+
+## Addendum — v2.1.0, two newer Oregon court-monitor reports (2026-12-09)
+
+v2.1.0 adds two newer Oregon *Mink/Bowman* court-monitor reports to `data/raw/or/`
+(`2026.06.06-Oregon-Mink-Bowman-Court-Monitor-Report.pdf`, the Court Monitor's 4th Report;
+`2026.09.13-Oregon-Mink-Bowman-Court-Monitor-Report.pdf`, the 5th Report — both authored by
+Dr. Debra A. Pinals, the court-appointed monitor), taking the Oregon count from 18 to 20
+(corpus total 122 → 124). They were put through the same three-tier review as the rest of the
+corpus. Scope counts above (122, 18 Oregon) are historical to their own dated entries; the
+corpus now stands at 124 (95 Washington + 20 Oregon + 9 Colorado).
+
+**Result: both SAFE; cleared for permanent public redistribution.**
+
+- **Tier 1 — deterministic sweep (both).** Full-text extraction (`pdftotext -layout`), then a
+  pattern scan for SSN, date-of-birth phrasing, medical-record-number, sealing markers (`under
+  seal`, `not for distribution`, `sealed`), and email addresses. Zero hits on every pattern in
+  both files (32 pages / 64,828 extracted characters for the June report; 29 pages / 58,382 for
+  the September report). Both fully text-extractable — no scanned/image-only pages, so nothing
+  is hidden from inspection behind an unreadable layer.
+- **Tier 2 — breadth.** Named individuals are public-role only: Judge Adrienne Nelson; the
+  court monitor, Dr. Debra Pinals; and OHA/OSH officials and clinicians in their professional
+  capacity (Dr. Sejal Hathi, then-OHA Director; Dr. Christa Jones; Dr. Amit Bhavan; Mr. Jim
+  Diegel; Mr. Dave Baden; Dr. Andy Bustos; Samantha Byers). No defendant or patient is named in
+  either report.
+- **Tier 3 — depth, the two passages most likely to carry case-level detail.** Both reports
+  describe individual cases without naming anyone:
+  - A table of five "late admission" cases (September report) identifies each only by county
+    (Umatilla, Lane, Polk — public jurisdictions, not people) plus three dates (order signed,
+    received, admitted). No name, no case number, no age, no charge, no diagnosis — the same
+    de-identification standard already accepted elsewhere in this corpus (e.g., Washington's
+    numeric `WSH #nnnn` IDs): enough to track a specific docket event, nothing that identifies
+    the person.
+  - A first-person account of a meeting with three OSH patients (September report, "Meeting
+    with OSH Patients/Defendants") describes their housing instability, substance-use needs, and
+    length of hospitalization in general terms ("two had been at the hospital for over five
+    months," "described transient living") — no names, no exact ages, no case numbers, and (unlike
+    the original corpus's `Patient 1`/`Patient 2` labels) not even individually distinguished
+    beyond "two... the other... at least one." This is consistent with, and if anything more
+    anonymized than, the patient-narrative pattern the original Tier-3 review already found safe
+    in this same report series.
+
+**Structural safeguard.** Unchanged: both reports carry only the standard court-monitor
+narrative and aggregate tables; no class-member list, defendant roster, or appendix of
+individual records is embedded in either file.

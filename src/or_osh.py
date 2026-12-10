@@ -17,11 +17,21 @@ WHAT IS EXTRACTABLE (all PROSE/TABLE text — no chart-OCR needed):
     waitlist_stock_avg_days = avg days those people have currently been waiting
     census_aa / census_total= OSH census (A&A / all) bed occupancy
   Plus prose end-of-month waitlist_count (the original anchor metric; kept intact).
+  ENFORCEMENT: contempt_fines_accrued_musd = cumulative fines accrued to date, in $millions
+    (two source phrasings so far: "fines have accrued to approximately $X million", and
+    "fines calculations total $X,XXX,XXX as of their Nth fines report" -- NOT extracted:
+    a report-specific INCREMENTAL sub-period fines figure, see v2.1.0 note at its own pattern).
+  THIRD READING (v2.1.0): waitlist_eom_avg_days / waitlist_eom_count -- a stock-style reading
+    narrated for the LAST day of a month (distinct from Table 1's 1st-of-month convention and
+    from the FLOW measure), kept under its own metric names rather than overwriting either.
 
 FLOW vs STOCK is kept STRICTLY separate: avg_wait_days (flow, for the admitted cohort) is
 NOT the same as waitlist_stock_avg_days (snapshot wait of those still waiting). Likewise
 waitlist_count (prose, END-of-month, e.g. Aug-2025=34) differs from waitlist_stock (Table-1
-1st-of-month snapshot, e.g. 8/1/25=33) — both are honest, different timepoints.
+1st-of-month snapshot, e.g. 8/1/25=33) — both are honest, different timepoints. And
+waitlist_eom_avg_days/waitlist_eom_count (v2.1.0, last-day-of-month) are a THIRD, separate
+reading from either -- three distinct timepoints/constructs, three distinct metric names,
+never merged into one another.
 
 NOTE: PLD-*.pdf are compliance ACTION PLANS (benchmark target dates, no measured wait data)
 -> skipped. Long-trend "Figure" dashboards are chart IMAGES, but every number we use here
@@ -77,6 +87,15 @@ import _util
 MONTHS = ["january", "february", "march", "april", "may", "june", "july",
           "august", "september", "october", "november", "december"]
 MON = {m: i + 1 for i, m in enumerate(MONTHS)}
+# Spelled-out small counts, for narrative sentences that give a headcount as a word rather than a
+# digit (e.g. "There were only six people waiting..."). Deliberately bounded, not guessed past this
+# range -- if a future report spells out a larger count this way, it will be silently skipped
+# (not mis-parsed), consistent with this extractor's policy of never inventing a value it can't
+# literally match.
+WORDNUM = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
+           "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
+           "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
+           "nineteen": 19, "twenty": 20}
 
 def _period(month_year: str):
     m = re.match(r'(\w+)\s+(\d{4})', month_year.strip())
@@ -197,6 +216,30 @@ def parse_report(path: Path) -> list[dict]:
                 continue
             if per:
                 add(per, "avg_wait_days", m.group(1))
+
+        # (A3b) "...was X days on the last day in <Month>. There were only <N-spelled-out> people
+        # waiting for admission by the end of <Month>." -- new phrasing, September 2026 report.
+        # This is a genuine THIRD reading, distinct from both the flow measure (A3, admitted-cohort
+        # wait) and the Table-1 stock snapshot (which is always dated to the 1ST of a month): this
+        # one is a stock-style reading taken on the LAST day of the month. Deliberately given its
+        # OWN metric names (waitlist_eom_avg_days / waitlist_eom_count, "eom" = end of month)
+        # rather than overwriting waitlist_stock_avg_days/waitlist_stock for the same period --
+        # those two series have always meant "as of the 1st" throughout this corpus's history, and
+        # a public, already-cited figure (the August 2026 1st-of-month stock reading this release's
+        # own CHANGELOG entry reports) should not silently change meaning or value because a later
+        # report also happens to give a different, later-in-month reading. Both readings are kept,
+        # clearly distinguished, rather than one silently overriding the other.
+        m = re.search(r'was\s+([\d.]+)\s+days\s+on\s+the\s+last\s+day\s+in\s+(\w+)', flat, re.I)
+        if m:
+            per = _prior_period(m.group(2), report_month, report_year)
+            if per:
+                add(per, "waitlist_eom_avg_days", m.group(1))
+        m = re.search(r'(\w+)\s+people\s+waiting\s+for\s+admission\s+by\s+the\s+end\s+of\s+(\w+)', flat, re.I)
+        if m:
+            per = _prior_period(m.group(2), report_month, report_year)
+            count = WORDNUM.get(m.group(1).lower())
+            if per and count is not None:
+                add(per, "waitlist_eom_count", count)
 
     # (A4) "...on M/D/YY, the average time people are waiting was at X days".
     # This is the SAME flow metric as (A3), not the snapshot-average stock metric --
@@ -391,6 +434,23 @@ def parse_report(path: Path) -> list[dict]:
         asof = None
     for m in re.finditer(r'fines have accrued to approximately\s+\$?([\d.]+)\s*million', flat, re.I):
         add(asof, "contempt_fines_accrued_musd", float(m.group(1)))
+
+    # (D2) "fines calculations total $X,XXX,XXX as of their Nth fines report" -- the June 2026
+    # report's own phrasing, a genuine cumulative-to-date total (same semantics as D1 above, just
+    # worded differently and given in raw dollars rather than "approximately $X million"). Dated
+    # to the SAME report-level `asof` as D1, for consistency -- not to the fines sentence's own
+    # embedded "through 5/14/26" sub-date, which is a reporting-cutoff detail, not this report's
+    # own as-of period. Verified this phrasing appears in no other report in the corpus before
+    # adding it (checked all OR PDFs directly).
+    #
+    # NOTE, deliberately NOT extracted: the next report (September 2026) switches to TWO
+    # incremental dollar figures for narrower sub-periods ("$28,500 ... since 6/13/26" and
+    # "$213,000 ... accumulated prior to 6/13/26"), not a single cumulative total -- forcing
+    # either into this musd-accrued-to-date column would misrepresent it. See CHANGELOG.md
+    # v2.1.0 for the disclosed gap; a real fix needs a new incremental-fines metric, not a regex
+    # tweak to this one.
+    for m in re.finditer(r'fines calculations total\s+\$([\d,]+(?:\.\d+)?)\s+as of their\s+\w+\s+fines report', flat, re.I):
+        add(asof, "contempt_fines_accrued_musd", float(m.group(1).replace(',', '')) / 1_000_000)
 
     # ---------------- FLOW recovery (C3): "Of the N admissions in <Month YYYY>, X% (Y people) ... within the 7-day" ----------------
     for m in re.finditer(r'Of the\s+(\d+)\s+admissions in\s+(\w+\s+\d{4}),?\s+([\d.]+)%\s+\(\d+\s+people\)\s+were admitted within the 7[- ]day', flat, re.I):

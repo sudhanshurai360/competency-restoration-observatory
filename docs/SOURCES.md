@@ -10,6 +10,10 @@ their redistribution are in `data/raw/NOTICE`.
 Direct PDF links to these reports are unstable and rot over time — Washington's own monthly reports moved
 hosts partway through the series (`www.dshs.wa.gov` → `manuals.dshs.wa.gov`). Provenance is therefore
 anchored on a **stable landing / docket page per state plus a SHA-256 for every file** (in `SOURCES.csv`),
+`url_confidence="confirmed"` means the file was fetched directly from the recorded URL (byte-for-byte
+verified by its SHA-256) and then renamed locally to this project's `YYYY.MM.DD-...` convention — the two
+differ by design, not a provenance error (e.g. the v2.1.0 Oregon additions: the recorded URLs still carry
+the publisher's own "4th"/"5th Report" filenames).
 not on direct download URLs.
 
 ## Landing pages
