@@ -3,8 +3,8 @@
 This deposit covers **Washington** and **Oregon** (the harmonized panel) plus a **Colorado** second-jurisdiction validation series, each under a
 **federal court order on competency-restoration admission timeliness**. Each state's
 series is rebuilt from that state's own public reports. **Per-file provenance** — exact filename, source
-URL where a stable one is known, and SHA-256 — is in `SOURCES.csv` at the archive root (95 Washington + 18 Oregon + 9 Colorado =
-122 documents). The bundled source documents live under `data/raw/<state>/`; the terms of
+URL where a stable one is known, and SHA-256 — is in `SOURCES.csv` at the archive root (95 Washington + 20 Oregon + 9 Colorado =
+124 documents). The bundled source documents live under `data/raw/<state>/`; the terms of
 their redistribution are in `data/raw/NOTICE`.
 
 Direct PDF links to these reports are unstable and rot over time — Washington's own monthly reports moved

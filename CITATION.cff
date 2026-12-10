@@ -10,7 +10,8 @@ abstract: >-
   Version 2.0.0 adds Colorado as a second-jurisdiction validation series (Center for Legal
   Advocacy v. Barnes, No. 1:11-cv-02285, D. Colo.): Tier-1/Tier-2 special-master wait-time and
   waitlist measures, rebuilt and verified from the same kind of public court documents. It is a
-  standalone series, not merged into the Washington-Oregon harmonized panel.
+  standalone series, not merged into the Washington-Oregon harmonized panel. Version 2.1.0
+  extends the Oregon series with two newer public court-monitor reports (through August 2026).
   A data-and-methods resource; it does not report study findings.
 type: dataset
 authors:
@@ -32,15 +33,15 @@ keywords:
   - reproducibility
 url: "https://competencyrestoration.org"
 repository-code: "https://github.com/sudhanshurai360/competency-restoration-observatory"
-version: "2.0.0"
-date-released: "2026-12-05"
+version: "2.1.0"
+date-released: "2026-12-09"
 doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
 identifiers:
   - type: doi
-    value: "PENDING"   # version DOI for v2.0.0 -- Zenodo mints this on publish.
-    description: "Version DOI for this specific release (v2.0.0)."
-# v1.3.0's own version DOI (10.5281/zenodo.24803874), v1.2.0's (10.5281/zenodo.23410240),
-# v1.1.0's (10.5281/zenodo.21894935), v1.0.1's (10.5281/zenodo.21609734) and v1.0.0's
-# (10.5281/zenodo.21436451) are not repeated as structured identifiers per CITATION.cff
-# convention -- this file always describes the CURRENT version only; see CHANGELOG.md for the
-# full version history and each prior version's own DOI.
+    value: "PENDING"   # version DOI for v2.1.0 -- Zenodo mints this on publish.
+    description: "Version DOI for this specific release (v2.1.0)."
+# v2.0.0's own version DOI (10.5281/zenodo.24885506), v1.3.0's (10.5281/zenodo.24803874),
+# v1.2.0's (10.5281/zenodo.23410240), v1.1.0's (10.5281/zenodo.21894935), v1.0.1's
+# (10.5281/zenodo.21609734) and v1.0.0's (10.5281/zenodo.21436451) are not repeated as
+# structured identifiers per CITATION.cff convention -- this file always describes the CURRENT
+# version only; see CHANGELOG.md for the full version history and each prior version's own DOI.
