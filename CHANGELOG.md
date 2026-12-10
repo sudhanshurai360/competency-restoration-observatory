@@ -6,6 +6,8 @@ New versions are published as new GitHub releases (which Zenodo archives automat
 
 ## v2.1.0 — Oregon series extended through August 2026 (2026-12-09)
 
+**Published.** Version DOI **10.5281/zenodo.25030113** (minted 2026-12-10).
+
 **Minor, per the standing rule** (reporting maturation within the documented method is a MINOR;
 a method, schema, or scope change is a MAJOR). No row dropped, no existing column or file renamed;
 two new metric names added (additive, see below), not a breaking schema change.
