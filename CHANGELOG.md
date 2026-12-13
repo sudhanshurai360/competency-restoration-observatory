@@ -6,6 +6,8 @@ New versions are published as new GitHub releases (which Zenodo archives automat
 
 ## v2.1.1 — Colorado period-dating bug fix + two further special-master reports (2026-12-13)
 
+**Published.** Version DOI **10.5281/zenodo.25148655** (minted 2026-12-13).
+
 **Patch, per the standing rule** (a correctness fix within the existing method, not a schema or
 scope change -- no row renamed, no metric redefined; two new source documents and corrected values
 for six already-existing periods).
