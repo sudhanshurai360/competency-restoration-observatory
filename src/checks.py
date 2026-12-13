@@ -265,6 +265,15 @@ def main():
               f"CO {per} Tier-1 wait-days={t1} (got {_cwd(per, 1)})")
         check(abs((_cwd(per, 2) if _cwd(per, 2) is not None else -1) - t2) < 0.2,
               f"CO {per} Tier-2 wait-days={t2} (got {_cwd(per, 2)})")
+    # Six further anchors, hand-read directly from ECF 314 (p.11, monthly table) and ECF 320 (p.11-12),
+    # added with the sm_2025-08-28.pdf period-dating bug fix (see CHANGELOG.md) -- these are exactly
+    # the months that bug mis-dated, so they double as a tripwire on that fix specifically.
+    for per, t1, t2 in [("2025-05", 76.6, 88.7), ("2025-06", 73.8, 96.2), ("2025-07", 61.5, 92.2),
+                        ("2025-08", 42.0, 100.0), ("2025-09", 38.0, 95.0), ("2025-10", 33.2, 92.7)]:
+        check(abs((_cwd(per, 1) if _cwd(per, 1) is not None else -1) - t1) < 0.2,
+              f"CO {per} Tier-1 wait-days={t1} (got {_cwd(per, 1)})")
+        check(abs((_cwd(per, 2) if _cwd(per, 2) is not None else -1) - t2) < 0.2,
+              f"CO {per} Tier-2 wait-days={t2} (got {_cwd(per, 2)})")
 
     print(f"\n{'PASSED' if not fails else 'FAILED'} — {len(fails)} failure(s)")
     return 0 if not fails else 1

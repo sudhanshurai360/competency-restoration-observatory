@@ -4,6 +4,37 @@ This dataset is versioned on Zenodo. The **concept DOI** always resolves to the
 latest version; **each version** also gets its own immutable DOI for exact citation.
 New versions are published as new GitHub releases (which Zenodo archives automatically).
 
+## v2.1.1 — Colorado period-dating bug fix + two further special-master reports (2026-12-13)
+
+**Patch, per the standing rule** (a correctness fix within the existing method, not a schema or
+scope change -- no row renamed, no metric redefined; two new source documents and corrected values
+for six already-existing periods).
+
+**What changed.** `src/co_special_master.py`'s period-dating logic silently borrowed the COUNT
+table's period axis for a WAIT-day table with a *different* calendar span whenever column counts
+happened to match, mis-dating `sm_2025-08-28.pdf`'s quarterly wait-day values onto the wrong
+months. Found by reading the primary-source special-master reports directly (not by trusting the
+pipeline's own output) while ingesting two further reports -- ECF 314 (Aug. 28, 2025) and ECF 320
+(Dec. 1, 2025) -- that were already filed but not yet in this corpus. Fixed with a narrow,
+documented partial-axis-acceptance branch: use a row's own positionally-resolved periods even when
+only some of its columns resolve, rather than discarding all of them and falling back to the
+mismatched-span count axis. `data/raw/co/` now holds 11 documents (126 total); `SOURCES.csv` records
+the two new files as `hub-only` (PACER-only at filing time, not yet mirrored on CourtListener/RECAP's
+free storage, so no confirmable direct per-file URL -- see `docs/SOURCES.md`).
+
+**Six new value anchors in `src/checks.py`**, hand-read directly from ECF 314 (p.11) and ECF 320
+(p.11-12) for the exact months the bug mis-dated (2025-05 through 2025-10) -- these double as a
+tripwire on this fix specifically, not just a general correctness check.
+
+**`SAFETY_REVIEW.md` addendum added** for the two new documents: same three-tier method as every
+prior addition, zero PII/sealing hits; named individuals are public-role only (a statewide judicial
+docket-assignment table, not case-level detail).
+
+**A substantive consequence this repo is a data-and-methods resource, not a findings report, so it
+does not itself state**: re-deriving Colorado's Tier-2 segmented-regression result from this
+corrected data reverses its reported sign (full re-analysis in the associated manuscript's
+supplement, not in this repository).
+
 ## v2.1.0 — Oregon series extended through August 2026 (2026-12-09)
 
 **Published.** Version DOI **10.5281/zenodo.25030113** (minted 2026-12-10).

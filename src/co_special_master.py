@@ -486,6 +486,26 @@ def parse_report(path: Path) -> list[dict]:
             use = [p for p, c in zip(wp, r["cells"]) if not _isna(c)]
             rngs = ([rng for rng, c in zip(wir, r["cells"]) if not _isna(c)]
                     if wir and len(wir) == len(r["cells"]) else [None] * len(use))
+        elif wp and len(wp) == len(r["cells"]) and any(wp):
+            # This row's own positional header resolved SOME but not all columns -- e.g. one
+            # column's month-range is a single glued token like "Aug–Oct" that the
+            # word-based parser doesn't recognize as a compound range, while its sibling columns
+            # (separate "Nov"/"24"/"-"/"Jan"/"25"-style tokens) parse cleanly. Emitting the
+            # resolved subset and dropping the unresolved cell is strictly safer than falling
+            # through to the count_periods-borrowing branch below: that branch assumes this row's
+            # column COUNT lining up with the count table's own axis means they cover the SAME
+            # calendar months, which is false whenever this row's own quarterly columns span a
+            # WIDER back-period than the count table's -- confirmed real case: sm_2025-08-28.pdf's
+            # wait-day table (Aug2024-Jul2025, 4 quarterly columns) vs. its count table
+            # (Feb2025-Jul2025, 4 columns, same count, different span) silently mislabeled the
+            # Nov24-Jan25 and Feb-Apr25 quarterly averages as the individual months May 2025 and
+            # June 2025 before this branch existed. A partially-resolved OWN axis is still
+            # evidence read from this row's own header, not borrowed from a different table, so
+            # using the resolved subset is strictly more conservative than that fallback.
+            data = [c for p, c in zip(wp, r["cells"]) if not _isna(c) and p]
+            use = [p for p, c in zip(wp, r["cells"]) if not _isna(c) and p]
+            rngs = ([rng for p, rng, c in zip(wp, wir, r["cells"]) if not _isna(c) and p]
+                    if wir and len(wir) == len(r["cells"]) else [None] * len(use))
         elif r["periods"] and len(r["periods"]) == len(r["cells"]) and all(r["periods"]):
             use = [p for p, c in zip(r["periods"], r["cells"]) if not _isna(c)]
             # A row that reaches this branch has, by construction, one header token per cell (see

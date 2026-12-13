@@ -2,9 +2,10 @@
 
 **Date:** 2026-07-12
 **Scope:** originally the 113 source PDFs for the two-state (Washington + Oregon) release; 122 with
-the Colorado addition (v2.0.0); now **124** with the two further Oregon reports added in v2.1.0 (see
-the dated addenda below for each). Current totals — 95 Washington (*Trueblood*) + 20 Oregon
-(*Mink/Bowman*) + 9 Colorado (*Center for Legal Advocacy v. Barnes*) documents (see `SOURCES.csv`).
+the Colorado addition (v2.0.0); 124 with the two further Oregon reports added in v2.1.0; now **126**
+with two further Colorado reports (see the dated addenda below for each). Current totals — 95
+Washington (*Trueblood*) + 20 Oregon (*Mink/Bowman*) + 11 Colorado (*Center for Legal Advocacy v.
+Barnes*) documents (see `SOURCES.csv`).
 **Question:** is every bundled document safe to redistribute in a permanent public archive — i.e., an
 aggregate public court-monitor / neutral-expert / agency report, containing **no individual PII**, and **not
 itself sealed or restricted from distribution**?
@@ -145,6 +146,28 @@ three-tier review as the Washington and Oregon corpus.
 service-level tables (defendants waiting and average wait days, by tier and month). No class-member
 list, defendant roster, or patient narrative is embedded. The two zero-row docket files that match
 the report glob (the Consent Decree filing and a 2019 status letter) are **not** redistributed here.
+
+---
+
+## Addendum — two further Colorado special-master reports (2026-12-13)
+
+Two more special-master reports (`sm_2025-08-28.pdf`, docket entry 314; `sm_2025-11-28.pdf`, docket
+entry 320) were added to `data/raw/co/` alongside a bug fix to the Colorado extractor (see
+CHANGELOG.md). Both were already sitting in the author's own legal-document mirror, obtained via
+PACER; neither is yet mirrored on CourtListener/RECAP's free storage (`SOURCES.csv` records them as
+`hub-only`, pointing to the same docket hub as the rest of the Colorado corpus, per the existing
+convention for files without a confirmable direct URL). Put through the same deterministic sweep as
+the original 9: full-text extraction (both fully text-extractable, no cid-encoded-font blind spot)
+then a pattern scan for SSN, date-of-birth, medical-record-number, sealing markers, email, street
+address, and person-title/named-defendant/patient-narrative shapes. No hits of any kind.
+
+**Result: both SAFE; cleared for permanent public redistribution.**
+
+Named individuals are public-role only: several "Judge [Name]" references appear in both reports'
+"Summary of Colorado's Competency Dockets" appendix, a statewide table of which judge is assigned to
+which specialty competency docket by judicial district -- an institutional assignment table, not a
+reference to any individual defendant or case. No defendant roster, class-member list, or patient
+narrative is embedded in either report, consistent with every other Colorado document in this corpus.
 
 ---
 
