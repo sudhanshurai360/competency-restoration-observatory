@@ -42,8 +42,8 @@ date-released: "2026-12-16"
 doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
 identifiers:
   - type: doi
-    value: "PENDING-FILL-IN-AFTER-MINT"
-    description: "Version DOI for this specific release (v2.1.2) -- fill in once Zenodo mints it."
+    value: "10.5281/zenodo.25304835"
+    description: "Version DOI for this specific release (v2.1.2)."
 # v2.1.1's own version DOI (10.5281/zenodo.25148655), v2.1.0's (10.5281/zenodo.25030113),
 # v2.0.0's (10.5281/zenodo.24885506), v1.3.0's (10.5281/zenodo.24803874), v1.2.0's
 # (10.5281/zenodo.23410240), v1.1.0's (10.5281/zenodo.21894935), v1.0.1's

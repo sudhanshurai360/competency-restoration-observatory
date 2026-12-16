@@ -6,7 +6,7 @@ New versions are published as new GitHub releases (which Zenodo archives automat
 
 ## v2.1.2 — Three extraction bugs fixed: WA inpatient-evaluation deadline, WA delay-reason undercounting, Colorado footnote digit (2026-12-16)
 
-**Published.** Version DOI **PENDING-FILL-IN-AFTER-MINT** (minting).
+**Published.** Version DOI **10.5281/zenodo.25304835** (minted 2026-12-16).
 
 **Patch, per the standing rule** (correctness fixes within the existing method; no schema or scope
 change -- no row renamed, no metric redefined).
