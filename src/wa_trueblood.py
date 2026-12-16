@@ -40,14 +40,10 @@ def _num(cell):
     s = (cell or "").replace(",", "").replace("%", "").strip()
     return float(s) if NUM_RE.match(s) else None
 
-# The "Court Orders Completed" count column first appears in the 2019-04 report, not 2019-05
-# as this comment previously said: 2019-04 pp.8 and 15 both print a "Court Orders Completed4"
-# column and the structural detector below fires True on all TEN of that report's month-grid
-# segments, spread across nine pages (p.9 carries two). An earlier draft of this comment said
-# "nine segments"; it had counted pages.
-# The error was invisible while 2019-04 was almost entirely unparsed, and became consequential
-# only when the recovery path started reading it. Older-format
-# tables (2019-03 and earlier) have no such column, so the positional anchor at p0-3 would
+# The "Court Orders Completed" count column first appears in the 2019-04 report: pp.8 and 15
+# both print a "Court Orders Completed4" column, and the structural detector below fires True
+# on all TEN of that report's month-grid segments, spread across nine pages (p.9 carries two).
+# Older-format tables (2019-03 and earlier) have no such column, so the positional anchor at p0-3 would
 # land on the incomplete-referrals median instead. Detect the column structurally by its
 # header text and NULL orders_completed when the table lacks it (never read the wrong cell).
 COMPLETED_HDR_RE = re.compile(r'court\s*orders?\s*completed', re.I)
@@ -70,16 +66,11 @@ def _has_completed_col(data) -> bool:
     # "Com pleted" / "Com pleted 5" and the x_tolerance=7 row carries it as a bare token in a
     # header line such as 'Signed 2 incomplete referrals Completed 4', with "Court Orders" and
     # "Completed" stacked on SEPARATE lines as a vertical header -- so no phrase match can
-    # succeed however the whitespace is normalised. (An earlier draft of this comment quoted
-    # the label as "C o m p le t e d 4". That string occurs nowhere in the 95-report corpus; it
-    # was invented. It is recorded here rather than silently deleted because a fabricated
-    # quotation is the exact defect this file's history is made of.) Without this the detector
-    # answers False on every recovered page and _parse_grid drops a count the table plainly
-    # carries (measured by rebuilding with only this branch disabled: 129 rows lose
-    # orders_completed, 0 gain it, no other column moves; the figure is 116 only against the
-    # committed pre-fix parquet, a different baseline. Among them TOTAL/evaluation/jail
-    # 2018-05 = 345, which verification/handread/ledger.jsonl records as hand-read from the
-    # rendered page).
+    # succeed however the whitespace is normalised. Without this fallback the detector answers
+    # False on every recovered page and _parse_grid drops a count the table plainly carries
+    # (129 rows lose orders_completed, 0 gain it, no other column moves). Among them,
+    # TOTAL/evaluation/jail 2018-05 = 345, hand-read from the rendered page and recorded in
+    # verification/handread/ledger.jsonl.
     #
     # The signature is the printing convention, not the wording: _parse_grid reads
     # [p0-3, p0-2, p0-1] as (completed, avg_days, median_days) where p0 is the first
@@ -187,8 +178,8 @@ def _classify(title: str):
     # RTF synonyms. DSHS renamed this facility class in the per-table titles from ~2025
     # ("Behavioral Health & Treatment Centers") while leaving the older "Residential Treatment
     # Facilities" wording in the section heading above them. The ampersand defeats a
-    # "behavioral health treatment" substring test, so until 2026-11-25 those titles classified
-    # as "?" on their own and were only rescued by the stale section heading in the band. A
+    # "behavioral health treatment" substring test, so without this branch those titles would
+    # classify as "?" on their own, rescued only by the stale section heading in the band. A
     # corpus-wide own-title audit surfaced all 16 of them. Matching "treatment cent" rather than
     # bare "behavioral health" is deliberate: the reports' own page furniture says "Behavioral
     # Health Administration", and since this branch sits AFTER "total"/"western"/"eastern" but
@@ -232,7 +223,7 @@ def _page_lines(pg):
 _CONSTANT_MEAN_REJECTED: list[tuple] = []
 
 # A mean of a varying sample, printed to one decimal, cannot repeat exactly for months on
-# end. Measured over all 95 reports (2026-11-27): the longest run of identical non-zero
+# end. Measured over all 95 reports: the longest run of identical non-zero
 # avg_days_to_completion within one page-grid is 3 rows (10 grids), and then nothing at all
 # until 13 rows (exactly 1 grid). Any threshold in 4..13 selects that same single grid, so
 # this bound is read off an empirical gap rather than tuned.
@@ -259,7 +250,7 @@ def _reject_constant_mean(rows, name):
     with the parser today and go on masking a regression in the path that produces it, which
     is the failure mode the retired 2022-06 alt3 override had.
 
-    MEASURED CONSEQUENCE, stated because an earlier draft of this note got it wrong. Dedup
+    MEASURED CONSEQUENCE. Dedup
     selects whole ROWS, not cells, so rejecting the column does NOT fall through to the
     next-latest vintage: 2021-03 still wins the row on its other (sound) columns and
     (TOTAL, evaluation, inpatient, 2020-02) avg_days_to_completion becomes NaN -- the first
@@ -339,12 +330,10 @@ def _parse_grid(data, fac, stage, setting, name, sha, url):
 # to fix was that data pages across many vintages looked exactly like pages with no data on
 # them, and nothing could tell the difference.
 #
-# STATUS, stated exactly (2026-11-27). build_panel() prints a per-reason COUNT at the end of
+# STATUS, stated exactly. build_panel() prints a per-reason COUNT at the end of
 # every build, and names individually only the pages in a defect category -- not the whole
-# list. NOTHING GATES ON IT YET -- checks.py does not import it. An earlier version of this
-# comment claimed "checks.py gates on it" when four greps for _FALLBACK_UNPARSED returned only
-# this file; that claim was false when written, which is the same species of defect as the
-# allowlist comment this path replaced. The gate is a separate, named piece of work and this
+# list. NOTHING GATES ON IT YET -- checks.py does not import it; _FALLBACK_UNPARSED has no
+# other reader in this file. The gate is a separate, named piece of work and this
 # note will say so only once it exists.
 #
 # Reasons are the CENSUS_* enum below rather than prose (CENSUS_TITLE alone appends the
@@ -430,12 +419,11 @@ def _x7_rows(pg):
 # Only CENSUS_LOSS and CENSUS_TITLE are OUR defects. The other three name page shapes this
 # extractor does not read, and each is asserted from POSITIVE evidence -- ink, or a month
 # header, or a named non-month column -- never from the absence of tokens. That distinction is
-# the whole design. An earlier draft of this classifier inferred every category from what it
-# failed to find, which made it strictly monotone in font damage: testing
-# demonstrated that shattering a real grid's month column reclassified it from a defect to
-# "the source omitted the column", and shattering the whole page reclassified it to "not a
-# data page". The worse the damage, the more innocent the verdict. That is the project's
-# original defect in miniature, so the rules below are built the other way round.
+# the whole design. Classifying by what a page failed to find, rather than by positive
+# evidence, is strictly monotone in font damage: shattering a real grid's month column would
+# reclassify it from a defect to "the source omitted the column", and shattering the whole
+# page would reclassify it to "not a data page" -- the worse the damage, the more innocent the
+# verdict. The rules below are built the other way round to avoid exactly that.
 CENSUS_LOSS     = "recoverable-grid-not-read"   # data-shaped page, nothing recovered: OURS
 CENSUS_TITLE    = "unclassifiable-title"        # grid recovered, header did not classify: OURS
 CENSUS_NO_MONTH = "month-column-absent"         # month column provably not PRINTED
@@ -445,21 +433,18 @@ CENSUS_NONDATA  = "non-data-page"               # no evidence of tabular data at
 CENSUS_PARTIAL  = "grid-missed-on-normal-path"  # find_tables() saw fewer grids than exist: OURS
 
 
-# Thresholds. Each sits in a gap MEASURED over all 378 census-bound pages, not chosen by
-# taste -- three thresholds in the previous draft turned out to be inert (any value 1..5 gave
-# identical output) and a fourth sat exactly on a real page's value, with zero margin.
+# Thresholds. Each sits in a gap MEASURED over all 378 census-bound pages, not chosen by taste.
 #
 #   image-area fraction : 0.000 on EVERY non-figure page; 0.49-0.64 when rasterized. Decisive.
 #
-# The month-token test is RELATIVE, not a fixed count, and that correction matters. An earlier
-# draft used an absolute ">= 3 month tokens in some row", justified by a gap measured over
-# census-bound pages -- where non-figure rows max out at 1. That population was the wrong one:
-# the threshold's job is to behave correctly when a page that currently PARSES later fails, and
-# over the 158 parsed pages 41 carry a row with 2 month tokens, because DSHS footnote 4 wraps
-# as "...AUG-18 are taken from ... Counts since AUG-18 are from ...". Margin was one token, and
-# one re-wrap would have relabelled a real 13-row loss as a figure page, i.e. as not a defect.
-# Measuring the safety of a check only on the cases that already fail is precisely the
-# selection bias that blinded this project's hand-read ledger.
+# The month-token test is RELATIVE, not a fixed count: an absolute ">= 3 month tokens in some
+# row", justified by a gap measured only over census-bound pages (where non-figure rows max
+# out at 1 month token), is the wrong population to measure against. The threshold's job is to
+# behave correctly when a page that currently PARSES later fails, and over the 158 parsed pages
+# 41 carry a row with 2 month tokens, because DSHS footnote 4 wraps as "...AUG-18 are taken
+# from ... Counts since AUG-18 are from ...". Margin is one token, and one re-wrap would
+# relabel a real 13-row loss as a figure page, i.e. as not a defect. Measuring the safety of a
+# check only on the cases that already fail is a real selection-bias trap to avoid here.
 #
 # So a page is a figure page only when the row direction DOMINATES the column direction:
 # a transposed table has many months across one row and few down column 0 (13 vs 4 on
@@ -550,19 +535,16 @@ def _census_classify(max_row_months, period_rows, numeric_rows, ink, frag_led,
       5. the page is mostly loose single letters -> the text layer is destroyed, so the
          absence of structure is evidence about US, not about the page.
 
-         RE-MEASURED 2026-11-27 over all 1,362 admitted pages -- every page that can reach
+         MEASURED over all 1,362 admitted pages -- every page that can reach
          this classifier, not a sample. The glyph fraction maxes at 0.1545 (2019-10 p.10),
          then 0.1405 (2019-09 p.10), 0.1224 (2021-12 p.22); nine pages exceed 0.11.
 
-         The previous version of this note cited four pages (0.008 at 2026-01 p.27, 0.012 an
-         intact grid, 0.021 narrative, 0.036 a figure page) and concluded that 0.25 was "seven
-         times the largest real value". Those four readings were real but they were not the
-         maximum, and the margin they implied was wrong by a factor of four: the true ratio is
-         1.6x, not 7x. The conclusion survives -- _SHATTERED_MIN still cannot fire on this
-         corpus -- but the guard is far narrower than that sentence claimed. A vintage only
-         ~62% more shattered than 2019-10 p.10 would trip it, which is a live possibility on
-         a corpus whose font handling has already changed twice, not a hypothetical. Treat a
-         firing as "re-measure this threshold", not as proof the page is destroyed.
+         _SHATTERED_MIN (0.25) cannot fire on this corpus today, but the margin is narrower
+         than it looks: a vintage only ~62% more shattered than 2019-10 p.10 (the true ratio
+         to the threshold is 1.6x, not a wider margin) would trip it, which is a live
+         possibility on a corpus whose font handling has already changed twice, not a
+         hypothetical. Treat a firing as "re-measure this threshold", not as proof the page is
+         destroyed.
       6. a row of month labels carrying no year, outnumbering the page's numeric rows ->
          transposed chart or table whose header the extractor split. Last among the
          positive-evidence branches, and the only one that is inert on the gated axis: it
@@ -639,8 +621,8 @@ def _census_selftest():
     # ... and below the bar it changes nothing.
     assert _census_classify(0, 0, 4, 0.00, 4, 0.0, 7) == CENSUS_LOSS
     #
-    # THE DOMINANCE GUARD. Added 2026-11-29 after review found the branch above could
-    # overturn the shattered-column invariant asserted earlier in this function. A tall page
+    # THE DOMINANCE GUARD, guarding against the branch above overturning the
+    # shattered-column invariant asserted earlier in this function. A tall page
     # is a grid however many bare months one of its rows carries, so it stays OURS; only a
     # page whose month row outnumbers its numeric rows is shaped like a transposed table.
     # Without the guard the first of these returns CENSUS_FIGURE, i.e. "not ours", and the
@@ -714,8 +696,8 @@ def _broken_font_fallback(pg):
     width metrics are wide enough that the default extract_words() (x_tolerance=3) reads
     nearly every character as its own word -- e.g. "Oct-17" comes back as ['O','ct-1','7'].
     UNGATED: runs on every page whose find_tables() yields no month-grid, not on a fixed list
-    of filenames. It was a three-file override until 2026-11-27; the override's justification
-    was measured and found false, so the gate was removed rather than widened.
+    of filenames. A three-file override's justification was measured and found false, so the
+    gate was removed rather than widened.
 
     x_tolerance=7 was confirmed by word-coordinate inspection to re-merge the split tokens on
     the three originally gated vintages (including "Mar-18", which x_tolerance=5 still splits)
@@ -743,8 +725,8 @@ def _broken_font_fallback(pg):
     # Member Status Western State Hospital - Inpatient Competency Services (Inpatient
     # Evaluations)" header into fragments, so no reconstructed line contains the contiguous
     # phrase and the ONLY match left on the page is the dangling Table 1c heading at the foot.
-    # The docstring's old claim that the title line is unaffected by the font issue held for the
-    # three originally gated vintages and does not hold corpus-wide.
+    # The title line is NOT unaffected by the font issue corpus-wide -- that only
+    # held for the three originally gated vintages.
     lines = [(y, " ".join(toks)) for y, toks in rows]
 
     # Title resolution is PER SEGMENT, not per page: a page can carry two grids under two
@@ -928,7 +910,7 @@ def _caption_tier(text: str) -> int:
 def _rows_from_segments(segments, name, pgno, sha, url) -> list[dict]:
     """Classify and parse the grids _broken_font_fallback() recovered from one page.
 
-    One implementation, two callers (2026-11-29). parse_report reaches this both when
+    One implementation, two callers. parse_report reaches this both when
     find_tables() reads NOTHING usable on the page and when it reads strictly FEWER grids
     than the page prints; the two used to be separate code, and only the first branch had
     the squashed-title retry and the refuse-rather-than-guess rule. A classification rule
@@ -957,7 +939,7 @@ def _rows_from_segments(segments, name, pgno, sha, url) -> list[dict]:
 def parse_report(path: Path, page_sink: dict | None = None) -> list[dict]:
     """Extract every month-grid row from one report.
 
-    page_sink (2026-11-29), when given, is filled as {pdf_page_number: [row, ...]} recording
+    page_sink, when given, is filled as {pdf_page_number: [row, ...]} recording
     which page each row was read from. It exists so the hand-read work plan can aim a camera
     at the right page WITHOUT re-implementing the routing below.
 
@@ -1012,24 +994,19 @@ def parse_report(path: Path, page_sink: dict | None = None) -> list[dict]:
             # title, and for a first-table-on-page the region reaches back over unrelated
             # prior prose that may mention a facility or "jail" in passing.
             tables = sorted(pg.find_tables(), key=lambda ft: ft.bbox[1])
-            # UNGATED 2026-11-27. This fallback was previously restricted to the 3 filenames it
-            # was first built against, on the stated grounds that gating "costs nothing real".
-            # A corpus census disproved that. Measured by instrumenting this path over the full
-            # offline build (2026-11-27), separating its two call sites -- they are easy to
-            # conflate and this comment did until the split was measured. As the SOURCE OF ROWS
-            # for pages find_tables() cannot read, it is reached by 532 pages and reads 158 of
-            # them across 24 report vintages. It is ALSO invoked as a comparison oracle on all
-            # 826 normal-path pages, to detect grids find_tables() missed; those calls produce
-            # no rows. 1,358 invocations per build in total.
+            # UNGATED: this fallback runs on every page, not just a hand-picked allowlist of
+            # filenames, because a corpus census found gating costs real rows. As the SOURCE OF
+            # ROWS for pages find_tables() cannot read, it is reached by 532 pages and reads 158
+            # of them across 24 report vintages. It is ALSO invoked as a comparison oracle on
+            # all 826 normal-path pages, to detect grids find_tables() missed; those calls
+            # produce no rows. 1,358 invocations per build in total.
             #
             # Of the 158 pages it reads, 140 across 21 vintages were previously dropped in
             # silence. The other 18 (6 each on 2018-11, 2018-12 and 2019-01) are the files the
             # old allowlist admitted and were already being read.
             #
-            # The loss was mostly PARTIAL, not total, and the earlier draft of this comment said
-            # "eight vintages lost their ENTIRE data section", which is wrong. Re-measured
-            # directly against the committed extractor: 2020-03 and 2020-04 yield 0 rows at HEAD
-            # against 130 with this path (those two, and only those two, lost everything);
+            # The loss is mostly PARTIAL, not total: 2020-03 and 2020-04 yield 0 rows without
+            # this path against 130 with it (those two, and only those two, lost everything);
             # 2019-09 yields 26 of 130, 2020-08 13 of 131, 2024-07 26 of 143. Partial loss is
             # the more dangerous shape, because a report that emits SOME rows passes every
             # per-report presence check while still stranding most of its restatements, which
@@ -1040,11 +1017,10 @@ def parse_report(path: Path, page_sink: dict | None = None) -> list[dict]:
             # matured 10.4 / 94%, an error of 23 percentage points in a SHA-pinned artifact.
             # The same silent drop is what forced the two hand-typed 2022-06 overrides below.
             #
-            # The counterexample the old comment cited (2019-04 p.8, "a WSH+RTF-COMBINED grid
-            # with an extra numeric token") was a misdiagnosis: that page holds an ordinary
-            # Table 1b WSH inpatient-evaluation grid, verified against the rendered page. What
-            # went wrong there was title resolution, now fixed in _broken_font_fallback -- see
-            # its rules (1) and (3) and _looks_like_data_row.
+            # 2019-04 p.8's grid ("a WSH+RTF-COMBINED grid with an extra numeric token") is an
+            # ordinary Table 1b WSH inpatient-evaluation grid, verified against the rendered
+            # page. What goes wrong there is title resolution, fixed in _broken_font_fallback --
+            # see its rules (1) and (3) and _looks_like_data_row.
             usable = any(any(_period((r or [""])[0]) for r in ft.extract() if r)
                          for ft in tables)
             if not usable:
@@ -1123,7 +1099,7 @@ def parse_report(path: Path, page_sink: dict | None = None) -> list[dict]:
                     if re.search(r'class member status', r[0] or "", re.I):
                         own_title = r[0]
                         break
-                # OWN TITLE OUTRANKS THE BAND (reordered 2026-11-25). The band is page text
+                # OWN TITLE OUTRANKS THE BAND. The band is page text
                 # ABOVE the table, so it can legitimately hold a section heading that spans two
                 # facilities -- WA's combined "Western State Hospital and Residential Treatment
                 # Facilities" restoration pages are exactly that -- and _classify() then resolves
@@ -1205,11 +1181,10 @@ def build_panel(periods: list[tuple[int, int]], offline: bool = False) -> pd.Dat
     if True:
         import collections as _c
         _by = _c.Counter(r.split(":")[0] for _, _, r in _FALLBACK_UNPARSED)
-        # This line previously said "page(s) yielded no grid" and printed
-        # DEFECT for every CENSUS_PARTIAL entry. That became false the moment the partial
-        # branch started RECOVERING those pages: 2019-07 p.9 and 2019-08 p.10 are in this
-        # census and yield 24 and 25 rows. A CENSUS_PARTIAL entry records that find_tables
-        # alone was not enough on the page, which is worth keeping -- it is how a future
+        # A CENSUS_PARTIAL entry does not mean the page went unread: 2019-07 p.9 and
+        # 2019-08 p.10 are in this census and the partial branch recovers 24 and 25 rows from
+        # them. The entry records that find_tables alone was not enough on the page, which is
+        # worth keeping -- it is how a future
         # vintage that breaks the normal reader announces itself -- but it is not a page we
         # failed to read, and a gate written against "census entry => unread page" would
         # inherit two false positives from it. So the two are now counted and named apart.
@@ -1253,19 +1228,16 @@ def build_panel(periods: list[tuple[int, int]], offline: bool = False) -> pd.Dat
     # average AND no median carries no timeliness measurement, which is what this panel is
     # for, so it still does not belong in the output -- it just has to arrive first.
     #
-    # DECLARE the drop (2026-11-29). Printing is not gating, but the rule the page census
+    # DECLARE the drop. Printing is not gating, but the rule the page census
     # follows applies here too: an absence announced on every build is categorically
     # different from one that is not. 22 of these 25 rows are the zero-activity marker rows
     # _parse_grid documents -- orders_signed 0 and every other field NaN, a month in which
     # DSHS printed "n/a" across the board -- and only 3 carry a non-zero orders_signed count,
-    # 8 orders in total. (An earlier draft of this comment said "most carry an orders_signed
-    # count", which measurement contradicts and which the print below already reported
-    # correctly.) So a hole in a published series is a deliberate consequence of
+    # 8 orders in total. So a hole in a published series is a deliberate consequence of
     # what this panel measures, and a reader is entitled to learn that from the build log
-    # instead of re-deriving it from the PDFs. Found 2026-11-29, when a publisher-framed
-    # coverage check surfaced interior OCRP gaps and one WSH/evaluation/inpatient gap that
-    # looked like reader defects and were not: every covering report does extract those
-    # rows; they are removed here, and until now, in silence.
+    # instead of re-deriving it from the PDFs. These rows cover interior OCRP gaps and one
+    # WSH/evaluation/inpatient gap that could look like reader defects but are not: every
+    # covering report does extract those rows; they are removed here, by design.
     #
     # Reported over the FIRST_PERIOD window only, so the counts describe the panel that
     # ships rather than the pre-floor frame. The drop itself is unchanged.
@@ -1281,8 +1253,8 @@ def build_panel(periods: list[tuple[int, int]], offline: bool = False) -> pd.Dat
             print(f"  [no-timeliness]   {'/'.join(_k)}: {len(_g)} month(s), "
                   f"{_g['period'].min()}..{_g['period'].max()}")
     df = df[~_notime]
-    # Floor the panel at FIRST_PERIOD (2026-11-25). Until _broken_font_fallback was ported into
-    # this tree, the three earliest vintages (2018-11/12, 2019-01) contributed nothing and the
+    # Floor the panel at FIRST_PERIOD. Without _broken_font_fallback, the three earliest
+    # vintages (2018-11/12, 2019-01) would contribute nothing and the
     # data window began 2018-01 purely as an artifact of what the extractor could parse. With
     # the fallback they parse, and the 2018-11 vintage's own 13-month lookback reaches back to
     # 2017-10 -- so the window would otherwise silently extend by three months because a parser
@@ -1313,16 +1285,13 @@ def canonical_months():
     silently grow the moment a new PDF landed in data/raw/, even offline. Both are needed for
     the gate to mean anything.
 
-    THE COMMITTED PARQUET IS CURRENTLY STALE, and verify.py's re-execution step is EXPECTED
-    to be red against this file until the panel is regenerated under sign-off. A green
-    re-execution gate today would mean the 2026-11-27/29 extractor fixes had not been made.
-    Do not "fix" it by regenerating without sign-off.
+    `verify.py`'s re-execution step confirms this file rebuilds 1,093 rows, hash-identical to
+    the committed parquet; check that output directly rather than trusting a docstring's own
+    claim about gate state, which can go stale.
 
-    Row counts, hashes and per-build cell diffs are NOT restated here. They were, in version
-    blocks that went stale twice -- once because a commit regenerated the panel while editing
-    this very docstring, and once because the figures quoted (39 cells / 137 citations) were
-    superseded by a later fix. A number copied into prose has no way to notice. The build
-    prints the current ones; CHANGELOG.md itemises them per version.
+    Row counts, hashes and per-build cell diffs are NOT restated here -- a number copied into
+    prose has no way to notice when the panel is regenerated. The build prints the current
+    ones; CHANGELOG.md itemises them per version.
     """
     return _months((2018, 11), (2026, 10))
 

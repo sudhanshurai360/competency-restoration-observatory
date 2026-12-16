@@ -4,6 +4,39 @@ This dataset is versioned on Zenodo. The **concept DOI** always resolves to the
 latest version; **each version** also gets its own immutable DOI for exact citation.
 New versions are published as new GitHub releases (which Zenodo archives automatically).
 
+## v2.1.2 — Three extraction bugs fixed: WA inpatient-evaluation deadline, WA delay-reason undercounting, Colorado footnote digit (2026-12-16)
+
+**Published.** Version DOI **PENDING-FILL-IN-AFTER-MINT** (minting).
+
+**Patch, per the standing rule** (correctness fixes within the existing method; no schema or scope
+change -- no row renamed, no metric redefined).
+
+**What changed.**
+
+`src/harmonize.py`'s cross-state panel keyed `deadline_days` on `stage` alone, so every WA
+inpatient-evaluation row read 14 days, the same as jail-based evaluation -- but only jail-based
+evaluation carries a 14-day deadline; inpatient evaluation's deadline is 7 days. Fixed to key on
+(`stage`, `setting`) together. Affects `data/derived/panel_cross_state.parquet` only (no other
+derived series uses this column).
+
+`src/wa_outliers.py`'s delay-reason extractor dropped a row outright whenever any of its three
+service columns was blank, treating a genuinely blank cell the same as a missing one. One label,
+"Not Applicable," regularly prints a real count in exactly one column with the other two
+genuinely blank; the whole-row rejection silently discarded 30 of these populated cells across
+five mature periods. Fixed to keep a partially-populated "Not Applicable" row rather than reject
+it whole. `data/derived/wa_delay_reasons.parquet`'s `eval_jail`/`notapplicable` total moves from
+543 to 573.
+
+`src/co_special_master.py`'s Tier-1 wait-days reading for April 2025 carried a footnote-reference
+digit ("6") glued onto the real value during text extraction, reading as 52.06 instead of 52.0.
+Confirmed directly against both source PDFs that print this cell (`sm_2025-08-28.pdf` and
+`sm_2025-11-28.pdf`, p.12): the real value is "52.0" with a superscript footnote marker, confirmed
+by word-level font size (52.0 at 11.04pt, the glued "6" immediately adjacent at 6.96pt). Fixed
+with a narrow, cited override scoped to this one row.
+
+All three were found by reconciling this deposit's data against the manuscript and figures built
+from it, then confirmed directly against the primary-source PDFs rather than trusted on sight.
+
 ## v2.1.1 — Colorado period-dating bug fix + two further special-master reports (2026-12-13)
 
 **Published.** Version DOI **10.5281/zenodo.25148655** (minted 2026-12-13).

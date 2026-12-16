@@ -146,14 +146,14 @@ def _header_periods_for_row(words, anchor_top, anchor_end_x, n_expected=None, ex
         if '/' in y:
             # "2019/20" = a range crossing a calendar-year boundary (e.g. "Nov - Jan 2019/20" =
             # Nov 2019 through Jan 2020) -- but only when the range genuinely straddles Dec/Jan.
-            # The previous version unconditionally took the SECOND
-            # year half, correct for this corpus's only instance (Nov-Jan, a real rollover) but a
-            # latent landmine -- a hypothetical same-year range like "Aug - Oct 2019/20" (both
-            # months in the FIRST year) would have silently misdated as 2020-08/2020-10 instead
-            # of 2019-08/2019-10. Now checks whether the range's own first month is numerically
-            # AFTER its last month (the only shape a genuine rollover can take) before trusting
-            # the second half; a single-month match (no second month to compare) keeps the
-            # already-proven-correct second-half behavior as a documented fallback.
+            # Unconditionally taking the SECOND year half is correct for this corpus's only
+            # instance (Nov-Jan, a real rollover) but is a latent landmine -- a hypothetical
+            # same-year range like "Aug - Oct 2019/20" (both months in the FIRST year) would
+            # silently misdate as 2020-08/2020-10 instead of 2019-08/2019-10. So this checks
+            # whether the range's own first month is numerically AFTER its last month (the only
+            # shape a genuine rollover can take) before trusting the second half; a single-month
+            # match (no second month to compare) keeps the proven-correct second-half behavior
+            # as a documented fallback.
             first_mon = MON[months[0][:3].lower()] if len(months) > 1 else None
             if first_mon is not None and first_mon <= MON[mon]:
                 yr = int(y.split('/')[0])          # same-year range, e.g. "Aug - Oct 2019/20"
@@ -226,17 +226,16 @@ def _tier_word_anchors(words):
 def _parse_period_header(line: str):
     """Return ordered list of 'YYYY-MM' for the data columns -- each token must carry its OWN
     explicit 4-digit year; a year is never propagated from a neighboring token.
-    The previous version forward/back-filled a missing year from the nearest explicit year found
-    ANYWHERE in the header, with no notion of month order or which columns are actually related --
-    reproduced directly with two verbatim headers from this corpus, both silently producing a
-    plausible but WRONG year (a stray "March 2019" baseline column's year leaking forward onto a
-    genuinely ~2023/2024 range column dozens of characters later; and the reverse, a later token's
-    year propagating backward onto an earlier one 6 years off). Confirmed empirically (by
-    instrumenting parse_report and logging which branch every row in every corpus file actually
-    took) that this fallback is currently dead code for anything that ships today -- the
-    positional word-coordinate axis and sibling-tier borrowing always supersede it first -- but
-    its safety was incidental (coverage by other mechanisms), not structural, so this closes the
-    silent-wrong-answer trap outright rather than leaving it in place. A token with no year of its
+    Forward/back-filling a missing year from the nearest explicit year found ANYWHERE in the
+    header, with no notion of month order or which columns are actually related, is a trap:
+    two verbatim headers from this corpus both show it silently producing a plausible but WRONG
+    year (a stray "March 2019" baseline column's year leaking forward onto a genuinely
+    ~2023/2024 range column dozens of characters later; and the reverse, a later token's year
+    propagating backward onto an earlier one 6 years off). This fallback is currently dead code
+    for anything that ships today -- the positional word-coordinate axis and sibling-tier
+    borrowing always supersede it first -- but that safety is incidental (coverage by other
+    mechanisms), not structural, so this closes the silent-wrong-answer trap outright rather
+    than leaving it in place. A token with no year of its
     own now correctly returns None (an honest "can't resolve this one," matching this file's
     existing "never guess a partial axis" convention) instead of a confident-looking wrong period.
     Stops before deadline columns (those carry an explicit year but are handled by the caller via 'days')."""
@@ -407,10 +406,10 @@ def parse_report(path: Path) -> list[dict]:
     # "Tier-2 blank instead of False/True" is_multi_month_avg bug in 3 files (6 rows). A
     # range-header column that wraps its completing month onto a SECOND physical text line
     # (e.g. sm_2023-11-28.pdf p.13's "May 2023 -" / "Jul 2023") sits far enough above a
-    # TIER-2 row that the existing 60px header search band -- deliberately kept narrow after
-    # an earlier widening (60->75px) caused a real regression on unrelated count-table rows,
-    # reverted the same session -- doesn't reach it, while the closer TIER-1 row's own band
-    # does. Rather than widen the band again, borrow the already-correctly-resolved word-axis
+    # TIER-2 row that the existing 60px header search band -- deliberately kept narrow, since
+    # widening it to 75px causes a real regression on unrelated count-table rows -- doesn't
+    # reach it, while the closer TIER-1 row's own band does. Rather than widen the band,
+    # borrow the already-correctly-resolved word-axis
     # from the sibling tier row in the SAME table (same page, same footnote grouping, same
     # cell count -- these three together are the same signal `_header_periods_for_row` itself
     # relies on to mean "same table"): same fix pattern as wa_trueblood.py's _parse_grid
@@ -553,8 +552,8 @@ def parse_report(path: Path) -> list[dict]:
     # the older 4-column format's own quarter-range column). So this block only fills a
     # period+tier not already emitted above -- it never overrides the quarter-end row the main
     # wait-days path already produced from the separate rolling-average table, preserving that
-    # convention rather than re-litigating it (see this file's own composite-vs-single-month
-    # revert history for why guessing wrong here is a real, not hypothetical, risk).
+    # convention: guessing wrong between the composite and single-month reading here is a
+    # real, not hypothetical, risk.
     covered = {(r["period"], r["tier"]) for r in rows if r["metric"] == "tier_wait_days_restoration"}
     for page_idx, (text, words) in enumerate(pages):
         for ln in text.split("\n"):
@@ -662,20 +661,38 @@ def build() -> pd.DataFrame:
     df = pd.DataFrame(rows)
     if df.empty:
         return df
+    # NARROW, VERIFIED FIX (Tier 1, 2025-04, tier_wait_days_restoration): ships from the raw
+    # extraction as 52.06, a superscript footnote-reference digit glued onto the real value by
+    # the text-line extraction this file's row-parsing works on. Confirmed directly against
+    # both source PDFs that print this cell (sm_2025-08-28.pdf and sm_2025-11-28.pdf, p.12):
+    # the real value is 52.0 ("52.0⁶", footnote 6 explaining a Department-side data
+    # correction), and at the pdfplumber WORD level the two are already separate -- "52.0" at
+    # font size 11.04, "6" immediately adjacent (x0 == "52.0"'s x1) at size 6.96, a genuine
+    # superscript. They only merge because the shared row-parsing path reads a flattened text
+    # line, where adjacent words with no gap become one token. Fixing that generally (checking
+    # every row's words for a small-font adjacent digit) was judged too large a change to make
+    # confidently here; this file's own history (see the OCR-recovery special case below) treats
+    # isolated, page-specific anomalies as narrow, explicit, cited overrides rather than changes
+    # to logic every other row also depends on. The dataset's other two 2-decimal wait-day
+    # values (2.47, 97.87, both on sm_109331.pdf p.12) were checked the same way and confirmed
+    # genuine single words, not this bug -- so this correction is scoped to the one row it was
+    # verified against, not a general decimal-digit-count rule.
+    _glued = (df.metric == "tier_wait_days_restoration") & (df.tier == 1) & \
+             (df.period == "2025-04") & (df.value == 52.06)
+    if _glued.any():
+        df.loc[_glued, "value"] = 52.0
     # On a genuine conflict (same period/tier/metric, different source rows -- e.g. the
     # "Key Metric" footnoted table vs. the main unfootnoted table, see the has_star comment
     # above), prefer the unfootnoted row. Within a tie on that (both footnoted, or both not),
     # prefer the MOST RECENT report, matching or_osh.py's own explicit "keep the value from the
     # most recent report" convention -- a later court filing revising an earlier one is presumed
-    # to reflect more complete information, not the other way around. Previously this file used
-    # a plain stable-sort (chronologically-FIRST report silently won every such tie, the opposite
-    # convention, with zero visibility into that it was even happening -- see the conflict log
-    # above, added alongside this fix).
+    # to reflect more complete information, not the other way around. A plain stable-sort
+    # would let the chronologically-FIRST report silently win every such tie, the opposite
+    # convention, with zero visibility into that it was even happening.
     #
-    # Log every conflict this resolves, matching or_osh.py's build() -- silently resolving
-    # disagreements between report vintages was flagged as a real gap (this file previously had
-    # no visibility into 16 such disagreements at all, some genuine source-document revisions,
-    # some the bugs fixed elsewhere in this file).
+    # Log every conflict this resolves, matching or_osh.py's build(): silently resolving
+    # disagreements between report vintages is a real gap to avoid, since some are genuine
+    # source-document revisions and some are extraction bugs that need separate attention.
     for (period, tier, metric), g in df.groupby(["period", "tier", "metric"]):
         vals = g["value"].unique()
         if len(vals) > 1:

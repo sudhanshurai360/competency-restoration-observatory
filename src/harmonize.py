@@ -30,7 +30,12 @@ def load_wa():
     df["wait_days"] = df["median_days_to_completion"]
     df["wait_stat"] = "median"                     # C4: WA reports MEDIAN
     df["compliance_pct"] = df["pct_within_deadline"]
-    df["deadline_days"] = df["stage"].map({"evaluation": 14, "restoration": 7})  # Trueblood
+    # FIXED: deadline_days must key on (stage, setting), not stage alone -- evaluation is 7 days
+    # for inpatient (ESH/WSH) but 14 days for jail-based evaluation; restoration is 7 days
+    # regardless of setting. Keying on stage alone mislabeled every inpatient-evaluation row as
+    # 14 days, contradicting Table 1/3's correctly-stated 7-day deadline for that service.
+    df["deadline_days"] = [14 if (s == "evaluation" and st == "jail") else 7
+                            for s, st in zip(df["stage"], df["setting"])]  # Trueblood
     df["has_decree"] = True
     df["is_aggregate"] = df["facility"].eq("TOTAL")  # C5: TOTAL = roll-up of WSH+ESH+RTF
     return _shape(df)

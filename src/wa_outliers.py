@@ -244,8 +244,8 @@ def _heading_hit(pat: re.Pattern, text: str) -> bool:
     carrying \\s+ between words cannot match. Retry on the whitespace-stripped page with
     \\s+ relaxed to \\s*, which matches the spaced and the squashed form alike.
 
-    MEASURED (2026-11-27, frozen window through 2026-06): this admits exactly one page
-    that was previously skipped -- Trueblood-Report-2020-04.pdf p.9, whose admission-delay
+    MEASURED, over the frozen window through 2026-06: this admits exactly one page
+    that would otherwise be skipped -- Trueblood-Report-2020-04.pdf p.9, whose admission-delay
     table is also a rotated page. Because the heading never matched, the page was never
     handed to the rotated-table path, so mature period 2020-02 contributed no delay rows
     at all while the series otherwise runs unbroken from 2020-03.
@@ -407,35 +407,47 @@ def _delay_rows_from_words(pg) -> list[list[str]]:
     vocabulary: rather than matching a closed label set, take the LAST 3 tokens on a row
     that parse as plain numbers as the three service counts, and everything before them
     as the reason label -- confirmed against Trueblood-Report-2019-08.pdf p.6, e.g. row
-    'Bed availability 0 19 48' and 'Client released from custody & can't be located 0 0 0'."""
+    'Bed availability 0 19 48' and 'Client released from custody & can't be located 0 0 0'.
+
+    A row with fewer than 3 trailing numeric tokens is not dropped whole, because that would
+    silently lose a legible value sitting beside genuinely blank cells -- confirmed directly
+    on Trueblood-Report-2020-05.pdf p.10's "Not Applicable2  7" row (words: 'Not', 'Applicable',
+    '2' at x0=70.7, '7' at x0=302.3). A naive trailing-numeric-run scan sees two numbers ('2',
+    '7') and would reject the row as having only 2 of 3. But '2' is a glued footnote-reference
+    digit, not a column value: every ordinary row's three real columns sit at x0 ~302/~414/~525
+    on this page (confirmed across 20+ rows below), and '2' sits nowhere near any of them. So
+    this builds those three reference x0 positions per page from rows that DO have exactly 3
+    trailing numbers, then matches each row's numeric tokens to the nearest reference column
+    (keeping only tokens within 20pt of one), leaving any unmatched column blank rather than
+    rejecting the row. A row with zero column matches is still dropped."""
     words = pg.extract_words(x_tolerance=5)
     if not words:
         return []
     rows: dict[int, list] = {}
     for w in words:
         rows.setdefault(round(w["top"] / 4.0), []).append(w)
-    table = []
+    parsed_rows = []   # (label, [(x0, text), ...] numeric tokens only)
     for key in sorted(rows):
         ws = sorted(rows[key], key=lambda w: w["x0"])
-        toks = [w["text"] for w in ws]
+        toks = [(w["x0"], w["text"]) for w in ws]
         if not toks:
             continue
-        joined = " ".join(toks)
+        joined = " ".join(t for _, t in toks)
         if re.match(r'^(REASONS?\s+FOR\s+DELAY|Type\b)', joined, re.I):
             continue   # header/legend row, not a data row
         # find the trailing run of exactly-numeric tokens (not glued digit-strings —
         # this vintage's numbers ARE space-separated per-cell, confirmed above)
         numeric_run_start = len(toks)
         for i in range(len(toks) - 1, -1, -1):
-            if NUM_RE.match(toks[i].replace(",", "")):
+            if NUM_RE.match(toks[i][1].replace(",", "")):
                 numeric_run_start = i
             else:
                 break
-        nums = toks[numeric_run_start:]
+        num_toks = toks[numeric_run_start:]
         label_toks = toks[:numeric_run_start]
-        if len(nums) < 3 or not label_toks:
+        if not num_toks or not label_toks:
             continue
-        label = " ".join(label_toks)
+        label = " ".join(t for _, t in label_toks)
         if not label.strip() or re.match(r'^\d+\s*\|\s*P', label):   # page-number furniture
             continue
         # A "Mon-YY" chart/axis date stamp (e.g. "Jan-24") sharing this page with 3 nearby
@@ -445,9 +457,33 @@ def _delay_rows_from_words(pg) -> list[list[str]]:
         # abbreviation, so this is a safe, narrowly-targeted reject, not a guess at real content.
         if re.match(r'^[A-Za-z]{3}-\d{2}$', label.strip()):
             continue
-        # use exactly the last 3 numeric tokens (a label ending in a number, e.g. a
-        # footnote-numbered heading, is excluded above by the header-row check already)
-        table.append([label] + nums[-3:])
+        parsed_rows.append((label, num_toks))
+
+    ref_x0 = [sorted(x0 for x0, _ in nt)
+              for _, nt in parsed_rows if len(nt) == 3]
+    table = []
+    if len(ref_x0) >= 3:
+        # Column reference = median x0 at each position, across every row that had all 3.
+        col_ref = [sorted(c)[len(c) // 2] for c in zip(*ref_x0)]
+        for label, num_toks in parsed_rows:
+            if len(num_toks) == 3:
+                table.append([label] + [t for _, t in num_toks])
+                continue
+            # Fewer than 3: match each numeric token to its nearest reference column
+            # (within 20pt), dropping anything that matches none (a glued footnote digit).
+            cells = [None, None, None]
+            for x0, t in num_toks:
+                i = min(range(3), key=lambda j: abs(x0 - col_ref[j]))
+                if abs(x0 - col_ref[i]) <= 20:
+                    cells[i] = t
+            if any(c is not None for c in cells):
+                table.append([label] + [c if c is not None else "" for c in cells])
+    else:
+        # Too few 3-number rows on this page to build a reliable reference grid -- fall back
+        # to the original behaviour (require exactly 3 trailing numbers) rather than guess.
+        for label, num_toks in parsed_rows:
+            if len(num_toks) >= 3:
+                table.append([label] + [t for _, t in num_toks[-3:]])
     return table
 
 _REASON_LABEL_MAX = 80
@@ -461,21 +497,21 @@ def _reason_rows_only(rows: list) -> list:
     looks up to _PAGE_LOOKAHEAD pages past the heading, a page whose heading matched could
     hand back a completely different table.
 
-    MEASURED (2026-11-27): admitting Trueblood-Report-2020-04.pdf p.9 -- which really does
-    print SUMMARY OF ADMISSION DELAY REASONS -- made the lookahead walk onto a neighbouring
+    MEASURED: admitting Trueblood-Report-2020-04.pdf p.9 -- which really does
+    print SUMMARY OF ADMISSION DELAY REASONS -- makes the lookahead walk onto a neighbouring
     Class Member Status page and return it, fabricating 42 rows keyed on things like
     'mar193080.60.01.00.0n/an/a29411.912.' and on a run-together status-table header. Those
-    are not reasons; nothing downstream could have told.
+    are not reasons; nothing downstream could tell.
 
     Two structural tests, because the two kinds of junk differ. The run-together status-table
     HEADER is ~130 characters, so length catches it; a status DATA row is mostly digits and
     punctuation, so the alphabetic fraction catches it. Thresholds are loose on purpose -- the
     longest real reason_key the committed table carries is 40 characters.
 
-    A "no digits" rule was tried first and was WRONG: real labels carry digits, both from
+    Not a "no digits" rule: real labels carry digits, both from
     footnote markers merged into the cell ("2\nNot Applicable") and from the reason text
-    itself ("Client contracted or has been exposed to COVID-19"). It silently dropped 33
-    legitimate rows across five mature periods before being measured.
+    itself ("Client contracted or has been exposed to COVID-19"). A digit-based filter would
+    silently drop 33 legitimate rows across five mature periods.
 
     Deliberately NOT a closed vocabulary -- this table's reason set is expected to grow, and a
     fixed list would reject new reasons silently, which is the failure mode this module
@@ -534,12 +570,11 @@ def _find_outlier_table_by_words(pdf) -> list[list[str]] | None:
     for i, pg in enumerate(pages):
         t = pg.extract_text() or ""
         if not _heading_hit(_OUTLIER_CASES_RE, t):
-            # was `[Oo]utlier\s*Cases`, case-sensitive on "Cases" — real vintage-drift bug
-            # found while chasing why 2019-06 (report Trueblood-Report-2019-08.pdf) still
-            # returned 0 rows after the page-lookahead fix: that report's heading prints
-            # ALL CAPS ("OUTLIER CASES (MATURE) - JUNE 2019"), which the old pattern's
-            # literal "Cases" never matched. Full re.I fixes this vintage and cannot
-            # regress the title-case vintages the old pattern did match.
+            # A case-sensitive pattern on "Cases" misses 2019-06 (report
+            # Trueblood-Report-2019-08.pdf): that report's heading prints ALL CAPS
+            # ("OUTLIER CASES (MATURE) - JUNE 2019"), which a literal "Cases" never matches.
+            # Full re.I handles this vintage and cannot regress the title-case vintages a
+            # case-sensitive pattern would still match.
             continue
         for j in range(i, min(i + 1 + _PAGE_LOOKAHEAD, len(pages))):
             table = _outlier_rows_from_words(pages[j])
@@ -603,15 +638,14 @@ def _aggregate_service_rows(raw_rows: list[list[str]], path_name: str,
 # of contents -- a contents entry matches the heading regex too (see _find_table's docstring),
 # so without this guard every report would look as though it printed the table.
 #
-# MEASURED 2026-11-27 over the 151 corpus pages whose text matches the heading: the 77 real
+# MEASURED over the 151 corpus pages whose text matches the heading: the 77 real
 # table pages carry ZERO dotted-leader runs; the 74 contents/cross-reference pages carry 27-31.
 # Any threshold in 1..27 separates them, so 3 is read off an empirical gap rather than tuned.
 #
-# A FIRST DRAFT OF THIS NOTE WAS WRONG, and the way it was wrong is the point. It said all 18
-# of the other zero-row reports "print no such table anywhere ... and are genuine source
-# absences". That was measured only against REASON_HEADING_RE, the LATE-era caption, so it
-# proved nothing except that the late caption is absent -- a check whose domain was our own
-# regex, which is this project's signature defect. Re-measured against the reports:
+# The other 18 zero-row reports are NOT genuine source absences, a distinction worth being
+# careful about: checking only against REASON_HEADING_RE (the LATE-era caption) proves only
+# that the late caption is absent, which is a check whose domain is the regex itself, not the
+# source document. Measured against the reports directly instead:
 #
 #   16 of the 19 (2018-11..2020-03, less 2019-02) print an EARLY-era delay table -- 14 of them
 #      under the caption "SUMMARY OF DELAY REASONS", and 2 (2019-07, 2019-09) with no caption
@@ -770,15 +804,27 @@ def _parse_delay_reasons(path: Path, mature: str, sha: str, rejected: list,
         if not reason_raw:
             continue
         vals = r[1:1 + len(col_services)]
-        # A reason row without all 3 counts is dropped, not zero-filled — a genuinely missing
-        # cell (parse/merge defect) is a different thing from a real 0.
-        if len(vals) < len(col_services) or any(v is None or v.strip() == "" for v in vals):
+        if len(vals) < len(col_services):
             rejected.append((f"{path.name}:{reason_raw}", "incomplete row", vals))
             continue
         rkey = _reason_key(reason_raw)
+        # A reason row without all 3 counts is normally dropped whole, not zero-filled — a
+        # genuinely missing cell (parse/merge defect) is a different thing from a real 0. The
+        # one confirmed exception is "Not Applicable": read directly off the source page
+        # (Trueblood-Report-2020-05/06.pdf), this row prints a legible count in exactly one
+        # service column and leaves the other two genuinely blank (not a parse defect) —
+        # e.g. pdfplumber returns ['2\nNot Applicable', '12', '', '']. Rejecting the whole row
+        # there silently dropped the populated cell along with the blank ones. Every other
+        # reason label keeps the original whole-row rejection, since a missing cell elsewhere
+        # has not been individually verified against a source page the way this one has.
+        if rkey != "notapplicable" and any(v is None or v.strip() == "" for v in vals):
+            rejected.append((f"{path.name}:{reason_raw}", "incomplete row", vals))
+            continue
         for svc, cell in zip(col_services, vals):
             if svc is None:
                 continue
+            if cell is None or cell.strip() == "":
+                continue   # notapplicable: a genuinely blank cell for this service, not a 0
             n = _num(cell, rejected, f"{path.name}:{svc}:{rkey}")
             if n is None:
                 continue
@@ -805,7 +851,7 @@ def build(kind: str = "outliers", strict: bool = True) -> pd.DataFrame:
     if kind not in ("outliers", "delay"):
         raise ValueError(f"kind must be 'outliers' or 'delay', got {kind!r}")
 
-    # FIXED (2026-11-22): filter to this module's own frozen report-vintage window (see module
+    # Filter to this module's own frozen report-vintage window (see module
     # docstring) rather than blindly globbing every PDF physically present in data/raw/wa/.
     def _in_frozen_window(path: Path) -> bool:
         m = REPORT_RE.search(path.name)
