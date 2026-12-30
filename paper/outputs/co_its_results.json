@@ -1,0 +1,510 @@
+{
+  "tier1_all_readings": {
+    "series": "CO Tier-1 (7-day deadline) wait days",
+    "n_total": 34,
+    "n_multi_month_avg": 14,
+    "period_span": "2023-01..2026-04",
+    "break_month_detected": "2023-11",
+    "n_pre": 6,
+    "n_post": 28,
+    "pre_period": "2023-01..2023-10",
+    "post_period": "2023-11..2026-04",
+    "level_change_at_break": {
+      "est": -59.015,
+      "ci_lo": -72.368,
+      "ci_hi": -45.663,
+      "ci_lo_ols": -87.436,
+      "ci_hi_ols": -30.595,
+      "p_HAC": 4.6e-18,
+      "p_OLS": 0.0002
+    },
+    "slope_change_per_month": {
+      "est": -6.427,
+      "ci_lo": -7.322,
+      "ci_hi": -5.532,
+      "ci_lo_ols": -11.148,
+      "ci_hi_ols": -1.706,
+      "p_HAC": 5.7e-45,
+      "p_OLS": 0.0093
+    },
+    "pre_slope_per_month": {
+      "est": 5.277,
+      "ci_lo": 4.477,
+      "ci_hi": 6.076,
+      "ci_lo_ols": 0.621,
+      "ci_hi_ols": 9.932,
+      "p_HAC": 3e-38,
+      "p_OLS": 0.0277
+    },
+    "const": {
+      "est": 77.312,
+      "ci_lo": 73.481,
+      "ci_hi": 81.144,
+      "ci_lo_ols": 47.928,
+      "ci_hi_ols": 106.697,
+      "p_HAC": 0.0,
+      "p_OLS": 8.1e-06
+    },
+    "sup_wald_unadjusted": {
+      "sup_F_max_joint": 133.8,
+      "sup_Wald_max_joint": 267.6,
+      "sup_F_break_t": 10.0,
+      "n_candidate_breaks": 23,
+      "sup_F_break_month": "2023-11"
+    },
+    "n_candidate_breaks_grid": 23,
+    "candidates_level_change_negative": 13,
+    "candidates_level_change_positive": 10,
+    "candidate_break_level_changes": [
+      {
+        "break": "2023-11",
+        "level_change": -59.015
+      },
+      {
+        "break": "2023-12",
+        "level_change": -31.267
+      },
+      {
+        "break": "2024-01",
+        "level_change": -43.109
+      },
+      {
+        "break": "2024-02",
+        "level_change": -44.142
+      },
+      {
+        "break": "2024-03",
+        "level_change": -26.559
+      },
+      {
+        "break": "2024-04",
+        "level_change": -17.09
+      },
+      {
+        "break": "2024-05",
+        "level_change": -8.248
+      },
+      {
+        "break": "2024-06",
+        "level_change": -7.047
+      },
+      {
+        "break": "2024-07",
+        "level_change": -12.066
+      },
+      {
+        "break": "2024-08",
+        "level_change": -13.455
+      },
+      {
+        "break": "2024-09",
+        "level_change": -3.684
+      },
+      {
+        "break": "2024-10",
+        "level_change": 3.495
+      },
+      {
+        "break": "2024-11",
+        "level_change": 11.392
+      },
+      {
+        "break": "2024-12",
+        "level_change": 22.262
+      },
+      {
+        "break": "2025-01",
+        "level_change": 25.664
+      },
+      {
+        "break": "2025-02",
+        "level_change": 29.982
+      },
+      {
+        "break": "2025-03",
+        "level_change": 23.388
+      },
+      {
+        "break": "2025-04",
+        "level_change": 25.58
+      },
+      {
+        "break": "2025-05",
+        "level_change": 27.722
+      },
+      {
+        "break": "2025-06",
+        "level_change": 17.232
+      },
+      {
+        "break": "2025-07",
+        "level_change": 5.616
+      },
+      {
+        "break": "2025-08",
+        "level_change": -2.587
+      },
+      {
+        "break": "2025-09",
+        "level_change": -1.138
+      }
+    ],
+    "pre_mean": 106.3,
+    "post_mean": 55.2,
+    "pre_max": 131.9,
+    "post_min_after_break": 27.0
+  },
+  "tier1_monthly_readings_only": {
+    "series": "CO Tier-1 (7-day deadline) wait days, monthly readings only",
+    "n_total": 20,
+    "n_multi_month_avg": 0,
+    "period_span": "2023-08..2026-03",
+    "break_month_detected": "2025-02",
+    "n_pre": 12,
+    "n_post": 8,
+    "pre_period": "2023-08..2024-12",
+    "post_period": "2025-02..2026-03",
+    "level_change_at_break": {
+      "est": 47.084,
+      "ci_lo": 33.605,
+      "ci_hi": 60.563,
+      "ci_lo_ols": 12.032,
+      "ci_hi_ols": 82.137,
+      "p_HAC": 7.6e-12,
+      "p_OLS": 0.0116
+    },
+    "slope_change_per_month": {
+      "est": 1.137,
+      "ci_lo": -0.277,
+      "ci_hi": 2.551,
+      "ci_lo_ols": -2.843,
+      "ci_hi_ols": 5.117,
+      "p_HAC": 0.115,
+      "p_OLS": 0.5533
+    },
+    "pre_slope_per_month": {
+      "est": -4.437,
+      "ci_lo": -5.829,
+      "ci_hi": -3.046,
+      "ci_lo_ols": -6.738,
+      "ci_hi_ols": -2.137,
+      "p_HAC": 4.1e-10,
+      "p_OLS": 0.0009
+    },
+    "const": {
+      "est": 103.766,
+      "ci_lo": 87.453,
+      "ci_hi": 120.079,
+      "ci_lo_ols": 81.881,
+      "ci_hi_ols": 125.651,
+      "p_HAC": 1.1e-35,
+      "p_OLS": 2.6e-08
+    },
+    "sup_wald_unadjusted": {
+      "sup_F_max_joint": 25.5,
+      "sup_Wald_max_joint": 50.99,
+      "sup_F_break_t": 18.0,
+      "n_candidate_breaks": 9,
+      "sup_F_break_month": "2025-02"
+    },
+    "n_candidate_breaks_grid": 9,
+    "candidates_level_change_negative": 0,
+    "candidates_level_change_positive": 9,
+    "candidate_break_level_changes": [
+      {
+        "break": "2024-05",
+        "level_change": 32.369
+      },
+      {
+        "break": "2024-06",
+        "level_change": 18.965
+      },
+      {
+        "break": "2024-08",
+        "level_change": 6.388
+      },
+      {
+        "break": "2024-09",
+        "level_change": 17.866
+      },
+      {
+        "break": "2024-11",
+        "level_change": 29.104
+      },
+      {
+        "break": "2024-12",
+        "level_change": 42.161
+      },
+      {
+        "break": "2025-02",
+        "level_change": 47.084
+      },
+      {
+        "break": "2025-03",
+        "level_change": 32.994
+      },
+      {
+        "break": "2025-05",
+        "level_change": 36.182
+      }
+    ],
+    "pre_mean": 68.3,
+    "post_mean": 52.0,
+    "pre_max": 131.9,
+    "post_min_after_break": 27.0
+  },
+  "tier2_all_readings": {
+    "series": "CO Tier-2 (phased deadline) wait days",
+    "n_total": 34,
+    "n_multi_month_avg": 14,
+    "period_span": "2023-01..2026-04",
+    "break_month_detected": "2025-05",
+    "n_pre": 24,
+    "n_post": 10,
+    "pre_period": "2023-01..2025-04",
+    "post_period": "2025-05..2026-04",
+    "level_change_at_break": {
+      "est": 25.045,
+      "ci_lo": 16.036,
+      "ci_hi": 34.055,
+      "ci_lo_ols": 12.466,
+      "ci_hi_ols": 37.624,
+      "p_HAC": 5.1e-08,
+      "p_OLS": 0.0003
+    },
+    "slope_change_per_month": {
+      "est": 1.685,
+      "ci_lo": 0.546,
+      "ci_hi": 2.825,
+      "ci_lo_ols": 0.049,
+      "ci_hi_ols": 3.322,
+      "p_HAC": 0.0037,
+      "p_OLS": 0.0439
+    },
+    "pre_slope_per_month": {
+      "est": -2.922,
+      "ci_lo": -3.705,
+      "ci_hi": -2.138,
+      "ci_lo_ols": -3.432,
+      "ci_hi_ols": -2.412,
+      "p_HAC": 2.7e-13,
+      "p_OLS": 1.1e-12
+    },
+    "const": {
+      "est": 153.271,
+      "ci_lo": 139.354,
+      "ci_hi": 167.189,
+      "ci_lo_ols": 144.633,
+      "ci_hi_ols": 161.91,
+      "p_HAC": 2.5e-103,
+      "p_OLS": 2.5e-26
+    },
+    "sup_wald_unadjusted": {
+      "sup_F_max_joint": 29.13,
+      "sup_Wald_max_joint": 58.26,
+      "sup_F_break_t": 31.0,
+      "n_candidate_breaks": 23,
+      "sup_F_break_month": "2025-08"
+    },
+    "n_candidate_breaks_grid": 23,
+    "candidates_level_change_negative": 16,
+    "candidates_level_change_positive": 7,
+    "candidate_break_level_changes": [
+      {
+        "break": "2023-11",
+        "level_change": -13.795
+      },
+      {
+        "break": "2023-12",
+        "level_change": -19.263
+      },
+      {
+        "break": "2024-01",
+        "level_change": -19.549
+      },
+      {
+        "break": "2024-02",
+        "level_change": -23.133
+      },
+      {
+        "break": "2024-03",
+        "level_change": -18.865
+      },
+      {
+        "break": "2024-04",
+        "level_change": -26.007
+      },
+      {
+        "break": "2024-05",
+        "level_change": -26.001
+      },
+      {
+        "break": "2024-06",
+        "level_change": -18.783
+      },
+      {
+        "break": "2024-07",
+        "level_change": -18.338
+      },
+      {
+        "break": "2024-08",
+        "level_change": -17.762
+      },
+      {
+        "break": "2024-09",
+        "level_change": -21.379
+      },
+      {
+        "break": "2024-10",
+        "level_change": -15.31
+      },
+      {
+        "break": "2024-11",
+        "level_change": -14.419
+      },
+      {
+        "break": "2024-12",
+        "level_change": -13.571
+      },
+      {
+        "break": "2025-01",
+        "level_change": -11.281
+      },
+      {
+        "break": "2025-02",
+        "level_change": -6.693
+      },
+      {
+        "break": "2025-03",
+        "level_change": 4.198
+      },
+      {
+        "break": "2025-04",
+        "level_change": 15.271
+      },
+      {
+        "break": "2025-05",
+        "level_change": 25.045
+      },
+      {
+        "break": "2025-06",
+        "level_change": 27.06
+      },
+      {
+        "break": "2025-07",
+        "level_change": 25.381
+      },
+      {
+        "break": "2025-08",
+        "level_change": 25.953
+      },
+      {
+        "break": "2025-09",
+        "level_change": 21.227
+      }
+    ],
+    "pre_mean": 108.7,
+    "post_mean": 90.0,
+    "pre_max": 140.2,
+    "post_min_after_break": 81.0
+  },
+  "tier2_monthly_readings_only": {
+    "series": "CO Tier-2 (phased deadline) wait days, monthly readings only",
+    "n_total": 20,
+    "n_multi_month_avg": 0,
+    "period_span": "2023-08..2026-03",
+    "break_month_detected": "2025-05",
+    "n_pre": 14,
+    "n_post": 6,
+    "pre_period": "2023-08..2025-03",
+    "post_period": "2025-05..2026-03",
+    "level_change_at_break": {
+      "est": 31.474,
+      "ci_lo": 23.696,
+      "ci_hi": 39.253,
+      "ci_lo_ols": 14.372,
+      "ci_hi_ols": 48.577,
+      "p_HAC": 2.2e-15,
+      "p_OLS": 0.0013
+    },
+    "slope_change_per_month": {
+      "est": 2.099,
+      "ci_lo": 0.9,
+      "ci_hi": 3.297,
+      "ci_lo_ols": -0.232,
+      "ci_hi_ols": 4.43,
+      "p_HAC": 0.0006,
+      "p_OLS": 0.0744
+    },
+    "pre_slope_per_month": {
+      "est": -3.477,
+      "ci_lo": -4.08,
+      "ci_hi": -2.874,
+      "ci_lo_ols": -4.362,
+      "ci_hi_ols": -2.592,
+      "p_HAC": 1.3e-29,
+      "p_OLS": 3.3e-07
+    },
+    "const": {
+      "est": 138.234,
+      "ci_lo": 131.947,
+      "ci_hi": 144.521,
+      "ci_lo_ols": 128.278,
+      "ci_hi_ols": 148.19,
+      "p_HAC": 0.0,
+      "p_OLS": 2.3e-15
+    },
+    "sup_wald_unadjusted": {
+      "sup_F_max_joint": 33.32,
+      "sup_Wald_max_joint": 66.65,
+      "sup_F_break_t": 21.0,
+      "n_candidate_breaks": 9,
+      "sup_F_break_month": "2025-05"
+    },
+    "n_candidate_breaks_grid": 9,
+    "candidates_level_change_negative": 7,
+    "candidates_level_change_positive": 2,
+    "candidate_break_level_changes": [
+      {
+        "break": "2024-05",
+        "level_change": -25.035
+      },
+      {
+        "break": "2024-06",
+        "level_change": -9.869
+      },
+      {
+        "break": "2024-08",
+        "level_change": -9.564
+      },
+      {
+        "break": "2024-09",
+        "level_change": -18.32
+      },
+      {
+        "break": "2024-11",
+        "level_change": -7.087
+      },
+      {
+        "break": "2024-12",
+        "level_change": -8.024
+      },
+      {
+        "break": "2025-02",
+        "level_change": -3.367
+      },
+      {
+        "break": "2025-03",
+        "level_change": 11.85
+      },
+      {
+        "break": "2025-05",
+        "level_change": 31.474
+      }
+    ],
+    "pre_mean": 105.2,
+    "post_mean": 90.5,
+    "pre_max": 135.9,
+    "post_min_after_break": 81.0
+  }
+}

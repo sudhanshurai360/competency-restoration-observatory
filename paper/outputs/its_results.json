@@ -1,0 +1,517 @@
+{
+  "series": "WA Trueblood statewide inpatient RESTORATION (order->admission); monthly",
+  "span": "2018-01..2026-09",
+  "design": "segmented regression ITS, data-driven break (min-SSR), Newey-West HAC SEs (lag 4), trimmed candidate search (TRIM_FRACTION=0.15)",
+  "search_break_detected": "2024-04",
+  "terminology_note": "'primary' and 'secondary' in this file's keys name the outcome series (on-time share and median wait), not a preferred model. The single-break HAC estimate stored here is one of several specifications; its size depends on the model, and the range is in model_checks_results.json. No model is primary.",
+  "primary_pct_within_7day": {
+    "outcome": "% within 7-day limit",
+    "n_months": 105,
+    "break_month_detected": "2024-04",
+    "pre_period": "2018-01..2024-03",
+    "post_period": "2024-04..2026-09",
+    "level_change_at_break": {
+      "est": 79.965,
+      "ci_lo": 73.624,
+      "ci_hi": 86.305,
+      "ci_lo_ols": 74.363,
+      "ci_hi_ols": 85.567,
+      "p": 6.6e-135,
+      "p_OLS": 7.7e-50
+    },
+    "slope_change_per_month": {
+      "est": 0.472,
+      "ci_lo": 0.294,
+      "ci_hi": 0.65,
+      "ci_lo_ols": 0.186,
+      "ci_hi_ols": 0.758,
+      "p": 2.1e-07,
+      "p_OLS": 0.0015
+    },
+    "pre_slope_per_month": {
+      "est": -0.131,
+      "ci_lo": -0.273,
+      "ci_hi": 0.012,
+      "ci_lo_ols": -0.201,
+      "ci_hi_ols": -0.061,
+      "p": 0.0719,
+      "p_OLS": 0.0004
+    },
+    "level_change_sensitivity_byBreakMonth": {
+      "2024-01": 60.61,
+      "2024-02": 67.94,
+      "2024-03": 73.98,
+      "2024-04": 79.96,
+      "2024-05": 76.02,
+      "2024-06": 72.48,
+      "2024-07": 71.16
+    },
+    "counterfactual_end": 2.1,
+    "counterfactual_end_95pi": [
+      -13.5,
+      17.8
+    ],
+    "observed_end": 90.0,
+    "gap_vs_counterfactual_end": 87.9,
+    "sup_wald_unadjusted": {
+      "sup_F_max_joint": 358.3,
+      "sup_Wald_max_joint": 716.6,
+      "sup_F_break_t": 74.0,
+      "sup_F_break_month": "2024-03",
+      "minSSR_break_t": 75.0,
+      "n_candidate_breaks": 74,
+      "level_change_at_sup_F_break": 73.982,
+      "level_change_p_at_sup_F_break": 4e-27,
+      "level_change_p_at_sup_F_break_OLS": 6.1e-40,
+      "slope_change_at_sup_F_break": 0.8344,
+      "slope_change_p_at_sup_F_break": 0.002,
+      "slope_change_p_at_sup_F_break_OLS": 2.6e-06,
+      "pre_slope_at_sup_F_break": -0.1574,
+      "post_slope_at_sup_F_break": 0.677,
+      "p_note": "These p-values are for the month the search picked and are not adjusted for the search. Search-adjusted p-values are in model_checks_results.json (multiplicity). Fields ending _OLS use classical standard errors, the others HAC."
+    },
+    "durbin_watson": 0.93,
+    "ljung_box_lag6_p": 5.4e-11,
+    "hac_lags": 4,
+    "df_resid": 101
+  },
+  "secondary_median_days": {
+    "outcome": "median days to restoration admission",
+    "n_months": 105,
+    "break_month_detected": "2023-10",
+    "pre_period": "2018-01..2023-09",
+    "post_period": "2023-10..2026-09",
+    "level_change_at_break": {
+      "est": -55.451,
+      "ci_lo": -71.903,
+      "ci_hi": -39.0,
+      "ci_lo_ols": -63.59,
+      "ci_hi_ols": -47.313,
+      "p": 3.9e-11,
+      "p_OLS": 2.2e-24
+    },
+    "slope_change_per_month": {
+      "est": -1.156,
+      "ci_lo": -1.603,
+      "ci_hi": -0.709,
+      "ci_lo_ols": -1.498,
+      "ci_hi_ols": -0.813,
+      "p": 4e-07,
+      "p_OLS": 1.3e-09
+    },
+    "pre_slope_per_month": {
+      "est": 0.705,
+      "ci_lo": 0.485,
+      "ci_hi": 0.925,
+      "ci_lo_ols": 0.584,
+      "ci_hi_ols": 0.826,
+      "p": 3.6e-10,
+      "p_OLS": 3.1e-20
+    },
+    "level_change_sensitivity_byBreakMonth": {
+      "2023-07": -43.8,
+      "2023-08": -47.51,
+      "2023-09": -51.44,
+      "2023-10": -55.45,
+      "2023-11": -56.48,
+      "2023-12": -57.32,
+      "2024-01": -58.14
+    },
+    "counterfactual_end": 96.4,
+    "counterfactual_end_95pi": [
+      71.1,
+      121.6
+    ],
+    "observed_end": 6.0,
+    "gap_vs_counterfactual_end": -90.4,
+    "sup_wald_unadjusted": {
+      "sup_F_max_joint": 146.5,
+      "sup_Wald_max_joint": 293.0,
+      "sup_F_break_t": 75.0,
+      "sup_F_break_month": "2024-04",
+      "minSSR_break_t": 69.0,
+      "n_candidate_breaks": 74,
+      "level_change_at_sup_F_break": -54.566,
+      "level_change_p_at_sup_F_break": 1.5e-06,
+      "level_change_p_at_sup_F_break_OLS": 1.5e-14,
+      "slope_change_at_sup_F_break": -0.439,
+      "slope_change_p_at_sup_F_break": 0.0382,
+      "slope_change_p_at_sup_F_break_OLS": 0.1599,
+      "pre_slope_at_sup_F_break": 0.4049,
+      "post_slope_at_sup_F_break": -0.0341,
+      "p_note": "These p-values are for the month the search picked and are not adjusted for the search. Search-adjusted p-values are in model_checks_results.json (multiplicity). Fields ending _OLS use classical standard errors, the others HAC."
+    },
+    "durbin_watson": 0.81,
+    "ljung_box_lag6_p": 1.7e-09,
+    "hac_lags": 4,
+    "df_resid": 101
+  },
+  "robustness": {
+    "logit_scale_primary": {
+      "level_change_logodds": 4.646,
+      "level_change_logodds_ci": [
+        4.034,
+        5.258
+      ],
+      "odds_ratio": 104.1,
+      "odds_ratio_ci": [
+        56.5,
+        192.1
+      ],
+      "odds_ratio_n_weighted": 58.1,
+      "durbin_watson": 1.42,
+      "ljung_box_lag6_stat": 14.6,
+      "ljung_box_lag6_p": 0.0233
+    },
+    "per_facility_decomposition_break2024_04": {
+      "ESH": {
+        "pre_median_days": 45.0,
+        "post_median_days": 6.0,
+        "pre_pct_within": 11.2,
+        "post_pct_within": 84.4
+      },
+      "RTF": {
+        "pre_median_days": 42.0,
+        "post_median_days": 6.0,
+        "pre_pct_within": 9.1,
+        "post_pct_within": 89.8
+      },
+      "WSH": {
+        "pre_median_days": 43.0,
+        "post_median_days": 5.0,
+        "pre_pct_within": 11.6,
+        "post_pct_within": 92.6
+      }
+    },
+    "evaluation_services": {
+      "jail": {
+        "deadline_days": 14,
+        "n_months": 105,
+        "break": "2022-01",
+        "level_change_pp": -11.572,
+        "p": 0.0002,
+        "p_OLS": 7.2e-07,
+        "sup_wald_unadjusted": {
+          "sup_F_max_joint": 20.5,
+          "sup_Wald_max_joint": 41.0,
+          "sup_F_break_t": 48.0,
+          "sup_F_break_month": "2022-01",
+          "minSSR_break_t": 48.0,
+          "n_candidate_breaks": 74,
+          "level_change_at_sup_F_break": -11.572,
+          "level_change_p_at_sup_F_break": 0.0002,
+          "level_change_p_at_sup_F_break_OLS": 7.2e-07,
+          "slope_change_at_sup_F_break": 0.3821,
+          "slope_change_p_at_sup_F_break": 0.0003,
+          "slope_change_p_at_sup_F_break_OLS": 1e-06,
+          "pre_slope_at_sup_F_break": 0.0497,
+          "post_slope_at_sup_F_break": 0.4318,
+          "p_note": "These p-values are for the month the search picked and are not adjusted for the search. Search-adjusted p-values are in model_checks_results.json (multiplicity). Fields ending _OLS use classical standard errors, the others HAC."
+        },
+        "median_days_sup_wald": {
+          "sup_F_max_joint": 243.4,
+          "sup_Wald_max_joint": 486.9,
+          "sup_F_break_t": 18.0,
+          "sup_F_break_month": "2019-07",
+          "minSSR_break_t": 16.0,
+          "n_candidate_breaks": 74,
+          "level_change_at_sup_F_break": -0.377,
+          "level_change_p_at_sup_F_break": 0.1128,
+          "level_change_p_at_sup_F_break_OLS": 0.2434,
+          "slope_change_at_sup_F_break": -0.2484,
+          "slope_change_p_at_sup_F_break": 7e-106,
+          "slope_change_p_at_sup_F_break_OLS": 9.5e-15,
+          "pre_slope_at_sup_F_break": 0.2523,
+          "post_slope_at_sup_F_break": 0.0039,
+          "p_note": "These p-values are for the month the search picked and are not adjusted for the search. Search-adjusted p-values are in model_checks_results.json (multiplicity). Fields ending _OLS use classical standard errors, the others HAC."
+        },
+        "at_own_break": {
+          "split_at": "2022-01",
+          "pre_mean_comp": 76.2,
+          "post_mean_comp": 78.0,
+          "change_pp": 1.7,
+          "pre_median_days": 13.0,
+          "post_median_days": 13.0,
+          "change_median_days": 0.0
+        },
+        "at_search_break": {
+          "split_at": "2024-04",
+          "pre_mean_comp": 74.2,
+          "post_mean_comp": 84.6,
+          "change_pp": 10.4,
+          "pre_median_days": 13.0,
+          "post_median_days": 13.0,
+          "change_median_days": 0.0
+        },
+        "seg_level_at_search_break_comp": {
+          "forced_break": "2024-04",
+          "level_change": 9.369,
+          "level_change_p": 0.0002,
+          "level_change_p_OLS": 0.0002,
+          "slope_change": 0.3638,
+          "slope_change_p": 2.1e-06,
+          "slope_change_p_OLS": 0.0047
+        },
+        "seg_level_at_search_break_med": {
+          "forced_break": "2024-04",
+          "level_change": -1.429,
+          "level_change_p": 3.8e-05,
+          "level_change_p_OLS": 8.2e-06,
+          "slope_change": -0.0596,
+          "slope_change_p": 4.3e-06,
+          "slope_change_p_OLS": 0.0002
+        }
+      },
+      "inpatient": {
+        "deadline_days": 7,
+        "n_months": 105,
+        "break": "2024-03",
+        "level_change_pp": 66.719,
+        "p": 3.2e-39,
+        "p_OLS": 8.6e-29,
+        "sup_wald_unadjusted": {
+          "sup_F_max_joint": 229.5,
+          "sup_Wald_max_joint": 459.1,
+          "sup_F_break_t": 74.0,
+          "sup_F_break_month": "2024-03",
+          "minSSR_break_t": 74.0,
+          "n_candidate_breaks": 74,
+          "level_change_at_sup_F_break": 66.719,
+          "level_change_p_at_sup_F_break": 3.2e-39,
+          "level_change_p_at_sup_F_break_OLS": 8.6e-29,
+          "slope_change_at_sup_F_break": 0.5814,
+          "slope_change_p_at_sup_F_break": 0.0024,
+          "slope_change_p_at_sup_F_break_OLS": 0.0067,
+          "pre_slope_at_sup_F_break": 0.0601,
+          "post_slope_at_sup_F_break": 0.6415,
+          "p_note": "These p-values are for the month the search picked and are not adjusted for the search. Search-adjusted p-values are in model_checks_results.json (multiplicity). Fields ending _OLS use classical standard errors, the others HAC."
+        },
+        "median_days_sup_wald": {
+          "sup_F_max_joint": 99.0,
+          "sup_Wald_max_joint": 197.9,
+          "sup_F_break_t": 76.0,
+          "sup_F_break_month": "2024-05",
+          "minSSR_break_t": 65.0,
+          "n_candidate_breaks": 74,
+          "level_change_at_sup_F_break": -42.296,
+          "level_change_p_at_sup_F_break": 0.002,
+          "level_change_p_at_sup_F_break_OLS": 1.3e-05,
+          "slope_change_at_sup_F_break": -0.2451,
+          "slope_change_p_at_sup_F_break": 0.3108,
+          "slope_change_p_at_sup_F_break_OLS": 0.6178,
+          "pre_slope_at_sup_F_break": 0.2089,
+          "post_slope_at_sup_F_break": -0.0362,
+          "p_note": "These p-values are for the month the search picked and are not adjusted for the search. Search-adjusted p-values are in model_checks_results.json (multiplicity). Fields ending _OLS use classical standard errors, the others HAC."
+        },
+        "at_own_break": {
+          "split_at": "2024-03",
+          "pre_mean_comp": 10.5,
+          "post_mean_comp": 89.1,
+          "change_pp": 78.6,
+          "pre_median_days": 34.0,
+          "post_median_days": 5.0,
+          "change_median_days": -29.0
+        },
+        "at_search_break": {
+          "split_at": "2024-04",
+          "pre_mean_comp": 11.0,
+          "post_mean_comp": 90.5,
+          "change_pp": 79.5,
+          "pre_median_days": 34.0,
+          "post_median_days": 5.0,
+          "change_median_days": -29.0
+        },
+        "seg_level_at_search_break_comp": {
+          "forced_break": "2024-04",
+          "level_change": 69.617,
+          "level_change_p": 4.8e-80,
+          "level_change_p_OLS": 8.8e-30,
+          "slope_change": 0.3272,
+          "slope_change_p": 0.0002,
+          "slope_change_p_OLS": 0.14
+        },
+        "seg_level_at_search_break_med": {
+          "forced_break": "2024-04",
+          "level_change": -44.053,
+          "level_change_p": 0.0011,
+          "level_change_p_OLS": 3.5e-06,
+          "slope_change": -0.2991,
+          "slope_change_p": 0.2124,
+          "slope_change_p_OLS": 0.5158
+        }
+      },
+      "restoration_series_at_search_break": {
+        "split_at": "2024-04",
+        "pre_mean_comp": 10.9,
+        "post_mean_comp": 90.8,
+        "change_pp": 79.9,
+        "pre_median_days": 40.0,
+        "post_median_days": 5.2,
+        "change_median_days": -34.8
+      },
+      "restoration_seg_level_at_search_break_med": {
+        "forced_break": "2024-04",
+        "level_change": -54.566,
+        "level_change_p": 1.5e-06,
+        "level_change_p_OLS": 1.5e-14,
+        "slope_change": -0.439,
+        "slope_change_p": 0.0382,
+        "slope_change_p_OLS": 0.1599
+      }
+    },
+    "ramp_vs_step": {
+      "median_days": {
+        "n_months": 105,
+        "n_candidate_locations": 74,
+        "n_ramp_location_pairs": 2701,
+        "candidate_span": "2019-05..2025-06",
+        "step": {
+          "break_month": "2023-10",
+          "ssr": 10250.0,
+          "level_change": -55.45,
+          "slope_change": -1.156,
+          "aic": 790.99,
+          "bic": 806.91
+        },
+        "ramp": {
+          "start_month": "2023-05",
+          "end_month": "2024-03",
+          "duration_months": 10,
+          "ssr": 8371.0,
+          "slope_vs_pretrend_per_month": -7.241,
+          "change_by_ramp_end_vs_pretrend": -72.41,
+          "aic": 771.73,
+          "bic": 790.3
+        },
+        "delta_aic_step_minus_ramp": 19.26,
+        "delta_bic_step_minus_ramp": 16.61,
+        "ramp_cells_within_2_aic": {
+          "n_cells": 6,
+          "start_months": [
+            "2023-05",
+            "2023-06"
+          ],
+          "end_months": [
+            "2024-02",
+            "2024-03",
+            "2024-04"
+          ]
+        },
+        "ar1_errors": {
+          "step": {
+            "break_month": "2020-07",
+            "llf": -361.94,
+            "rho": 0.939,
+            "aic": 737.88,
+            "bic": 756.45
+          },
+          "ramp": {
+            "start_month": "2023-05",
+            "end_month": "2024-04",
+            "llf": -357.81,
+            "rho": 0.584,
+            "aic": 731.61,
+            "bic": 752.85
+          },
+          "delta_aic_step_minus_ramp": 6.26,
+          "delta_bic_step_minus_ramp": 3.61
+        },
+        "step_null_bootstrap": {
+          "observed": 21.26,
+          "p_step_null_bootstrap": 0.009,
+          "crit_value_95pct": 8.96,
+          "reps": 999,
+          "seed": 20260727,
+          "rho_used": 0.697,
+          "resid_sd_used": 10.074
+        }
+      },
+      "pct_within_7day": {
+        "n_months": 105,
+        "n_candidate_locations": 74,
+        "n_ramp_location_pairs": 2701,
+        "candidate_span": "2019-05..2025-06",
+        "step": {
+          "break_month": "2024-04",
+          "ssr": 4442.7,
+          "level_change": 79.96,
+          "slope_change": 0.472,
+          "aic": 703.21,
+          "bic": 719.13
+        },
+        "ramp": {
+          "start_month": "2024-02",
+          "end_month": "2024-04",
+          "duration_months": 2,
+          "ssr": 4064.3,
+          "slope_vs_pretrend_per_month": 40.392,
+          "change_by_ramp_end_vs_pretrend": 80.78,
+          "aic": 695.86,
+          "bic": 714.44
+        },
+        "delta_aic_step_minus_ramp": 7.35,
+        "delta_bic_step_minus_ramp": 4.69,
+        "ramp_cells_within_2_aic": {
+          "n_cells": 2,
+          "start_months": [
+            "2024-01",
+            "2024-02"
+          ],
+          "end_months": [
+            "2024-04",
+            "2024-05"
+          ]
+        },
+        "ar1_errors": {
+          "step": {
+            "break_month": "2024-04",
+            "llf": -326.7,
+            "rho": 0.612,
+            "aic": 667.39,
+            "bic": 685.97
+          },
+          "ramp": {
+            "start_month": "2024-03",
+            "end_month": "2024-04",
+            "llf": -326.7,
+            "rho": 0.612,
+            "aic": 669.39,
+            "bic": 690.62
+          },
+          "delta_aic_step_minus_ramp": -2.0,
+          "delta_bic_step_minus_ramp": -4.65
+        },
+        "step_null_bootstrap": {
+          "observed": 9.35,
+          "p_step_null_bootstrap": 0.001,
+          "crit_value_95pct": 0.0,
+          "reps": 999,
+          "seed": 20260727,
+          "rho_used": 0.606,
+          "resid_sd_used": 6.632
+        }
+      }
+    }
+  },
+  "definition_sensitivity": {
+    "primary_strict": {
+      "pre_mean_pct": 10.9,
+      "post_mean_pct": 90.8,
+      "change_pp": 79.9
+    },
+    "alt2_lenient": {
+      "pre_mean_pct": 11.7,
+      "post_mean_pct": 94.1,
+      "change_pp": 82.4
+    },
+    "alt3_lenient": {
+      "pre_mean_pct": 12.6,
+      "post_mean_pct": 96.9,
+      "change_pp": 84.3
+    }
+  },
+  "n_break_searches": 6,
+  "note_on_p_values": "The six break searches in this file are part of a family of 13. No p-value for these searches is adjusted here for searching over months or for the number of searches; model_checks_results.json (multiplicity, backlog) gives both. The p-value for a step against a gradual change (step_null_bootstrap) does repeat the search over months in each simulated series.",
+  "note_on_size": "The median wait fell over several months, not in one step. Part of the rise in the on-time share is that fall crossing the 7-day limit, and its size depends on the break month and the model.",
+  "design_note": "One state and no comparison group assigned at random: the results show timing, not cause."
+}

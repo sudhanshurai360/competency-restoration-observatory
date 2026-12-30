@@ -3,7 +3,8 @@ MIT License
 Copyright (c) 2026 Sudhanshu Rai
 
 This MIT license applies to the SOFTWARE / CODE in this repository (the extraction,
-harmonization, and verification pipeline under `src/` and related scripts). The DATASET
+harmonization, and verification code under `src/`, and the analysis scripts under
+`paper/code/`, except the federal data files in `paper/code/county_data/`). The DATASET
 is licensed separately under CC-BY-4.0; see `LICENSE-DATA`.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

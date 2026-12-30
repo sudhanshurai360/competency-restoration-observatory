@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
 .DS_Store
+.venv/
+# case-level workbooks downloaded by paper/code/case_records.py
+*Apps-A-G.xls*
+# black-and-white version of Figure 2
+fig_or_print.pdf

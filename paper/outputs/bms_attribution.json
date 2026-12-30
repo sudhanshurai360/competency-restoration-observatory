@@ -1,0 +1,36 @@
+{
+  "bms_date": "2024-04",
+  "attribution_reports_n": 73,
+  "attribution_first": "2020-08",
+  "attribution_last": "2026-10",
+  "attribution_covers_every_post_break_report": true,
+  "attribution_missing_post_break": [],
+  "bms_mention_reports": [
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06",
+    "2024-07"
+  ],
+  "bms_mention_n": 5,
+  "bms_first_mention": "2024-03",
+  "bms_last_mention": "2024-07",
+  "bms_future_tense_reports": [
+    "2024-03",
+    "2024-04",
+    "2024-05",
+    "2024-06",
+    "2024-07"
+  ],
+  "bms_in_development_reports": [
+    "2024-06",
+    "2024-07"
+  ],
+  "bms_deployed_tool_reports": [
+    "2024-06",
+    "2024-07"
+  ],
+  "quote_attribution": "The data are pulled from the BHA Forensic Data System and Navigator Case Management System and based on the number of periods individuals waited for competency services in jail.",
+  "quote_future_tense": "Full adoption of the Bed Management System is anticipated to begin in April, 2024.",
+  "quote_in_development": "However, the ongoing reporting capabilities are still in development."
+}

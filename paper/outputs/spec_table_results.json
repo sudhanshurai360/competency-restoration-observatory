@@ -1,0 +1,372 @@
+{
+ "rows": [
+  {
+   "model": "single break (primary)",
+   "n": 105,
+   "break": "2024-04",
+   "ols_step": 80.0,
+   "pre_slope": -0.131,
+   "hac_ci": [
+    73.6,
+    86.3
+   ],
+   "classical_ci": [
+    74.4,
+    85.6
+   ],
+   "hac_se_vs_classical_pct": 14.6,
+   "ssr": 4443.0,
+   "aic_gauss": 401.2,
+   "lb_ols_lag6_p": 0.0,
+   "ar1_step": 71.3,
+   "ar1_ci": [
+    62.3,
+    80.3
+   ],
+   "rho": 0.606,
+   "lb_ar1_lag6_p": 0.1623,
+   "lb_ar1_lag12_p": 0.3351,
+   "hac_coverage_pct": 77.3,
+   "ar1_coverage_pct": 91.7
+  },
+  {
+   "model": "+ January 2020 step",
+   "n": 105,
+   "break": "2024-04",
+   "ols_step": 75.2,
+   "pre_slope": 0.114,
+   "hac_ci": [
+    68.4,
+    82.0
+   ],
+   "classical_ci": [
+    70.0,
+    80.3
+   ],
+   "hac_se_vs_classical_pct": 33.6,
+   "ssr": 3326.0,
+   "aic_gauss": 372.8,
+   "lb_ols_lag6_p": 0.0,
+   "ar1_step": 70.3,
+   "ar1_ci": [
+    62.8,
+    77.8
+   ],
+   "rho": 0.498,
+   "lb_ar1_lag6_p": 0.2774,
+   "lb_ar1_lag12_p": 0.5106,
+   "hac_coverage_pct": 79.9,
+   "ar1_coverage_pct": 91.0
+  },
+  {
+   "model": "+ December 2018 and January 2020 steps",
+   "n": 105,
+   "break": "2024-04",
+   "ols_step": 77.3,
+   "pre_slope": 0.031,
+   "hac_ci": [
+    70.3,
+    84.3
+   ],
+   "classical_ci": [
+    73.0,
+    81.6
+   ],
+   "hac_se_vs_classical_pct": 65.9,
+   "ssr": 2233.0,
+   "aic_gauss": 333.0,
+   "lb_ols_lag6_p": 0.0187,
+   "ar1_step": 74.5,
+   "ar1_ci": [
+    68.7,
+    80.4
+   ],
+   "rho": 0.369,
+   "lb_ar1_lag6_p": 0.5307,
+   "lb_ar1_lag12_p": 0.6381,
+   "hac_coverage_pct": 84.6,
+   "ar1_coverage_pct": 92.6
+  },
+  {
+   "model": "run-up then jump",
+   "n": 105,
+   "break": "2024-04",
+   "ols_step": 83.0,
+   "pre_slope": -0.19,
+   "hac_ci": [
+    79.1,
+    86.8
+   ],
+   "classical_ci": [
+    78.0,
+    88.0
+   ],
+   "hac_se_vs_classical_pct": -22.3,
+   "ssr": 3334.0,
+   "aic_gauss": 373.1,
+   "lb_ols_lag6_p": 0.0,
+   "ar1_step": 84.0,
+   "ar1_ci": [
+    76.0,
+    92.0
+   ],
+   "rho": 0.486,
+   "lb_ar1_lag6_p": 0.2451,
+   "lb_ar1_lag12_p": 0.279,
+   "fitted_march_to_april_jump": 54.2,
+   "ar1_fitted_march_to_april_jump": 56.1
+  },
+  {
+   "model": "run-up then jump + both pre-period steps",
+   "n": 105,
+   "break": "2024-04",
+   "ols_step": 81.3,
+   "pre_slope": -0.084,
+   "hac_ci": [
+    78.4,
+    84.3
+   ],
+   "classical_ci": [
+    77.9,
+    84.8
+   ],
+   "hac_se_vs_classical_pct": -14.1,
+   "ssr": 1324.0,
+   "aic_gauss": 280.1,
+   "lb_ols_lag6_p": 0.7526,
+   "ar1_step": 81.4,
+   "ar1_ci": [
+    77.7,
+    85.2
+   ],
+   "rho": 0.092,
+   "lb_ar1_lag6_p": 0.8561,
+   "lb_ar1_lag12_p": 0.626,
+   "fitted_march_to_april_jump": 54.5,
+   "ar1_fitted_march_to_april_jump": 54.7
+  },
+  {
+   "model": "completion-weighted",
+   "n": 105,
+   "break": "2024-04",
+   "ols_step": 80.6,
+   "pre_slope": -0.152,
+   "hac_ci": [
+    73.9,
+    87.3
+   ],
+   "classical_ci": [
+    75.6,
+    85.7
+   ],
+   "hac_se_vs_classical_pct": 34.1,
+   "ssr": 610393.0,
+   "aic_gauss": 918.1,
+   "lb_ols_lag6_p": 0.0
+  },
+  {
+   "model": "binomial-weighted (fitted p)",
+   "n": 105,
+   "break": "2024-04",
+   "ols_step": 80.3,
+   "pre_slope": -0.128,
+   "hac_ci": [
+    72.8,
+    87.8
+   ],
+   "classical_ci": [
+    75.3,
+    85.4
+   ],
+   "hac_se_vs_classical_pct": 50.5,
+   "ssr": 6838409.0,
+   "aic_gauss": 1171.8,
+   "lb_ols_lag6_p": 0.0
+  }
+ ],
+ "extras": {
+  "raw_change": 79.9,
+  "raw_change_vs_2020_2024_regime": 83.1,
+  "completion_weighted_means": [
+   10.9,
+   91.0
+  ],
+  "pre_max_pct": 30.0,
+  "post_min_pct": 76.0,
+  "n_candidate_breaks_rule": "ceil(0.15*n) trimmed from each end, floor 6; n=105 -> 74 candidates",
+  "error_structure_rows": [
+   {
+    "model": "single break (primary)",
+    "errors": "AR(1)",
+    "step": 70.7,
+    "ci": [
+     62.3,
+     79.2
+    ],
+    "aic": 665.4
+   },
+   {
+    "model": "single break (primary)",
+    "errors": "AR(2)",
+    "step": 64.8,
+    "ci": [
+     46.8,
+     82.9
+    ],
+    "aic": 662.6
+   },
+   {
+    "model": "single break (primary)",
+    "errors": "ARMA(1,1)",
+    "step": 64.0,
+    "ci": [
+     40.8,
+     87.1
+    ],
+    "aic": 661.5
+   },
+   {
+    "model": "+ January 2020 step",
+    "errors": "AR(1)",
+    "step": 69.7,
+    "ci": [
+     62.5,
+     77.0
+    ],
+    "aic": 649.0
+   },
+   {
+    "model": "+ January 2020 step",
+    "errors": "AR(2)",
+    "step": 65.5,
+    "ci": [
+     52.7,
+     78.2
+    ],
+    "aic": 647.2
+   },
+   {
+    "model": "+ January 2020 step",
+    "errors": "ARMA(1,1)",
+    "step": 64.1,
+    "ci": [
+     50.7,
+     77.5
+    ],
+    "aic": 644.8
+   },
+   {
+    "model": "+ December 2018 and January 2020 steps",
+    "errors": "AR(1)",
+    "step": 74.6,
+    "ci": [
+     69.1,
+     80.1
+    ],
+    "aic": 622.9
+   },
+   {
+    "model": "+ December 2018 and January 2020 steps",
+    "errors": "AR(2)",
+    "step": 73.9,
+    "ci": [
+     67.3,
+     80.6
+    ],
+    "aic": 624.8
+   },
+   {
+    "model": "+ December 2018 and January 2020 steps",
+    "errors": "ARMA(1,1)",
+    "step": 74.1,
+    "ci": [
+     67.3,
+     81.0
+    ],
+    "aic": 624.8
+   },
+   {
+    "model": "run-up then jump",
+    "errors": "AR(1)",
+    "step": 83.2,
+    "ci": [
+     72.2,
+     94.2
+    ],
+    "aic": 647.0
+   },
+   {
+    "model": "run-up then jump",
+    "errors": "AR(2)",
+    "step": 82.9,
+    "ci": [
+     69.2,
+     96.6
+    ],
+    "aic": 643.6
+   },
+   {
+    "model": "run-up then jump",
+    "errors": "ARMA(1,1)",
+    "step": 81.9,
+    "ci": [
+     68.1,
+     95.7
+    ],
+    "aic": 642.5
+   },
+   {
+    "model": "run-up then jump + both pre-period steps",
+    "errors": "AR(1)",
+    "step": 81.4,
+    "ci": [
+     76.4,
+     86.5
+    ],
+    "aic": 581.2
+   },
+   {
+    "model": "run-up then jump + both pre-period steps",
+    "errors": "AR(2)",
+    "step": 81.4,
+    "ci": [
+     76.3,
+     86.6
+    ],
+    "aic": 583.2
+   },
+   {
+    "model": "run-up then jump + both pre-period steps",
+    "errors": "ARMA(1,1)",
+    "step": 81.4,
+    "ci": [
+     76.3,
+     86.6
+    ],
+    "aic": 583.2
+   }
+  ],
+  "error_structure_range": [
+   64.0,
+   83.2,
+   40.8
+  ],
+  "break_selection_simulation": {
+   "single break (primary)": {
+    "reps": 500,
+    "selected_april_2024": 500
+   },
+   "run-up then jump": {
+    "reps": 500,
+    "selected_april_2024": 493
+   }
+  },
+  "bai_break_date": {
+   "step": 80.0,
+   "half_width_iid_months": 0.076,
+   "half_width_ar1_longrun_months": 0.308,
+   "integer_interval": "March-May 2024 under both (floor of half-width is 0)"
+  },
+  "runup_delta_aic_vs_step_ols": 28.1
+ }
+}

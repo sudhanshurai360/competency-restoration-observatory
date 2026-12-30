@@ -1,0 +1,839 @@
+{
+  "search_break_used": "2024-04",
+  "bed_management_checks": {
+    "source_attribution": {
+      "bms_date": "2024-04",
+      "attribution_reports_n": 73,
+      "attribution_first": "2020-08",
+      "attribution_last": "2026-10",
+      "attribution_covers_every_post_break_report": true,
+      "attribution_missing_post_break": [],
+      "bms_mention_reports": [
+        "2024-03",
+        "2024-04",
+        "2024-05",
+        "2024-06",
+        "2024-07"
+      ],
+      "bms_mention_n": 5,
+      "bms_first_mention": "2024-03",
+      "bms_last_mention": "2024-07",
+      "bms_future_tense_reports": [
+        "2024-03",
+        "2024-04",
+        "2024-05",
+        "2024-06",
+        "2024-07"
+      ],
+      "bms_in_development_reports": [
+        "2024-06",
+        "2024-07"
+      ],
+      "bms_deployed_tool_reports": [
+        "2024-06",
+        "2024-07"
+      ],
+      "quote_attribution": "The data are pulled from the BHA Forensic Data System and Navigator Case Management System and based on the number of periods individuals waited for competency services in jail.",
+      "quote_future_tense": "Full adoption of the Bed Management System is anticipated to begin in April, 2024.",
+      "quote_in_development": "However, the ongoing reporting capabilities are still in development.",
+      "in_development_months_after_bms_date": 3
+    },
+    "bms_date_source": "Trueblood reports of April to July 2024: 'Full adoption of the Bed Management System is anticipated to begin in April, 2024'",
+    "search_break": "2024-04",
+    "median_wait_break_month": "2023-10",
+    "duration_break_supF_argmax": "2024-04",
+    "duration_break_criteria_agree": false,
+    "duration_break_precedes_bms": true,
+    "duration_ramp_2023_04_to_2024_06": [
+      {
+        "period": "2023-04",
+        "med": 90.0,
+        "comp": 5.0
+      },
+      {
+        "period": "2023-05",
+        "med": 82.0,
+        "comp": 6.0
+      },
+      {
+        "period": "2023-06",
+        "med": 69.5,
+        "comp": 6.0
+      },
+      {
+        "period": "2023-07",
+        "med": 57.0,
+        "comp": 5.0
+      },
+      {
+        "period": "2023-08",
+        "med": 56.0,
+        "comp": 5.0
+      },
+      {
+        "period": "2023-09",
+        "med": 54.0,
+        "comp": 7.0
+      },
+      {
+        "period": "2023-10",
+        "med": 34.0,
+        "comp": 6.0
+      },
+      {
+        "period": "2023-11",
+        "med": 31.0,
+        "comp": 7.0
+      },
+      {
+        "period": "2023-12",
+        "med": 29.0,
+        "comp": 4.0
+      },
+      {
+        "period": "2024-01",
+        "med": 22.0,
+        "comp": 13.0
+      },
+      {
+        "period": "2024-02",
+        "med": 12.0,
+        "comp": 25.0
+      },
+      {
+        "period": "2024-03",
+        "med": 10.0,
+        "comp": 30.0
+      },
+      {
+        "period": "2024-04",
+        "med": 6.0,
+        "comp": 87.0
+      },
+      {
+        "period": "2024-05",
+        "med": 6.0,
+        "comp": 86.0
+      },
+      {
+        "period": "2024-06",
+        "med": 6.0,
+        "comp": 76.0
+      }
+    ],
+    "outlier_tail_around_bms_date": {
+      "2023-04": 304.0,
+      "2023-05": 199.0,
+      "2023-06": 144.0,
+      "2023-07": 111.0,
+      "2023-08": 76.0,
+      "2023-09": 40.0,
+      "2023-10": 8.0,
+      "2023-11": 7.0,
+      "2023-12": 17.0,
+      "2024-01": 9.0,
+      "2024-02": 1.0,
+      "2024-03": 0.0,
+      "2024-04": 0.0,
+      "2024-05": 0.0,
+      "2024-06": 0.0
+    },
+    "tail_is_monotonic_decline": false,
+    "tail_increases": [
+      {
+        "from_month": "2023-11",
+        "to_month": "2023-12",
+        "from_n": 7.0,
+        "to_n": 17.0
+      }
+    ],
+    "tail_first_zero_month": "2024-03",
+    "tail_first_zero_precedes_bms": true,
+    "orders_signed_pre_post_mean": {
+      "pre": 138.2,
+      "post": 174.0,
+      "pct_change": 25.9
+    },
+    "orders_signed_pct_change_12mo_pre_window": 17.1,
+    "orders_signed_discontinuity_at_search_break": {
+      "level_change": 13.7,
+      "level_change_p": 0.1305,
+      "level_change_p_OLS": 0.1982,
+      "slope_change": -0.764,
+      "slope_change_p": 0.0072,
+      "slope_change_p_OLS": 0.1608
+    }
+  },
+  "ocrp": {
+    "fisher_own_rate_2x2": [
+      [
+        43,
+        117
+      ],
+      [
+        15,
+        20
+      ]
+    ],
+    "fisher_p_own_rate": 0.069,
+    "window": {
+      "pre_first_period": "2020-08",
+      "pre_last_period": "2024-03",
+      "post_first_period": "2024-04",
+      "post_last_period": "2026-09"
+    },
+    "pre_months_with_data": 23,
+    "post_months_with_data": 28,
+    "pre_completions": 58,
+    "post_completions": 137,
+    "pre_pct_within_person_weighted": 74.2,
+    "post_pct_within_person_weighted": 85.5,
+    "pre_pct_within_month_averaged": 73.0,
+    "post_pct_within_month_averaged": 90.0,
+    "fisher_exact_2x2": [
+      [
+        58,
+        137
+      ],
+      [
+        10262,
+        5223
+      ]
+    ],
+    "fisher_p": 0.0,
+    "significant_at_05": true,
+    "total_ocrp_completions_full_panel": 195,
+    "total_inpatient_completions_TOTAL_row": 15485,
+    "sum_of_WSH_ESH_RTF_rows": 15485,
+    "enrollment_note": "Counts here are completions, not people enrolled."
+  },
+  "yearly_median_by_service": {
+    "jail_eval_14d": {
+      "deadline_days": 14,
+      "yearly_median": {
+        "2018": 10.0,
+        "2019": 12.2,
+        "2020": 13.0,
+        "2021": 13.0,
+        "2022": 14.0,
+        "2023": 14.0,
+        "2024": 13.0,
+        "2025": 13.0,
+        "2026": 13.0
+      },
+      "last_12mo_median": 13.0,
+      "last_12mo_pct_of_deadline": 92.9
+    },
+    "inpatient_eval_7d": {
+      "deadline_days": 7,
+      "yearly_median": {
+        "2018": 31.8,
+        "2019": 36.0,
+        "2020": 35.5,
+        "2021": 35.0,
+        "2022": 34.5,
+        "2023": 47.0,
+        "2024": 6.0,
+        "2025": 5.0,
+        "2026": 4.0
+      },
+      "last_12mo_median": 5.0,
+      "last_12mo_pct_of_deadline": 71.4
+    },
+    "restoration_7d": {
+      "deadline_days": 7,
+      "yearly_median": {
+        "2018": 28.2,
+        "2019": 40.5,
+        "2020": 37.5,
+        "2021": 40.0,
+        "2022": 63.5,
+        "2023": 63.2,
+        "2024": 6.0,
+        "2025": 5.0,
+        "2026": 5.0
+      },
+      "last_12mo_median": 5.0,
+      "last_12mo_pct_of_deadline": 71.4
+    }
+  },
+  "second_break": {
+    "subsample": "2024-04..2026-09 (30 months, from the April 2024 break)",
+    "minSSR_break": "2025-03",
+    "minSSR_level_change_pp": 6.55,
+    "minSSR_p_unadjusted": 4.9e-05,
+    "supF_argmax_break": "2025-02",
+    "supF_argmax_wald": 39.5,
+    "supF_level_change_pp": 6.08,
+    "supF_level_change_p_OLS": 0.0669,
+    "supF_slope_change_pp": -0.0875,
+    "supF_slope_change_p_OLS": 0.8505,
+    "supF_p_unadjusted": 0.0004,
+    "criteria_agree": false,
+    "search_adjusted_null": {
+      "p_search_robust": 0.6016,
+      "p_below_05": false,
+      "crit_pct": 95,
+      "crit_value_wald": 276.9,
+      "critical_value_95pct": 276.9,
+      "observed": 39.5,
+      "reps": 250,
+      "seed": 20260727,
+      "calibration": "ar1",
+      "rho_used": 0.156,
+      "ar1_rho": 0.156,
+      "resid_sd_used": 4.204
+    },
+    "post_break_mean_pct": 90.8,
+    "post_break_min_pct": 76.0,
+    "last_12mo_mean_pct": 93.6
+  },
+  "tail": {
+    "search_break": "2024-04",
+    "post_break_months": 25,
+    "post_break_nonzero_months": {
+      "2024-08": {
+        "n_spans": 1,
+        "max_days": 44.0
+      },
+      "2024-09": {
+        "n_spans": 1,
+        "max_days": 74.0
+      },
+      "2024-10": {
+        "n_spans": 1,
+        "max_days": 44.0
+      },
+      "2024-11": {
+        "n_spans": 2,
+        "max_days": 74.0
+      },
+      "2024-12": {
+        "n_spans": 1,
+        "max_days": 77.0
+      },
+      "2025-04": {
+        "n_spans": 1,
+        "max_days": 70.0
+      },
+      "2026-01": {
+        "n_spans": 1,
+        "max_days": 86.0
+      }
+    },
+    "post_break_zero_months_count": 18,
+    "first_zero_month_within_post_break_window": "2024-04",
+    "most_recent_period_in_outliers": "2026-04",
+    "most_recent_nonzero_period": "2026-01",
+    "most_recent_nonzero_n_spans": 1,
+    "most_recent_nonzero_max_days": 86.0,
+    "peak_period": "2022-11",
+    "peak_n_spans": 482,
+    "peak_max_days": 274.0,
+    "post_break_mean_n_spans": 0.32,
+    "pct_fall_from_peak": 99.9,
+    "long_waits_2023_11": 7,
+    "long_waits_2023_12": 17
+  },
+  "net_flow": {
+    "corr_cum_netflow_vs_backlog_spans": 0.95,
+    "n_overlapping_months": 88,
+    "postbreak_completed_over_signed": 1.0,
+    "level_note": "The cumulative level depends on the starting month, so only the correlation and the ratio are reported."
+  },
+  "rtf_share": {
+    "completions_by_year": {
+      "ESH": {
+        "2018": 201,
+        "2019": 286,
+        "2020": 207,
+        "2021": 258,
+        "2022": 363,
+        "2023": 369,
+        "2024": 408,
+        "2025": 475,
+        "2026": 308
+      },
+      "RTF": {
+        "2018": 131,
+        "2019": 426,
+        "2020": 402,
+        "2021": 361,
+        "2022": 349,
+        "2023": 324,
+        "2024": 242,
+        "2025": 128,
+        "2026": 97
+      },
+      "WSH": {
+        "2018": 823,
+        "2019": 990,
+        "2020": 645,
+        "2021": 1051,
+        "2022": 1035,
+        "2023": 1487,
+        "2024": 1455,
+        "2025": 1539,
+        "2026": 1125
+      }
+    },
+    "share_pct_by_year": {
+      "ESH": {
+        "2018": 17.4,
+        "2019": 16.8,
+        "2020": 16.5,
+        "2021": 15.4,
+        "2022": 20.8,
+        "2023": 16.9,
+        "2024": 19.4,
+        "2025": 22.2,
+        "2026": 20.1
+      },
+      "RTF": {
+        "2018": 11.3,
+        "2019": 25.0,
+        "2020": 32.1,
+        "2021": 21.6,
+        "2022": 20.0,
+        "2023": 14.9,
+        "2024": 11.5,
+        "2025": 6.0,
+        "2026": 6.3
+      },
+      "WSH": {
+        "2018": 71.3,
+        "2019": 58.2,
+        "2020": 51.4,
+        "2021": 62.9,
+        "2022": 59.2,
+        "2023": 68.2,
+        "2024": 69.1,
+        "2025": 71.8,
+        "2026": 73.5
+      }
+    },
+    "rtf_share_peak_to_recent": {
+      "peak": 32.1,
+      "recent": 6.3
+    },
+    "wsh_share_recent_years": [
+      2023,
+      2024,
+      2025
+    ],
+    "wsh_share_recent_range": {
+      "min": 68.2,
+      "max": 71.8
+    }
+  },
+  "bed_availability_delays": {
+    "by_month": {
+      "2020-03": {
+        "bed": 0.0,
+        "total": 56.0,
+        "unknown_share_pct": 100.0,
+        "share_pct": 0.0
+      },
+      "2020-04": {
+        "bed": 0.0,
+        "total": 67.0,
+        "unknown_share_pct": 100.0,
+        "share_pct": 0.0
+      },
+      "2020-05": {
+        "bed": 4.0,
+        "total": 72.0,
+        "unknown_share_pct": 94.4,
+        "share_pct": 5.6
+      },
+      "2020-06": {
+        "bed": 59.0,
+        "total": 61.0,
+        "unknown_share_pct": 1.6,
+        "share_pct": 96.7
+      },
+      "2020-07": {
+        "bed": 68.0,
+        "total": 71.0,
+        "unknown_share_pct": 1.4,
+        "share_pct": 95.8
+      },
+      "2020-08": {
+        "bed": 49.0,
+        "total": 55.0,
+        "unknown_share_pct": 7.3,
+        "share_pct": 89.1
+      },
+      "2020-09": {
+        "bed": 37.0,
+        "total": 41.0,
+        "unknown_share_pct": 9.8,
+        "share_pct": 90.2
+      },
+      "2020-10": {
+        "bed": 51.0,
+        "total": 52.0,
+        "unknown_share_pct": 1.9,
+        "share_pct": 98.1
+      },
+      "2020-11": {
+        "bed": 78.0,
+        "total": 81.0,
+        "unknown_share_pct": 2.5,
+        "share_pct": 96.3
+      },
+      "2020-12": {
+        "bed": 58.0,
+        "total": 99.0,
+        "unknown_share_pct": 40.4,
+        "share_pct": 58.6
+      },
+      "2021-01": {
+        "bed": 36.0,
+        "total": 90.0,
+        "unknown_share_pct": 57.8,
+        "share_pct": 40.0
+      },
+      "2021-02": {
+        "bed": 68.0,
+        "total": 69.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 98.6
+      },
+      "2021-03": {
+        "bed": 40.0,
+        "total": 41.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 97.6
+      },
+      "2021-04": {
+        "bed": 8.0,
+        "total": 9.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 88.9
+      },
+      "2021-05": {
+        "bed": 12.0,
+        "total": 13.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 92.3
+      },
+      "2021-06": {
+        "bed": 9.0,
+        "total": 10.0,
+        "unknown_share_pct": 10.0,
+        "share_pct": 90.0
+      },
+      "2021-07": {
+        "bed": 1.0,
+        "total": 5.0,
+        "unknown_share_pct": 80.0,
+        "share_pct": 20.0
+      },
+      "2021-08": {
+        "bed": 17.0,
+        "total": 33.0,
+        "unknown_share_pct": 48.5,
+        "share_pct": 51.5
+      },
+      "2021-09": {
+        "bed": 89.0,
+        "total": 89.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 100.0
+      },
+      "2021-10": {
+        "bed": 51.0,
+        "total": 85.0,
+        "unknown_share_pct": 38.8,
+        "share_pct": 60.0
+      },
+      "2021-11": {
+        "bed": 77.0,
+        "total": 111.0,
+        "unknown_share_pct": 29.7,
+        "share_pct": 69.4
+      },
+      "2021-12": {
+        "bed": 88.0,
+        "total": 92.0,
+        "unknown_share_pct": 2.2,
+        "share_pct": 95.7
+      },
+      "2022-01": {
+        "bed": 156.0,
+        "total": 159.0,
+        "unknown_share_pct": 1.3,
+        "share_pct": 98.1
+      },
+      "2022-02": {
+        "bed": 140.0,
+        "total": 143.0,
+        "unknown_share_pct": 2.1,
+        "share_pct": 97.9
+      },
+      "2022-03": {
+        "bed": 136.0,
+        "total": 142.0,
+        "unknown_share_pct": 4.2,
+        "share_pct": 95.8
+      },
+      "2022-04": {
+        "bed": 150.0,
+        "total": 157.0,
+        "unknown_share_pct": 3.2,
+        "share_pct": 95.5
+      },
+      "2022-05": {
+        "bed": 255.0,
+        "total": 264.0,
+        "unknown_share_pct": 2.3,
+        "share_pct": 96.6
+      },
+      "2022-06": {
+        "bed": 339.0,
+        "total": 350.0,
+        "unknown_share_pct": 2.0,
+        "share_pct": 96.9
+      },
+      "2022-07": {
+        "bed": 343.0,
+        "total": 361.0,
+        "unknown_share_pct": 3.6,
+        "share_pct": 95.0
+      },
+      "2022-08": {
+        "bed": 382.0,
+        "total": 399.0,
+        "unknown_share_pct": 3.5,
+        "share_pct": 95.7
+      },
+      "2022-09": {
+        "bed": 441.0,
+        "total": 462.0,
+        "unknown_share_pct": 3.9,
+        "share_pct": 95.5
+      },
+      "2022-11": {
+        "bed": 472.0,
+        "total": 485.0,
+        "unknown_share_pct": 1.9,
+        "share_pct": 97.3
+      },
+      "2022-12": {
+        "bed": 450.0,
+        "total": 464.0,
+        "unknown_share_pct": 1.9,
+        "share_pct": 97.0
+      },
+      "2023-02": {
+        "bed": 384.0,
+        "total": 396.0,
+        "unknown_share_pct": 1.8,
+        "share_pct": 97.0
+      },
+      "2023-03": {
+        "bed": 296.0,
+        "total": 358.0,
+        "unknown_share_pct": 17.0,
+        "share_pct": 82.7
+      },
+      "2023-04": {
+        "bed": 298.0,
+        "total": 305.0,
+        "unknown_share_pct": 2.0,
+        "share_pct": 97.7
+      },
+      "2023-05": {
+        "bed": 197.0,
+        "total": 202.0,
+        "unknown_share_pct": 1.0,
+        "share_pct": 97.5
+      },
+      "2023-06": {
+        "bed": 143.0,
+        "total": 144.0,
+        "unknown_share_pct": 0.7,
+        "share_pct": 99.3
+      },
+      "2023-07": {
+        "bed": 110.0,
+        "total": 111.0,
+        "unknown_share_pct": 0.9,
+        "share_pct": 99.1
+      },
+      "2023-08": {
+        "bed": 76.0,
+        "total": 76.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 100.0
+      },
+      "2023-09": {
+        "bed": 24.0,
+        "total": 40.0,
+        "unknown_share_pct": 40.0,
+        "share_pct": 60.0
+      },
+      "2023-10": {
+        "bed": 8.0,
+        "total": 8.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 100.0
+      },
+      "2023-11": {
+        "bed": 7.0,
+        "total": 7.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 100.0
+      },
+      "2023-12": {
+        "bed": 16.0,
+        "total": 17.0,
+        "unknown_share_pct": 5.9,
+        "share_pct": 94.1
+      },
+      "2024-01": {
+        "bed": 8.0,
+        "total": 9.0,
+        "unknown_share_pct": 11.1,
+        "share_pct": 88.9
+      },
+      "2024-02": {
+        "bed": 0.0,
+        "total": 1.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 0.0
+      },
+      "2024-08": {
+        "bed": 1.0,
+        "total": 1.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 100.0
+      },
+      "2024-09": {
+        "bed": 0.0,
+        "total": 1.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 0.0
+      },
+      "2024-10": {
+        "bed": 0.0,
+        "total": 1.0,
+        "unknown_share_pct": 100.0,
+        "share_pct": 0.0
+      },
+      "2024-11": {
+        "bed": 0.0,
+        "total": 2.0,
+        "unknown_share_pct": 50.0,
+        "share_pct": 0.0
+      },
+      "2024-12": {
+        "bed": 0.0,
+        "total": 1.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 0.0
+      },
+      "2025-04": {
+        "bed": 0.0,
+        "total": 1.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 0.0
+      },
+      "2026-01": {
+        "bed": 0.0,
+        "total": 1.0,
+        "unknown_share_pct": 0.0,
+        "share_pct": 0.0
+      }
+    },
+    "pre_break_coded_delay_pct": 99.9,
+    "post_break_coded_delay_n": 8,
+    "share_mean_all_months_unfiltered": 71.9,
+    "share_mean_clean": 90.8,
+    "share_range_clean": [
+      51.5,
+      100.0
+    ],
+    "n_months_clean": 36,
+    "excluded_low_volume_months": [
+      "2021-04",
+      "2021-07",
+      "2023-10",
+      "2023-11",
+      "2024-01",
+      "2024-02",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-04",
+      "2026-01"
+    ],
+    "excluded_unknown_dominated_months": [
+      "2020-03",
+      "2020-04",
+      "2020-05",
+      "2021-01"
+    ],
+    "jail_bed_share_pct": 0.3,
+    "jail_bed_n": 2,
+    "jail_total_n": 575,
+    "jail_notapplicable_n": 573,
+    "delay_window": {
+      "start": "2020-03",
+      "end": "2026-04",
+      "n_periods": 72
+    }
+  },
+  "restoration_minus_jail": {
+    "compliance_pct_difference": {
+      "minSSR_break": "2024-04",
+      "level_change": 70.595,
+      "level_change_p": 6.1e-87,
+      "level_change_p_OLS": 2.5e-39,
+      "sup_wald_unadjusted": {
+        "sup_F_max_joint": 258.7,
+        "sup_Wald_max_joint": 517.4,
+        "sup_F_break_t": 75.0,
+        "sup_F_break_month": "2024-04",
+        "minSSR_break_t": 75.0,
+        "n_candidate_breaks": 74,
+        "level_change_at_sup_F_break": 70.595,
+        "level_change_p_at_sup_F_break": 6.1e-87,
+        "level_change_p_at_sup_F_break_OLS": 2.5e-39,
+        "slope_change_at_sup_F_break": 0.108,
+        "slope_change_p_at_sup_F_break": 0.2603,
+        "slope_change_p_at_sup_F_break_OLS": 0.523,
+        "pre_slope_at_sup_F_break": -0.0499,
+        "post_slope_at_sup_F_break": 0.0581,
+        "p_note": "These p-values are for the month the search picked and are not adjusted for the search. Search-adjusted p-values are in model_checks_results.json (multiplicity). Fields ending _OLS use classical standard errors, the others HAC."
+      }
+    },
+    "median_days_difference": {
+      "minSSR_break": "2023-10",
+      "level_change": -54.694,
+      "level_change_p": 4.7e-11,
+      "level_change_p_OLS": 6.3e-24,
+      "sup_wald_unadjusted": {
+        "sup_F_max_joint": 169.0,
+        "sup_Wald_max_joint": 338.1,
+        "sup_F_break_t": 75.0,
+        "sup_F_break_month": "2024-04",
+        "minSSR_break_t": 69.0,
+        "n_candidate_breaks": 74,
+        "level_change_at_sup_F_break": -53.137,
+        "level_change_p_at_sup_F_break": 2.4e-06,
+        "level_change_p_at_sup_F_break_OLS": 4.2e-14,
+        "slope_change_at_sup_F_break": -0.3794,
+        "slope_change_p_at_sup_F_break": 0.0715,
+        "slope_change_p_at_sup_F_break_OLS": 0.2225,
+        "pre_slope_at_sup_F_break": 0.3555,
+        "post_slope_at_sup_F_break": -0.0239,
+        "p_note": "These p-values are for the month the search picked and are not adjusted for the search. Search-adjusted p-values are in model_checks_results.json (multiplicity). Fields ending _OLS use classical standard errors, the others HAC."
+      }
+    }
+  },
+  "multiplicity_note": "This file has three break searches: a second break after April 2024, and restoration minus jail evaluation for the on-time share and for the median wait. With six in its_results.json and four on the long-wait count they make 13. Only second_break/search_adjusted_null is adjusted for its own search; no p-value here is adjusted for the number of searches. model_checks_results.json (multiplicity, backlog) gives both. The search on the median wait in bed_management_checks repeats one in its_results.json."
+}

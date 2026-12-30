@@ -1,0 +1,379 @@
+{
+ "completions": {
+  "completed": 3651,
+  "admitted": 3635,
+  "admitted_pct": 99.6,
+  "other": 16,
+  "other_kinds": [
+   "Court Order Withdrawn",
+   "Inpatient Order Amended to OCR",
+   "Inpatient Order Amended to Outpatient Evaluation"
+  ],
+  "never_completed": 36,
+  "still_pending_in_last_file": 17,
+  "not_in_last_file_without_completion": 19,
+  "largest_nonadmission_share": {
+   "n": 35,
+   "of": 3670,
+   "pct": 0.95
+  }
+ },
+ "against_monthly_table": {
+  "by_month": {
+   "2024-12": {
+    "admitted": 174,
+    "panel": 175,
+    "difference": -1
+   },
+   "2025-01": {
+    "admitted": 186,
+    "panel": 187,
+    "difference": -1
+   },
+   "2025-02": {
+    "admitted": 142,
+    "panel": 143,
+    "difference": -1
+   },
+   "2025-03": {
+    "admitted": 192,
+    "panel": 192,
+    "difference": 0
+   },
+   "2025-04": {
+    "admitted": 192,
+    "panel": 197,
+    "difference": -5
+   },
+   "2025-05": {
+    "admitted": 175,
+    "panel": 177,
+    "difference": -2
+   },
+   "2025-06": {
+    "admitted": 167,
+    "panel": 172,
+    "difference": -5
+   },
+   "2025-07": {
+    "admitted": 192,
+    "panel": 196,
+    "difference": -4
+   },
+   "2025-08": {
+    "admitted": 178,
+    "panel": 182,
+    "difference": -4
+   },
+   "2025-09": {
+    "admitted": 175,
+    "panel": 177,
+    "difference": -2
+   },
+   "2025-10": {
+    "admitted": 185,
+    "panel": 187,
+    "difference": -2
+   },
+   "2025-11": {
+    "admitted": 156,
+    "panel": 158,
+    "difference": -2
+   },
+   "2025-12": {
+    "admitted": 174,
+    "panel": 174,
+    "difference": 0
+   },
+   "2026-01": {
+    "admitted": 158,
+    "panel": 160,
+    "difference": -2
+   },
+   "2026-02": {
+    "admitted": 163,
+    "panel": 165,
+    "difference": -2
+   },
+   "2026-03": {
+    "admitted": 178,
+    "panel": 181,
+    "difference": -3
+   },
+   "2026-04": {
+    "admitted": 153,
+    "panel": 155,
+    "difference": -2
+   },
+   "2026-05": {
+    "admitted": 142,
+    "panel": 144,
+    "difference": -2
+   },
+   "2026-06": {
+    "admitted": 189,
+    "panel": 191,
+    "difference": -2
+   },
+   "2026-07": {
+    "admitted": 185,
+    "panel": 188,
+    "difference": -3
+   },
+   "2026-08": {
+    "admitted": 169,
+    "panel": 169,
+    "difference": 0
+   },
+   "2026-09": {
+    "admitted": 10,
+    "panel": 177,
+    "difference": -167
+   }
+  },
+  "full_months": 21,
+  "largest_difference": 5,
+  "mean_difference": -2.14,
+  "sd_difference": 1.5,
+  "total_difference": -45,
+  "months_equal": [
+   "2025-03",
+   "2025-12",
+   "2026-08"
+  ],
+  "difference_from_other_dispositions_pct": 35.6
+ },
+ "wait_to_admission": {
+  "n": 3635,
+  "dropped": 0,
+  "median_days": 5.0,
+  "within_7_pct": 93.0,
+  "within_14_pct": 96.8,
+  "by_offense": {
+   "felony": {
+    "n": 2906,
+    "median_days": 5.0,
+    "within_7_pct": 93.1,
+    "within_14_pct": 97.0
+   },
+   "misdemeanor": {
+    "n": 729,
+    "median_days": 5.0,
+    "within_7_pct": 92.7,
+    "within_14_pct": 95.7
+   }
+  },
+  "by_type": {
+   "felony, first or 180-day final": {
+    "n": 2797,
+    "median_days": 5.0,
+    "within_7_pct": 93.1,
+    "within_14_pct": 97.0
+   },
+   "felony, later": {
+    "n": 109,
+    "median_days": 5.0,
+    "within_7_pct": 93.6,
+    "within_14_pct": null
+   },
+   "misdemeanor": {
+    "n": 729,
+    "median_days": 5.0,
+    "within_7_pct": 92.7,
+    "within_14_pct": 95.7
+   }
+  },
+  "by_facility": {
+   "ESH": {
+    "n": 769,
+    "median_days": 5.0,
+    "within_7_pct": 89.6,
+    "within_14_pct": 95.7
+   },
+   "RTF": {
+    "n": 231,
+    "median_days": 6.0,
+    "within_7_pct": 89.2,
+    "within_14_pct": 94.8
+   },
+   "WSH": {
+    "n": 2635,
+    "median_days": 5.0,
+    "within_7_pct": 94.3,
+    "within_14_pct": 97.3
+   }
+  }
+ },
+ "median_wait_december_2024": {
+  "by_month_of_order": {
+   "n": 171,
+   "days": 6.0
+  },
+  "by_month_of_completion": {
+   "n": 174,
+   "days": 6.0
+  }
+ },
+ "wait_by_day_feb_jul_2025": {
+  "n": 1060,
+  "pct_by_day": {
+   "0": 0.9,
+   "1": 1.3,
+   "2": 10.3,
+   "3": 15.0,
+   "4": 10.2,
+   "5": 21.6,
+   "6": 22.2,
+   "7": 11.4,
+   "8": 2.4,
+   "9 or more": 4.7
+  }
+ },
+ "counties": {
+  "with_20_or_more": 25,
+  "share_of_cases_pct": 96.8,
+  "in_smaller_counties": 118,
+  "smaller_counties": 14,
+  "highest_within_7_pct": 100.0,
+  "rows": {
+   "King": {
+    "n": 911,
+    "median_days": 5.0,
+    "within_7_pct": 93.9,
+    "p_vs_overall_holm": 1.0
+   },
+   "Pierce": {
+    "n": 511,
+    "median_days": 5.0,
+    "within_7_pct": 93.2,
+    "p_vs_overall_holm": 1.0
+   },
+   "Clark": {
+    "n": 271,
+    "median_days": 5.0,
+    "within_7_pct": 95.2,
+    "p_vs_overall_holm": 1.0
+   },
+   "Spokane": {
+    "n": 264,
+    "median_days": 5.0,
+    "within_7_pct": 93.2,
+    "p_vs_overall_holm": 1.0
+   },
+   "Snohomish": {
+    "n": 214,
+    "median_days": 5.0,
+    "within_7_pct": 92.1,
+    "p_vs_overall_holm": 1.0
+   },
+   "Thurston": {
+    "n": 200,
+    "median_days": 4.0,
+    "within_7_pct": 97.0,
+    "p_vs_overall_holm": 0.5799
+   },
+   "Whatcom": {
+    "n": 181,
+    "median_days": 6.0,
+    "within_7_pct": 94.5,
+    "p_vs_overall_holm": 1.0
+   },
+   "Yakima": {
+    "n": 111,
+    "median_days": 6.0,
+    "within_7_pct": 86.5,
+    "p_vs_overall_holm": 0.325
+   },
+   "Kitsap": {
+    "n": 108,
+    "median_days": 4.0,
+    "within_7_pct": 94.4,
+    "p_vs_overall_holm": 1.0
+   },
+   "Benton": {
+    "n": 93,
+    "median_days": 6.0,
+    "within_7_pct": 94.6,
+    "p_vs_overall_holm": 1.0
+   },
+   "Cowlitz": {
+    "n": 90,
+    "median_days": 6.0,
+    "within_7_pct": 88.9,
+    "p_vs_overall_holm": 1.0
+   },
+   "Franklin": {
+    "n": 43,
+    "median_days": 6.0,
+    "within_7_pct": 83.7,
+    "p_vs_overall_holm": 0.6244
+   },
+   "Stevens": {
+    "n": 37,
+    "median_days": 2.0,
+    "within_7_pct": 83.8,
+    "p_vs_overall_holm": 0.8754
+   },
+   "Chelan": {
+    "n": 34,
+    "median_days": 6.0,
+    "within_7_pct": 61.8,
+    "p_vs_overall_holm": 5.4e-06
+   }
+  },
+  "other_counties_combined": {
+   "counties": 11,
+   "n": 449,
+   "within_7_pct": 95.3,
+   "lowest_p_vs_overall_holm": 1.0
+  }
+ },
+ "county_measures": {
+  "counties": 25,
+  "income_column": "Median_Household_Income_2021",
+  "spearman": {
+   "rural_urban_code": {
+    "rho": 0.33,
+    "p": 0.11
+   },
+   "log_population": {
+    "rho": -0.28,
+    "p": 0.18
+   },
+   "median_income": {
+    "rho": -0.14,
+    "p": 0.51
+   },
+   "pct_hispanic": {
+    "rho": -0.33,
+    "p": 0.11
+   },
+   "pct_black": {
+    "rho": 0.09,
+    "p": 0.67
+   }
+  },
+  "pct_hispanic": {
+   "pearson": [
+    -0.42,
+    0.035
+   ],
+   "without_chelan_franklin_yakima": {
+    "spearman": [
+     -0.05,
+     0.84
+    ],
+    "pearson": [
+     -0.05,
+     0.81
+    ]
+   },
+   "leaving_out_one_county": {
+    "spearman_negative_and_not_significant": 24,
+    "pearson_significant": 23,
+    "of": 25
+   },
+   "share_of_weighted_covariance_from_the_three_pct": 94.0
+  }
+ }
+}

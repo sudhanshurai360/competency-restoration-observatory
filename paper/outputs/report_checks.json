@@ -1,0 +1,222 @@
+{
+ "reports": 95,
+ "dashboard_mentions": {
+  "2026-09": "Staff use the Enterprise Bed Management dashboard to continuously monitor patient occupancy trends, and an executive bed management committee meets three times per week to address systemic challenges.",
+  "2026-10": "Staff use the Enterprise Bed Management dashboard to continuously monitor patient occupancy trends, and an executive bed management committee meets three times per week to address systemic challenges."
+ },
+ "reports_naming_the_forensic_data_system": 94,
+ "reports_naming_it_with_navigator": 73,
+ "reports_naming_bed_management_as_a_data_source": [],
+ "revisions": {
+  "restoration": {
+   "months_in_more_than_one_report": 106,
+   "of_these_from_january_2018": 104,
+   "largest_points": 19.0,
+   "largest_month": "2018-12",
+   "months_over_1_point": [
+    "2018-08",
+    "2018-09",
+    "2018-10",
+    "2018-11",
+    "2018-12",
+    "2019-01",
+    "2019-02",
+    "2019-03",
+    "2019-06",
+    "2019-07",
+    "2019-08",
+    "2019-09",
+    "2020-10",
+    "2020-11",
+    "2021-03",
+    "2021-04",
+    "2022-02",
+    "2022-03",
+    "2022-05",
+    "2022-06",
+    "2022-10",
+    "2023-01"
+   ],
+   "largest_from_july_2019": 3.0,
+   "first_and_latest_printed_2018_2019": {
+    "2018-01": [
+     9.0,
+     9.0
+    ],
+    "2018-02": [
+     9.0,
+     9.0
+    ],
+    "2018-03": [
+     9.0,
+     9.0
+    ],
+    "2018-04": [
+     8.0,
+     8.0
+    ],
+    "2018-05": [
+     9.0,
+     9.0
+    ],
+    "2018-06": [
+     7.0,
+     7.0
+    ],
+    "2018-07": [
+     10.0,
+     10.0
+    ],
+    "2018-08": [
+     7.0,
+     18.0
+    ],
+    "2018-09": [
+     5.0,
+     13.0
+    ],
+    "2018-10": [
+     5.0,
+     15.0
+    ],
+    "2018-11": [
+     6.0,
+     0.0
+    ],
+    "2018-12": [
+     10.0,
+     29.0
+    ],
+    "2019-01": [
+     10.0,
+     24.0
+    ],
+    "2019-02": [
+     8.0,
+     23.0
+    ],
+    "2019-03": [
+     22.0,
+     20.0
+    ],
+    "2019-04": [
+     28.0,
+     29.0
+    ],
+    "2019-05": [
+     19.0,
+     19.0
+    ],
+    "2019-06": [
+     16.0,
+     18.0
+    ]
+   }
+  },
+  "jail_evaluation": {
+   "months_in_more_than_one_report": 106,
+   "of_these_from_january_2018": 104,
+   "largest_points": 25.0,
+   "largest_month": "2018-08",
+   "months_over_1_point": [
+    "2018-08",
+    "2018-09",
+    "2018-10",
+    "2018-11",
+    "2018-12",
+    "2019-01",
+    "2019-02"
+   ],
+   "largest_from_july_2019": 1.0,
+   "first_and_latest_printed_2018_2019": {
+    "2018-01": [
+     67.0,
+     67.0
+    ],
+    "2018-02": [
+     72.0,
+     72.0
+    ],
+    "2018-03": [
+     71.0,
+     71.0
+    ],
+    "2018-04": [
+     71.0,
+     71.0
+    ],
+    "2018-05": [
+     68.0,
+     68.0
+    ],
+    "2018-06": [
+     65.0,
+     65.0
+    ],
+    "2018-07": [
+     69.0,
+     69.0
+    ],
+    "2018-08": [
+     67.0,
+     92.0
+    ],
+    "2018-09": [
+     61.0,
+     85.0
+    ],
+    "2018-10": [
+     60.0,
+     85.0
+    ],
+    "2018-11": [
+     52.0,
+     72.0
+    ],
+    "2018-12": [
+     66.0,
+     84.0
+    ],
+    "2019-01": [
+     76.0,
+     81.0
+    ],
+    "2019-02": [
+     59.0,
+     75.0
+    ],
+    "2019-03": [
+     79.0,
+     79.0
+    ],
+    "2019-04": [
+     80.0,
+     80.0
+    ],
+    "2019-05": [
+     79.0,
+     79.0
+    ],
+    "2019-06": [
+     74.0,
+     73.0
+    ]
+   }
+  }
+ },
+ "jail_evaluation_reports_march_to_october_2024": {
+  "reports": [
+   "2024-03",
+   "2024-04",
+   "2024-05",
+   "2024-06",
+   "2024-07",
+   "2024-08",
+   "2024-09",
+   "2024-10"
+  ],
+  "months_compared": 18,
+  "largest_points": 1.0,
+  "largest_month": "2024-07"
+ }
+}

@@ -1,0 +1,51 @@
+{
+  "true_series": "compliance",
+  "true_break_t": 75.0,
+  "true_level_change": 79.96456843940709,
+  "true_ar1_rho": 0.606,
+  "nominal_level": 0.95,
+  "n_sims_per_cell": 1000,
+  "seeds": [
+    20260727,
+    20260728,
+    20260729,
+    20260730,
+    20260731
+  ],
+  "cells": [
+    {
+      "seed": 20260727,
+      "n_sims": 1000,
+      "hac_coverage": 0.773,
+      "ar1_coverage": 0.917
+    },
+    {
+      "seed": 20260728,
+      "n_sims": 1000,
+      "hac_coverage": 0.759,
+      "ar1_coverage": 0.922
+    },
+    {
+      "seed": 20260729,
+      "n_sims": 1000,
+      "hac_coverage": 0.774,
+      "ar1_coverage": 0.921
+    },
+    {
+      "seed": 20260730,
+      "n_sims": 1000,
+      "hac_coverage": 0.774,
+      "ar1_coverage": 0.912
+    },
+    {
+      "seed": 20260731,
+      "n_sims": 1000,
+      "hac_coverage": 0.766,
+      "ar1_coverage": 0.912
+    }
+  ],
+  "aggregates": {
+    "hac_coverage_mean": 0.7692,
+    "ar1_coverage_mean": 0.9168
+  }
+}

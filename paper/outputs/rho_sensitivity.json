@@ -1,0 +1,41 @@
+{
+ "n": 105,
+ "candidate_breaks": 74,
+ "observed_sup_wald": 716.6,
+ "resid_sd": 25.196,
+ "rho_sample": 0.948,
+ "reps": 2000,
+ "seeds": 5,
+ "rows": [
+  {
+   "rho": 0.948,
+   "mean_crit95": 369.3,
+   "mean_p": 0.0075,
+   "above_95th_percentile": true
+  },
+  {
+   "rho": 0.96,
+   "mean_crit95": 395.6,
+   "mean_p": 0.01,
+   "above_95th_percentile": true
+  },
+  {
+   "rho": 0.97,
+   "mean_crit95": 433.9,
+   "mean_p": 0.0127,
+   "above_95th_percentile": true
+  },
+  {
+   "rho": 0.98,
+   "mean_crit95": 472.6,
+   "mean_p": 0.0155,
+   "above_95th_percentile": true
+  },
+  {
+   "rho": 0.99,
+   "mean_crit95": 503.6,
+   "mean_p": 0.0204,
+   "above_95th_percentile": true
+  }
+ ]
+}

@@ -1,9 +1,10 @@
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 SPDX-License-Identifier: CC-BY-4.0
 
-The DATASET in this release — the harmonized cross-state panel and per-state derived
-extracts under `data/derived/`, and the hand-transcribed table(s) under `data/manual/` —
-is licensed under the Creative Commons Attribution 4.0 International License.
+The DATASET in this release (the extracted tables under `data/derived/` and the saved
+analysis results under `paper/outputs/`) and its documentation (the README files, `docs/`,
+`paper/RESULTS_MAP.md`, `SOURCES.csv`, `paper/code/case_records_files.csv` and
+`results/canonical.json`) are licensed under the Creative Commons Attribution 4.0 International License.
 
 You are free to:
   - Share  — copy and redistribute the data in any medium or format
@@ -18,12 +19,12 @@ Full legal code:        https://creativecommons.org/licenses/by/4.0/legalcode
 Human-readable summary: https://creativecommons.org/licenses/by/4.0/
 
 -------------------------------------------------------------------------------
-NOTE ON SOURCES (important)
+NOTE ON SOURCES
 
-This license covers only this project's DERIVED data and independent reconstruction
-(`data/derived/`, `data/manual/`). It does NOT cover the underlying source documents —
-court-monitor reports, special-master filings, neutral-expert reports, and state-hospital
-documents. Those are third-party public records produced by their respective authors and
+This license covers only the files named above. It does NOT cover the federal
+county files in `paper/code/county_data/`, which are in the public domain in the United
+States, or the source documents: court-monitor reports, special-master filings,
+neutral-expert reports, and state-hospital documents. Those are third-party public records produced by their respective authors and
 courts; they are redistributed UNCHANGED under `data/raw/` solely to make the pipeline
 reproducible from its exact inputs, and their rights remain with those authors and courts.
 Per-file provenance and source locations are in `SOURCES.csv`; the terms of that

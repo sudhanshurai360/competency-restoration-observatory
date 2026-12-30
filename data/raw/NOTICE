@@ -2,7 +2,7 @@ NOTICE — third-party source documents
 =====================================
 
 The PDFs under this `data/raw/` directory are PUBLIC RECORDS produced by their respective courts,
-court-appointed monitors and neutral experts, and state agencies (Washington DSHS and the Trueblood court monitor; Oregon Health Authority / Oregon State Hospital and the Mink/Bowman court monitor / neutral expert; and the Colorado competency-restoration special master, Groundswell Services, Inc., in Center for Legal Advocacy v. Barnes, No. 1:11-cv-02285-NYW, D. Colo.).
+court-appointed monitors and neutral experts, and state agencies (Washington DSHS; Oregon Health Authority / Oregon State Hospital and the Mink/Bowman court monitor / neutral expert; and the Colorado competency-restoration special master, Groundswell Services, Inc., in Center for Legal Advocacy v. Barnes, No. 1:11-cv-02285-NYW, D. Colo.).
 They are redistributed here UNCHANGED, solely to make this project's pipeline independently reproducible
 from its exact inputs (run `python src/verify.py` from the archive root).
 
@@ -11,8 +11,6 @@ from its exact inputs (run `python src/verify.py` from the archive root).
   respective court monitors and agencies.
 - Per-file provenance (state, source URL where known, SHA-256) is in SOURCES.csv at the archive root. Where a
   stable URL could not be confirmed, a source hub is given instead.
-- A pre-publication PII / sealing review of these documents is recorded in SAFETY_REVIEW.md at the archive root;
-  all were found to be aggregate public reports safe to redistribute.
 
 Rights holders: to request removal of a document, contact me@sudhanshurai.org. SOURCES.csv still lets others
 retrieve it from its original source.

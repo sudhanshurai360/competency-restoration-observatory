@@ -2,21 +2,12 @@ cff-version: 1.2.0
 message: "If you use this dataset or code, please cite it as below."
 title: "Competency Restoration Observatory: An Open, Reproducible Panel of Federal Competency-Restoration Decree Compliance (Washington, Oregon, and Colorado)"
 abstract: >-
-  A harmonized, source-linked dataset of competency-restoration timeliness and waitlist
-  measures for U.S. states operating under federal court orders enforcing competency-restoration
-  admission deadlines (Washington — Trueblood v. DSHS, No. 2:14-cv-01178, W.D. Wash.; Oregon —
-  Oregon Advocacy Center v. Mink / Bowman, No. 3:02-cv-00339, D. Or. — both a 7-day admission
-  standard), together with the code that builds and verifies it from public documents.
-  Version 2.0.0 adds Colorado as a second-jurisdiction validation series (Center for Legal
-  Advocacy v. Barnes, No. 1:11-cv-02285, D. Colo.): Tier-1/Tier-2 special-master wait-time and
-  waitlist measures, rebuilt and verified from the same kind of public court documents. It is a
-  standalone series, not merged into the Washington-Oregon harmonized panel. Version 2.1.0
-  extends the Oregon series with two newer public court-monitor reports (through August 2026).
-  Version 2.1.1 fixes a Colorado period-dating bug and adds two further special-master reports.
-  Version 2.1.2 fixes three extraction bugs: a Washington inpatient-evaluation deadline
-  mislabeled as 14 days instead of 7, undercounted Washington delay-reason rows, and a Colorado
-  wait-days value with a footnote digit glued onto it by text extraction.
-  A data-and-methods resource; it does not report study findings.
+  Measures of how long people found incompetent to stand trial wait for competency services in three
+  states under federal court orders, extracted from public court-monitoring and state reports, with
+  the source documents and the code. Washington (Trueblood v. DSHS, No. 2:14-cv-01178, W.D. Wash.)
+  and Oregon (Oregon Advocacy Center v. Mink / Bowman, No. 3:02-cv-00339, D. Or.) share one table;
+  Colorado (Center for Legal Advocacy v. Barnes, No. 1:11-cv-02285, D. Colo.) is a separate series.
+  The folder paper/ holds statistical analysis code that uses these data, with its saved results.
 type: dataset
 authors:
   - family-names: Rai
@@ -37,16 +28,6 @@ keywords:
   - reproducibility
 url: "https://competencyrestoration.org"
 repository-code: "https://github.com/sudhanshurai360/competency-restoration-observatory"
-version: "2.1.2"
-date-released: "2026-12-16"
-doi: "10.5281/zenodo.21436450"   # concept DOI — always resolves to the latest version
-identifiers:
-  - type: doi
-    value: "10.5281/zenodo.25304835"
-    description: "Version DOI for this specific release (v2.1.2)."
-# v2.1.1's own version DOI (10.5281/zenodo.25148655), v2.1.0's (10.5281/zenodo.25030113),
-# v2.0.0's (10.5281/zenodo.24885506), v1.3.0's (10.5281/zenodo.24803874), v1.2.0's
-# (10.5281/zenodo.23410240), v1.1.0's (10.5281/zenodo.21894935), v1.0.1's
-# (10.5281/zenodo.21609734) and v1.0.0's (10.5281/zenodo.21436451) are not repeated as
-# structured identifiers per CITATION.cff convention -- this file always describes the CURRENT
-# version only; see CHANGELOG.md for the full version history and each prior version's own DOI.
+version: "2.2.0"
+date-released: "2026-12-30"
+doi: "10.5281/zenodo.21436450"   # always the latest version
